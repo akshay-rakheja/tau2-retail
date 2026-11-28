@@ -134,3 +134,14 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 ### 01:52 — Think-off baseline running
 - **Observation:** tau2 retried task 40 after `AssistantMessage must have either content or tool_calls` (model returned an
   empty turn in think-off mode). tau2 counts it as a retried sim, not a score; watch for it in the report.
+
+### 02:02 — **Baseline: Gemma 4 26B-A4B, think-off** (40 test × 4 trials)
+- **Result:** **pass^1 0.738 · pass^2 0.621 · pass^3 0.550 · pass^4 0.500**; 12.7 min wall (4× faster than think-on, ~55 s/sim);
+  user-sim $0.13. Box terminated automatically; baseline GPU total **1.2 h, $2.62** (2× A6000).
+- **Methodology issue found:** in think-off mode Gemma sometimes returns an **empty turn** (no text, no tool call). tau2 raises
+  `AssistantMessage must have either content or tool_calls`, which our runner treats as an infra failure and **re-runs the whole
+  simulation**: 13 think-off sims were retried (17 retries; task 27 needed a resume round). Think-on had **0**.
+  → The think-off numbers are **optimistic** (empty-turn episodes were replaced by fresh attempts instead of scored as failures).
+  **Lesson:** a model-produced malformed turn is a model failure, not infra. **To fix before the next eval:** score such sims as
+  reward 0 (keep retries only for genuine infra: connection/OOM/auth), and count them in the report.
+- **Comparison:** think-on ≥ think-off at every k even with think-off's optimistic bias → **use think-on** as the primary mode.

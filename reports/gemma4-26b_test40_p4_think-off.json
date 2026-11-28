@@ -1,0 +1,23 @@
+{
+  "results": "/Users/akshayrakheja/orca/workspaces/tau2-retail/tau2-retail-dev/runs/gemma4-26b_test40_p4_think-off/results.json",
+  "agent": "openai/google/gemma-4-26B-A4B-it",
+  "user": "anthropic/claude-haiku-5-5",
+  "num_tasks": 40,
+  "num_trials": 4,
+  "pass_k": {
+    "1": 0.7375,
+    "2": 0.6208333333333333,
+    "3": 0.55,
+    "4": 0.5
+  },
+  "total_agent_cost": 0.0,
+  "total_user_cost": 0.13025767,
+  "total_wall_s": 8804.022365584271,
+  "infra_errors": 0,
+  "infra_task_ids": [],
+  "terminations": {
+    "user_stop": 160
+  },
+  "mean_latency_s": 55.0251397849017,
+  "wall_s": 762.3563978672028
+}
