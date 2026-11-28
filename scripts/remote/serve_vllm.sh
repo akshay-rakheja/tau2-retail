@@ -21,11 +21,20 @@ $DOCKER pull -q "$IMAGE"
 
 GPUS=$(seq -s, 0 $((TP - 1)))
 cd ~/halo
-VLLM_IMAGE="$IMAGE" VLLM_MODEL="$MODEL" VLLM_CUDA_DEVICES="$GPUS" VLLM_TP="$TP" \
-VLLM_GPU_MEM="${GPU_MEM:-0.90}" VLLM_TOOL_PARSER="${TOOL_PARSER:-gemma4}" \
-VLLM_REASONING_PARSER="${REASONING_PARSER:-gemma4}" \
-VLLM_EXTRA_ARGS="--max-model-len $MAX_LEN --served-model-name $MODEL ${EXTRA_ARGS:-}" \
-  $DOCKER compose -f docker-compose.vllm.yml up -d vllm-server
+# compose reads ./.env itself; env vars would be dropped when docker needs sudo
+cat > .env <<ENV
+HALO_SCRATCH=$HALO_SCRATCH
+VLLM_IMAGE=$IMAGE
+VLLM_MODEL=$MODEL
+VLLM_CUDA_DEVICES=$GPUS
+VLLM_TP=$TP
+VLLM_GPU_MEM=${GPU_MEM:-0.90}
+VLLM_TOOL_PARSER=${TOOL_PARSER:-gemma4}
+VLLM_REASONING_PARSER=${REASONING_PARSER:-gemma4}
+VLLM_EXTRA_ARGS=--max-model-len $MAX_LEN --served-model-name $MODEL ${EXTRA_ARGS:-}
+HF_TOKEN=${HF_TOKEN:-}
+ENV
+$DOCKER compose -f docker-compose.vllm.yml up -d vllm-server
 
 echo "waiting for vLLM (weights download + load can take ~10 min) ..."
 for i in $(seq 1 180); do

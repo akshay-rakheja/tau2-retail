@@ -1,0 +1,20 @@
+{
+  "results": "/Users/akshayrakheja/orca/workspaces/tau2-retail/tau2-retail-dev/runs/baseline_qwen3-4b_test20/results.json",
+  "agent": "openai/mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "user": "anthropic/claude-haiku-5-5",
+  "num_tasks": 20,
+  "num_trials": 1,
+  "pass_k": {
+    "1": 0.4
+  },
+  "total_agent_cost": 0.0,
+  "total_user_cost": 0.02374583,
+  "total_wall_s": 1924.9916578350822,
+  "infra_errors": 0,
+  "infra_task_ids": [],
+  "terminations": {
+    "user_stop": 20
+  },
+  "mean_latency_s": 96.2495828917541,
+  "wall_s": 1104.1514461040497
+}
