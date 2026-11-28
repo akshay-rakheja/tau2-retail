@@ -68,6 +68,12 @@ def main():
     md = to_markdown(s, f"{a.name} (teacher on synthetic tasks)")
     (common.REPO / "reports" / f"{a.name}.md").write_text(md)
     print(md)
+    from tau2kit import wandb_log
+
+    url = wandb_log.log_run(s, name=a.name, job_type="teacher",
+                            config={"task_source": a.tasks, "teacher_effort": a.effort})
+    if url:
+        print(f"W&B: {url}")
     subprocess.run([sys.executable, "-m", "tau2kit.build_sft", str(path), "--out", a.sft_out], check=True)
     print(json.dumps({"pass^1": s["pass_k"].get(1), "cost": s["total_agent_cost"] + s["total_user_cost"]}))
 

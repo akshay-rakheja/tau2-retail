@@ -73,6 +73,12 @@ def main():
         json.dumps({k: v for k, v in s.items() if k != "rows"} | {"wall_s": wall}, indent=2))
     print(md)
     print(f"wrote {out}")
+    from tau2kit import wandb_log
+
+    url = wandb_log.log_run(s, name=a.name, job_type="eval",
+                            config={"task_source": src_desc, "agent_effort": a.agent_effort})
+    if url:
+        print(f"W&B: {url}")
 
 
 if __name__ == "__main__":

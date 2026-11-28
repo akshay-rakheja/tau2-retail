@@ -9,6 +9,7 @@ dependencies = [
   "python-dotenv",
   "rapidfuzz",
   "pyyaml",
+  "wandb",
 ]
 
 [build-system]
