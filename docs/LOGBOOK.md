@@ -185,3 +185,11 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   killing the test mid image-pull. **Lesson:** only put side work on a box whose lifetime you own (`--keep` or its own launch).
 - **Next:** full-pipeline Halo SFT validation with **Gemma 4 E4B on 1× A6000** ($1.09/hr, `halo:blackwell` image per Halo's
   matrix for sm_80–89 single-GPU LoRA), then the 26B-A4B run on an H100.
+
+### 03:25 — SFT validation #2 (Gemma 4 E4B, 1× A6000, ~0.2 h, ~$0.25) failed at config parse
+- **Progress:** Halo now imports and starts (mount fix works). **Failure:** `HfArgumentParser: unused keys ['warmup_ratio']`
+  (removed in Transformers 5.x, Halo image has 5.23). **Fix:** `warmup_steps: 2`.
+- **Process change:** each fresh-box attempt costs a ~15 min image pull, so config errors are now debugged on one kept
+  A6000 dev box (`tau2-halo-devbox`, $1.09/hr, manually terminated) with the image pulled once.
+- **Failure (no cost):** a chained `rsync` returned success but copied nothing (seen twice). **Fix:** `remote_train` verifies
+  the config + data exist on the box after rsync and retries once.

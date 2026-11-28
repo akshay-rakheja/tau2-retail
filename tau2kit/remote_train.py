@@ -87,6 +87,12 @@ def main():
         subprocess.run(lc.ssh_cmd(ip) + ["mkdir -p ~/tau2-retail"], check=True)
         subprocess.run(["rsync", "-az", "-e", RSYNC_SSH, "--relative", "configs", "scripts/remote", a.data,
                         f"ubuntu@{ip}:tau2-retail/"], cwd=common.REPO, check=True)
+        # rsync has been seen to "succeed" without copying (LOGBOOK 03:30): verify, retry once
+        chk = f"test -f ~/tau2-retail/{a.config} && test -f ~/tau2-retail/{a.data}/trajectories.jsonl"
+        if subprocess.run(lc.ssh_cmd(ip) + [chk]).returncode:
+            subprocess.run(["rsync", "-az", "-e", RSYNC_SSH, "--relative", "configs", "scripts/remote", a.data,
+                            f"ubuntu@{ip}:tau2-retail/"], cwd=common.REPO, check=True)
+            subprocess.run(lc.ssh_cmd(ip) + [chk], check=True)
         secrets = "".join(f"{k}={os.environ[k]}\n" for k in ("WANDB_API_KEY", "HF_TOKEN") if os.environ.get(k))
         subprocess.run(lc.ssh_cmd(ip) + ["umask 077 && cat > ~/tau2-retail/.env.remote"], input=secrets.encode(),
                        check=True)
