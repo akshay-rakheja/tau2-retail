@@ -29,6 +29,20 @@ COMMUNICATE_SCORER = os.environ.get("COMMUNICATE_SCORER", "semantic")
 COMMUNICATE_JUDGE = os.environ.get("COMMUNICATE_JUDGE", "openrouter/openai/gpt-5.5")
 
 
+# NL-assertion grading ("Agent should tell the user the camera costs $481.50") is part of the
+# reward for many retail test tasks. tau2 hard-wires openai gpt-5.4-mini; without an OpenAI key we
+# route the same model through OpenRouter by patching the evaluator's module constant.
+NL_ASSERTIONS_JUDGE = os.environ.get("NL_ASSERTIONS_JUDGE", "openrouter/openai/gpt-5.4-mini")
+
+
+def _patch_nl_assertions_judge():
+    if os.environ.get("OPENAI_API_KEY") and "NL_ASSERTIONS_JUDGE" not in os.environ:
+        return  # official default works
+    import tau2.evaluator.evaluator_nl_assertions as nl
+
+    nl.DEFAULT_LLM_NL_ASSERTIONS = NL_ASSERTIONS_JUDGE
+
+
 def communicate_scoring():
     from tau2.data_model.semantic_communication import CommunicateScoring, SemanticCommunicateSettings
 
@@ -154,6 +168,7 @@ def run(
         auto_resume=True,
     )
     _register_zero_cost(agent_llm)
+    _patch_nl_assertions_judge()
     save_path = RUNS / save_name / "results.json"
     save_path.parent.mkdir(parents=True, exist_ok=True)
     return run_tasks(cfg, tasks, save_path=save_path, console_display=False), save_path
