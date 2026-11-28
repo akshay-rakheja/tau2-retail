@@ -226,3 +226,19 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   For real runs: more warmup, keep `max_grad_norm` 1.0 (HF default), consider LR 5e-5.
 - **Status:** the full Halo SFT path for the competition model is proven. This adapter was trained on Claude traces only and is
   **not** expected to beat baseline (no Gemma thinking in targets); it is not being evaluated.
+
+### 06:10 — Failure analysis: test task 71 (0/4 in the GPT-5.5 reference baseline), asked by Akshay
+- **Task:** Ivan Khan's order #W5270061 (shipping to his son in Washington DC; backpack + security camera + desk lamp) →
+  change address to his default Charlotte address, lamp → black, backpack → medium polyester grey; at the final confirmation he
+  switches payment from gift card to PayPal and drops the lamp. Gold: address change + backpack-only modify via PayPal.
+- **Trial 3 (the one that "looked fine"):** user didn't know the order ID; Gemma **guessed the "most recent" order #W5782623**
+  (last in the profile list) instead of finding the one shipping to DC. That order is already in Charlotte, has no lamp, and
+  happens to contain the **same backpack item (2492465580)** — so the backpack change *succeeded on the wrong order*.
+  The user sim then also dropped the address change. DB ≠ gold → reward 0. The conversation reads as a success; the DB is wrong.
+- **Trials 0–2:** Gemma executed the modification right after "use the gift card" without a final itemised confirmation
+  that included the payment method, so the customer's change of mind (PayPal, backpack only) came too late → both items
+  modified on gift card.
+- **Lessons (agent behaviours to train for):** (1) never guess which order — match the user's description (address, items)
+  against each order's details; (2) re-confirm the *complete* action (items + payment) immediately before every write.
+  Both are exactly what synthetic tasks + self-distillation/RL can target; add "ambiguous order" and "change of mind at
+  confirmation" scenarios to the generator.
