@@ -83,7 +83,7 @@ def main():
         json.dumps({k: v for k, v in s.items() if k != "rows"} | {"wall_s": wall}, indent=2))
     print(md)
     print(f"wrote {out}")
-    from tau2kit import wandb_log
+    from tau2kit import provenance, wandb_log
 
     url = wandb_log.log_run(s, name=a.name, job_type="eval",
                             config={"task_source": src_desc, "agent_effort": a.agent_effort,
@@ -91,6 +91,11 @@ def main():
                                                    if k != "api_key"}})
     if url:
         print(f"W&B: {url}")
+    agent_args = {k: v for k, v in json.loads(a.agent_args or "{}").items() if k not in ("api_key", "api_base")}
+    provenance.record("eval", a.name, task_source=src_desc, agent_args=agent_args or None,
+                      agent_effort=a.agent_effort, max_steps=a.max_steps, concurrency=a.concurrency,
+                      wall_min=round(wall / 60, 1), wandb=url, judges=provenance.judges(),
+                      **provenance.summary_fields(s))
 
 
 if __name__ == "__main__":

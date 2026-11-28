@@ -326,6 +326,11 @@ def main():
     meta["runs"] = runs_meta + [{k: meta[k] for k in ("n_accepted", "est_cost_usd", "model")}]
     meta["n_total"] = len(prior) + len(accepted)
     meta_path.write_text(json.dumps(meta, indent=1))
+    from tau2kit import provenance
+
+    provenance.record("taskgen", out.name, model=a.model, effort=a.effort, seed=a.seed, scenarios_filter=a.scenarios,
+                      n_accepted=len(accepted), n_rejected=len(rejects), n_total=len(prior) + len(accepted),
+                      reject_reasons=meta["reject_reasons"], cost_usd={"api": usd}, output=a.out)
     print(json.dumps(meta, indent=1))
 
 

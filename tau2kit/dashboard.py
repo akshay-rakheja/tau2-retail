@@ -32,6 +32,9 @@ PROCS = {
 }
 TRAIN_RE = re.compile(r"Iter (\d+): Train loss ([\d.]+).*?Learning Rate ([\d.e+-]+).*?It/sec ([\d.]+).*?Tokens/sec ([\d.]+).*?Peak mem ([\d.]+) GB")
 VAL_RE = re.compile(r"Iter (\d+): Val loss ([\d.]+)")
+# Halo / HF Trainer logs: {'loss': 0.83, 'grad_norm': ..., 'learning_rate': 1e-04, 'epoch': 0.12}
+HF_RE = re.compile(r"\{'loss': '?([\d.]+)'?.*?'learning_rate': '?([\d.e+-]+)'?.*?'epoch': '?([\d.]+)")
+HF_EVAL_RE = re.compile(r"\{'eval_loss': '?([\d.]+)'?.*?'epoch': '?([\d.]+)")
 
 CSS = """
 :root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--line:#e4e4e4;--ok:#1a7f37;--bad:#c62828;--acc:#2f5fd0;--card:#fafafa}
@@ -120,6 +123,11 @@ def _train_logs():
         txt = p.read_text(errors="ignore")
         tr = [tuple(map(float, m.groups())) for m in TRAIN_RE.finditer(txt)]
         va = [tuple(map(float, m.groups())) for m in VAL_RE.finditer(txt)]
+        if not tr:  # Halo/HF format: x = log step index; keep (it, loss, lr, it/s, tok/s, mem) shape
+            tr = [(i + 1, float(m[1]), float(m[2]), 0.0, 0.0, 0.0) for i, m in enumerate(HF_RE.finditer(txt))]
+            n = len(tr) or 1
+            ep_max = max([float(m[3]) for m in HF_RE.finditer(txt)] or [1.0]) or 1.0
+            va = [(float(m[2]) / ep_max * n, float(m[1])) for m in HF_EVAL_RE.finditer(txt)]
         out.append((p.name, tr, va, txt.splitlines()[-12:]))
     return out
 

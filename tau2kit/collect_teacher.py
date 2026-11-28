@@ -75,6 +75,11 @@ def main():
     if url:
         print(f"W&B: {url}")
     subprocess.run([sys.executable, "-m", "tau2kit.build_sft", str(path), "--out", a.sft_out], check=True)
+    from tau2kit import provenance
+
+    stats = json.loads((common.REPO / a.sft_out / "stats.json").read_text())
+    provenance.record("teacher", a.name, task_source=a.tasks, teacher_effort=a.effort, wandb=url,
+                      judges=provenance.judges(), sft_stats=stats, **provenance.summary_fields(s))
     print(json.dumps({"pass^1": s["pass_k"].get(1), "cost": s["total_agent_cost"] + s["total_user_cost"]}))
 
 

@@ -103,6 +103,9 @@ def launch(type_name: str, region: str | None = None, name: str = "tau2-retail",
     LEDGER.parent.mkdir(exist_ok=True)
     with open(LEDGER, "a") as f:
         f.write(json.dumps(rec) + "\n")
+    from tau2kit import provenance
+
+    provenance.record("gpu", name, action="launch", instance_id=iid, type=type_name, region=region, usd_per_hr=price)
     print(f"launched {iid} ({type_name} in {region}, ${price:.2f}/hr); waiting for it to boot ...", flush=True)
     for _ in range(120):  # up to ~20 min
         inst = get_instance(iid)
@@ -124,6 +127,12 @@ def terminate(ids: list[str]) -> None:
     with open(LEDGER, "a") as f:
         for i in ids:
             f.write(json.dumps({"id": i, "terminated_at": datetime.now(timezone.utc).isoformat()}) + "\n")
+    from tau2kit import provenance
+
+    for r in ledger_summary():
+        if r["id"] in ids:
+            provenance.record("gpu", r.get("name", r["id"]), action="terminate", instance_id=r["id"], type=r.get("type"),
+                              hours=round(r["hours"], 3), cost_usd={"gpu": round(r["usd"], 2)})
     print("terminated:", ", ".join(ids))
 
 

@@ -1,0 +1,118 @@
+# Lab logbook — tau2-retail (team StateChange)
+
+Chronological record of what was done, results, cost, failures, what we learned and what we changed.
+Newest entries at the bottom. Machine-readable run records: `reports/experiments.jsonl`
+(`python -m tau2kit.provenance`). Protocol: `docs/METHODOLOGY.md`.
+
+Entry format: **What** · **Result** · **Cost** · **Failures → cause → lesson → fix (commit)**.
+
+---
+
+## 2026-11-27
+
+### 22:59 — Repo + τ²-bench setup
+- **What:** cloned `sierra-research/tau2-bench`, pinned to tag **v2.0.0** (`989d328`); venv with uv,
+  `mlx-lm 0.32.2`. Found official retail splits: **train 74 / test 40** (base 114).
+- **Decision:** never train on test; synthetic tasks exclude every benchmark user (see METHODOLOGY §2).
+- Commit `fc513b4`.
+
+### 23:03 — First local loop (Mac mini M4, 16 GB)
+- **What:** served `mlx-community/Qwen3-4B-Instruct-2507-4bit` with `mlx_lm.server` (tool calling works),
+  Claude Haiku 5.5 as user simulator, 1 test task.
+- **Result:** loop works, ~2 min per task, user-sim ~$0.002/task.
+- **Failure:** `temperature` → 400 on Haiku 5.5. **Lesson:** Claude 5.x models reject sampling params.
+  **Fix:** user-sim args `{}`; `tau2kit/common.llm_args_for` never sends temperature to Anthropic (`fc513b4`).
+
+### 23:09 — Synthetic task generator (Sonnet 5.5, effort low)
+- **What:** DB-seeded scenarios (return, exchange, cancel, modify items/address/payment, user address,
+  compound, policy refusals, tricky auth); Claude writes user scenario + gold actions; gold actions executed
+  on a fresh env; fuzzy dedupe.
+- **Result:** 50 accepted / 6 rejected in 1.2 min, **$0.68**; +6 auth tasks later ($0.09) → **56 tasks**.
+- **Failure:** all 3 `auth_hard` tasks rejected — gold contained a deliberately failing lookup (wrong zip).
+  **Lesson:** a failing *read* in gold is legitimate (no DB effect). **Fix:** drop failing reads from gold,
+  reject only failing writes; `--append/--scenarios` to top up (`ffaa481`).
+- **Failure:** `--append` overwrote the first run's cost in the meta file. **Fix:** keep a per-run list (`61a6e90`).
+
+### 23:10 — First baseline attempt (Mac, 3 concurrent) → Metal OOM
+- **Failure:** `[METAL] Insufficient Memory` on the MLX server; sims retried from scratch; 2 tasks failed
+  permanently → would have been scored as model failures.
+- **Cause (partly):** 3 concurrent 8–11k-token conversations (~1.5 GB KV each) + prompt cache.
+- **Fix 1:** decode concurrency 2, prompt-cache-bytes cap, offline HF (`ffaa481`). Not sufficient (see 23:40).
+
+### 23:15 — Teacher collection (Sonnet 5.5 effort low on 25 synthetic tasks)
+- **Failure:** `thinking.type.enabled is not supported` — tau2 v2.0.0 only maps `reasoning_effort` to
+  adaptive thinking for Opus 4.6+/Fable, and litellm sent the removed form to Sonnet 5.5.
+  **Fix:** pass `thinking={"type":"adaptive"}` + `output_config={"effort":...}` directly (`ffaa481`).
+- **Result:** **24/25 solved (pass^1 0.96)**, $0.59 incl. prompt caching (~$0.024/task) → 24 trajectories,
+  187 train / 12 valid per-turn SFT examples (`data/sft/`).
+- **Failure:** report showed teacher agent cost $0. **Cause:** tau2's sim-level `agent_cost` is None when any
+  message lacks a cost (the fixed greeting). **Fix:** sum per-message costs (`61a6e90`).
+
+### 23:27 — Observability
+- Local dashboard (`python -m tau2kit.dashboard`, :8765): processes, run progress, pass^1, spend, Metal OOM
+  count, training curves, trajectory viewer (`61a6e90`). W&B logging, optional via `WANDB_API_KEY` (`9089b32`).
+
+### 23:40 — Baseline still failing: MLX server grew to 12 GB → root cause found
+- **Failure:** 149 Metal OOMs even at concurrency 1; Mac swapping (6.3 GB swap used).
+- **Cause:** in mlx-lm 0.32 `--prompt-cache-bytes` applies only on the batched path; the single-request path
+  keeps up to `--prompt-cache-size` (default **10**) conversation KV caches (~1.5 GB each). MLX's allocator
+  cache also holds freed buffers.
+- **Lesson:** watch process RSS, not just flags. **Fix:** `tau2kit/serve.py` wrapper (MLX cache limit 1 GB,
+  memory limit 9 GB) + `--prompt-cache-size 2`; server now steady at ~2.5 GB, **0 OOMs since** (`4875497`).
+- **Also:** eval waits for server health, resumes only `infrastructure_error` sims (tau2 auto_resume keeps
+  completed ones), retry delay 15 s; reports exclude infra failures from pass^k and list them (`4875497`).
+
+## 2026-11-28
+
+### 00:00 — `.env` corruption
+- **Failure:** OpenRouter auth "User not found". **Cause:** `.env` had no trailing newline; an `echo >> .env`
+  glued `WANDB_API_KEY=` onto the OpenRouter line. **Fix:** split lines (no secrets printed); key-entry command
+  now adds a newline first. **Lesson:** check `.env` line structure after any manual edit.
+
+### 00:15 — Hidden OpenAI dependencies in tau2 grading
+- **Failure 1:** test tasks 36/38/39 → `AuthenticationError ... api.openai.com` after the full simulation.
+  **Cause:** `communicate_info` is graded by a semantic judge, default `gpt-5.5` (OpenAI); we have no OpenAI key.
+  **Fix:** same model via OpenRouter (`openrouter/openai/gpt-5.5`); `COMMUNICATE_SCORER=substring` fallback
+  (`f11049b`). Resume correctly refused to mix scorers → baseline restarted fresh.
+- **Failure 2:** still OpenAI auth errors. **Cause:** NL assertions (e.g. "Agent should tell the user the camera
+  costs $481.50") are part of the reward for many test tasks and use a hard-wired module constant
+  `DEFAULT_LLM_NL_ASSERTIONS = gpt-5.4-mini-2026-03-17`. **Fix:** patch the evaluator constant to
+  `openrouter/openai/gpt-5.4-mini` (dated ID not on OpenRouter) (`aba9b40`).
+- **Lesson:** smoke-test on tasks that exercise *every* reward component before a long run; tasks 5/9 only use
+  the DB check.
+
+### 00:30 — Decisions (with Akshay)
+- Base model **Gemma 4 26B-A4B-it** (best open retail score reported: 85.5% think-on, Google self-reported;
+  ~4B active params; Halo-validated for async GRPO + LoRA). Goal: **beat 85.5% pass^1 and win clearly on pass^4**.
+- Post-training with **Halo**; compute on **Lambda** (≤ $4/hr single GPU; H100 SXM at $4.89 approved for SFT;
+  ask before multi-GPU RL). Competition application submitted (invite pending).
+- Strategy note: Google's number is think-on; Claude teacher traces contain no Gemma reasoning, so SFT only on
+  them risks teaching Gemma to skip thinking → prefer **self-distillation** (Gemma's own successful think-on
+  trajectories), Claude traces only for tasks Gemma can't solve.
+
+### 00:47 — Lambda + Halo tooling (`0b23bb6`)
+- `tau2kit/lambda_cloud.py` ($/hr guard, cost ledger), `tau2kit/remote_eval.py` (terminate in `finally`),
+  `scripts/remote/serve_vllm.sh` (Halo vLLM image), Halo SFT config for 26B-A4B (unvalidated).
+
+### 01:02 — Baseline: Qwen3-4B (Mac, MLX 4-bit) — tiny smoke test
+- **Result:** **pass^1 0.40** on 20 test tasks × 1 trial, 0 infra errors, $0.024 user-sim, ~96 s/sim.
+  Haiku 5.5 user sim. Not a publishable number.
+
+### 01:05 — Lambda capacity
+- **No H100 capacity** in any region (PCIe $3.79, SXM $4.89). Eval only needs memory → **2× A6000 (96 GB)
+  $2.18/hr**, TP=2. A100 40 GB too small; GH200 is aarch64 (Halo images x86-only).
+
+### 01:08 — Remote smoke (Gemma 4 26B-A4B, 2 tasks, think-on)
+- **Failure:** vLLM didn't start: compose said `HALO_SCRATCH` missing. **Cause:** fresh box → user not yet in
+  docker group → script used `sudo docker`, which drops env vars. **Fix:** write settings into the compose
+  project's `.env` (`16cb1d5`). Box kept running (`--keep`), so no re-download.
+- **Result:** **2/2 solved** (tasks 5, 9), ~75 s/sim, Halo vLLM image + gemma4 tool/reasoning parsers working.
+
+### 01:12 — Gemma 4 26B-A4B baseline started
+- 40 test tasks × 4 trials, think-on then think-off, concurrency 16, Haiku 5.5 user sim, Gemma sampling
+  (T=1.0, top_p 0.95, top_k 64). Box auto-terminates after both.
+
+### 01:25 — Provenance
+- `docs/METHODOLOGY.md`, this logbook, `reports/experiments.jsonl` (auto-appended by eval / teacher / taskgen /
+  GPU launch+terminate; earlier runs backfilled and marked `backfilled`).
+- Note: the think-on baseline run started before provenance existed; its record is backfilled when it finishes.
