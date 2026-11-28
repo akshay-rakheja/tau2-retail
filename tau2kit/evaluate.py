@@ -29,6 +29,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--agent", default=common.DEFAULT_LOCAL_MODEL,
                     help="local MLX model id (served at LOCAL_API_BASE) or anthropic/<model>")
+    ap.add_argument("--agent-args", help="JSON litellm kwargs for the agent (overrides the defaults)")
     ap.add_argument("--agent-effort", default=None, help="reasoning effort for Anthropic agents (low|medium|high)")
     ap.add_argument("--user-llm", default=common.DEFAULT_USER_LLM)
     src = ap.add_mutually_exclusive_group()
@@ -59,7 +60,7 @@ def main():
         _, path = common.run(
             tasks,
             agent_llm=agent,
-            agent_args=common.llm_args_for(agent, effort=a.agent_effort),
+            agent_args=json.loads(a.agent_args) if a.agent_args else common.llm_args_for(agent, effort=a.agent_effort),
             user_llm=a.user_llm,
             num_trials=a.trials,
             max_concurrency=a.concurrency,
@@ -85,7 +86,9 @@ def main():
     from tau2kit import wandb_log
 
     url = wandb_log.log_run(s, name=a.name, job_type="eval",
-                            config={"task_source": src_desc, "agent_effort": a.agent_effort})
+                            config={"task_source": src_desc, "agent_effort": a.agent_effort,
+                                    "agent_args": {k: v for k, v in json.loads(a.agent_args or "{}").items()
+                                                   if k != "api_key"}})
     if url:
         print(f"W&B: {url}")
 

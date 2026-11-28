@@ -158,13 +158,20 @@ def page_index():
     runs = _runs()
     gen_cost, gen_items = _other_spend()
     run_cost = sum(r["cost_a"] + r["cost_u"] for _, r, _ in runs)
+    from tau2kit.lambda_cloud import ledger_summary
+
+    gpus = ledger_summary()
+    gpu_cost = sum(g["usd"] for g in gpus)
+    gpu_running = [g for g in gpus if g["running"]]
     procs = _procs()
     ooms = _tail(RUNS / "mlx_server.log", 100000).count("Insufficient Memory")
     h = [f"<h1>tau2-retail · live</h1><div class=mut>auto-refresh 10s · {E(str(REPO))}</div>",
          "<div class=cards style='margin-top:12px'>",
          f"<div class=card>API spend (runs)<b>${run_cost:.3f}</b></div>",
          f"<div class=card>API spend (task gen)<b>${gen_cost:.3f}</b></div>",
-         f"<div class=card>Total<b>${run_cost + gen_cost:.3f}</b></div>",
+         f"<div class=card>GPU rental (Lambda)<b>${gpu_cost:.2f}</b></div>",
+         f"<div class=card>Total<b>${run_cost + gen_cost + gpu_cost:.3f}</b></div>",
+         f"<div class=card>GPU boxes running<b class={'bad' if gpu_running else 'ok'}>{len(gpu_running)}</b></div>",
          f"<div class=card>Active processes<b>{len(procs)}</b></div>",
          f"<div class=card>MLX Metal OOMs (server log)<b class={'bad' if ooms else 'ok'}>{ooms}</b></div></div>",
          "<h2>Processes</h2>"]
@@ -175,6 +182,14 @@ def page_index():
     else:
         h.append("<p class=mut>nothing running</p>")
 
+    if gpus:
+        h.append("<h2>GPU instances (runs/lambda_instances.jsonl)</h2><table><tr><th>id</th><th>type</th><th>region</th>"
+                 "<th>$/hr</th><th>hours</th><th>$</th><th>state</th></tr>")
+        for g in sorted(gpus, key=lambda g: g["launched_at"], reverse=True):
+            st = "<b class=bad>RUNNING</b>" if g["running"] else "terminated"
+            h.append(f"<tr><td class=mut>{E(g['id'][:12])}</td><td>{E(g['type'])}</td><td>{E(g.get('region', ''))}</td>"
+                     f"<td>{g['usd_per_hr']:.2f}</td><td>{g['hours']:.2f}</td><td>{g['usd']:.2f}</td><td>{st}</td></tr>")
+        h.append("</table>")
     h.append("<h2>Runs (runs/*/results.json)</h2><table><tr><th>run</th><th>progress</th><th>pass^1</th>"
              "<th>agent</th><th>user sim</th><th>$ agent</th><th>$ user</th><th>mean latency</th></tr>")
     for name, r, _ in runs:

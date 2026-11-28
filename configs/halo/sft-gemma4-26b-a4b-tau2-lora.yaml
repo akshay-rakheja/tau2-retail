@@ -1,0 +1,62 @@
+# Halo SFT: Gemma 4 26B-A4B-it, LoRA on attention, on filtered (reward==1) tau2-retail trajectories.
+# Single H100 80GB (bf16 base frozen ~52 GB + LoRA + activations with grad checkpointing).
+# Data: data/sft/trajectories.jsonl from tau2kit.build_sft (OpenAI messages + tool_calls + tools).
+# Halo trains every assistant turn (tool calls included) and masks system/user/tool turns
+# (train_on_last_assistant_only: false), so no per-turn expansion is needed here.
+# Launch (inside the halo:hopper container): halo launch sft configs/halo/sft-gemma4-26b-a4b-tau2-lora.yaml
+# Based on examples/sft/gemma4/gemma4-26b-a4b-ultrachat-ep.yaml and the gemma4 LoRA GRPO recipe (Halo v1.3.0rc2).
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+moe_balancing: none                  # Gemma4 has no aux-loss / bias-update path
+attn_implementation: sdpa            # only viable backend (global_head_dim=512)
+
+# --- Dataset ---
+dataset:
+- ./data/sft/trajectories.jsonl
+conversation_field: messages
+tools_field: tools
+train_on_last_assistant_only: false  # loss on every assistant turn
+test_size: 0.1
+max_length: 16384                    # system prompt + tools ~5k tokens; longest retail episodes ~12k
+packing: false                       # one episode per row (episodes are long already)
+
+# --- LoRA (attention projections; expert LoRA needs EP grouped adapters) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 3.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true               # MoE runs reentrant GC
+use_liger_kernel: true               # fused CE: 262k vocab logits at 16k tokens would be ~8 GB otherwise
+
+# --- Checkpointing & eval ---
+output_dir: checkpoints/sft-gemma4-26b-a4b-tau2-lora
+eval_strategy: steps
+eval_steps: 25
+save_steps: 50
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: wandb
+run_name: sft-gemma4-26b-a4b-tau2-lora
+remove_unused_columns: false
+dataloader_num_workers: 2
+
+# --- Tokens & chat template ---
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>
