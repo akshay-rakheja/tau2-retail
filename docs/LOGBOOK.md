@@ -161,3 +161,9 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   exited. Recorded in experiments.jsonl as `train … outcome: failed` with the error. No instance, no charge.
 - **Lesson:** listed capacity is stale/raced. **Fix:** in `--wait` mode an `insufficient-capacity` launch error goes back to
   polling. Watcher re-armed.
+
+### 02:30 — GPT-5.5 user-sim baseline launched (Akshay: option A, $30 cap)
+- Gemma 4 26B-A4B think-on, 40 test × 4, user sim `openrouter/openai/gpt-5.5` (reasoning low, = released benchmark),
+  2× A6000 (new box). This is the **reference baseline the fine-tuned model must beat**.
+- `tau2kit/budget_guard.py`: every 60 s, actual + projected API $ from finished sims; stops the eval (SIGINT → box
+  terminated in `finally`) if > $30 after ≥16 sims; decision recorded in experiments.jsonl.
