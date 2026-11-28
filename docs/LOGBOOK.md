@@ -122,3 +122,15 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   approved by Akshay). On capacity: Halo SFT `configs/halo/sft-gemma4-26b-a4b-tau2-lora.yaml`, `--max_steps=20`, on the
   24 Claude teacher trajectories. **Purpose: pipeline validation only** (config loads, tool-call rows render, LoRA trains,
   adapter exports), not a model we'd evaluate seriously (Claude traces lack Gemma thinking; see 00:30 strategy note).
+
+### 01:51 — **Baseline: Gemma 4 26B-A4B, think-on** (40 test × 4 trials)
+- **Result:** **pass^1 0.750 · pass^2 0.642 · pass^3 0.569 · pass^4 0.525**; 0 infra errors (159 user_stop, 1 max_steps);
+  38 min wall at concurrency 16 on 2× A6000; ~215 s/sim; user-sim $0.13.
+- **vs Google's 85.5%:** we measure ~10 points lower. Likely causes to check (not yet verified): Haiku 5.5 user simulator vs
+  the released benchmark's GPT-5.5, sampling (T=1.0), our max_steps 100, NL-assertion judge via OpenRouter alias.
+  The publishable comparison re-runs with the GPT-5.5 user sim (METHODOLOGY §4).
+- **Takeaway for training:** the big gap is consistency — pass^1→pass^4 drops 0.75→0.525. That's the target.
+
+### 01:52 — Think-off baseline running
+- **Observation:** tau2 retried task 40 after `AssistantMessage must have either content or tool_calls` (model returned an
+  empty turn in think-off mode). tau2 counts it as a retried sim, not a score; watch for it in the report.
