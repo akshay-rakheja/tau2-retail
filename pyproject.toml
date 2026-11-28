@@ -1,0 +1,19 @@
+[project]
+name = "tau2kit"
+version = "0.1.0"
+description = "Starter kit: post-train a small MLX model for tau2-bench retail"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "mlx-lm==0.32.2",
+  "anthropic>=0.70",
+  "python-dotenv",
+  "rapidfuzz",
+  "pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tau2kit"]

@@ -1,0 +1,15 @@
+{
+  "results": "/Users/akshayrakheja/orca/workspaces/tau2-retail/tau2-retail-dev/runs/smoke_api/results.json",
+  "agent": "openai/mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "user": "anthropic/claude-haiku-5-5",
+  "num_tasks": 2,
+  "num_trials": 1,
+  "pass_k": {
+    "1": 0.5
+  },
+  "total_agent_cost": 0.0,
+  "total_user_cost": 0.0026607650000000003,
+  "total_wall_s": 291.6524610000197,
+  "mean_latency_s": 145.82623050000984,
+  "wall_s": 153.75796914100647
+}

@@ -6,3 +6,7 @@ data/raw/
 runs/
 adapters/
 *.safetensors
+third_party/
+fused_models/
+data/teacher/
+*.log

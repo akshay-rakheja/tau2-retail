@@ -1,0 +1,79 @@
+"""Run tau2 retail with N trials per task and write a pass^1..pass^k report.
+
+Examples
+  # baseline smoke test: local MLX model, 10 official *test* tasks, 1 trial
+  python -m tau2kit.evaluate --agent mlx-community/Qwen3-4B-Instruct-2507-4bit \
+      --split test --num-tasks 10 --trials 1 --name baseline_qwen3-4b
+
+  # pass^4 on 5 tasks
+  python -m tau2kit.evaluate --agent <model> --split test --num-tasks 5 --trials 4 --name p4
+
+  # any tasks JSON (e.g. synthetic) instead of an official split
+  python -m tau2kit.evaluate --agent anthropic/claude-sonnet-5-5 --tasks-file data/synthetic/tasks.json
+
+The local model must be served first (scripts/serve_mlx.sh). Anthropic agents
+use prompt caching; user simulator defaults to a cheap Claude model.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+
+from tau2kit import common
+from tau2kit.report import summarize, to_markdown
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--agent", default=common.DEFAULT_LOCAL_MODEL,
+                    help="local MLX model id (served at LOCAL_API_BASE) or anthropic/<model>")
+    ap.add_argument("--agent-effort", default=None, help="reasoning effort for Anthropic agents (low|medium|high)")
+    ap.add_argument("--user-llm", default=common.DEFAULT_USER_LLM)
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--split", default="test", choices=["train", "test", "base"])
+    src.add_argument("--tasks-file")
+    ap.add_argument("--num-tasks", type=int)
+    ap.add_argument("--task-ids", nargs="+")
+    ap.add_argument("--trials", type=int, default=1)
+    ap.add_argument("--concurrency", type=int, default=2)
+    ap.add_argument("--max-steps", type=int, default=100)
+    ap.add_argument("--name", required=True, help="run name -> runs/<name>/, reports/<name>.md")
+    a = ap.parse_args()
+
+    tasks = common.load_task_file(a.tasks_file) if a.tasks_file else common.load_benchmark_tasks(a.split)
+    if a.task_ids:
+        tasks = [t for t in tasks if t.id in set(a.task_ids)]
+    if a.num_tasks:
+        tasks = tasks[: a.num_tasks]
+    agent = common.local_model_id(a.agent)
+    print(f"running {len(tasks)} tasks x {a.trials} trials | agent={agent} user={a.user_llm}")
+    t0 = time.time()
+    _, path = common.run(
+        tasks,
+        agent_llm=agent,
+        agent_args=common.llm_args_for(agent, effort=a.agent_effort),
+        user_llm=a.user_llm,
+        num_trials=a.trials,
+        max_concurrency=a.concurrency,
+        save_name=a.name,
+        max_steps=a.max_steps,
+    )
+    wall = time.time() - t0
+    s = summarize(path)
+    src_desc = a.tasks_file or f"official retail `{a.split}` split"
+    md = to_markdown(s, f"{a.name}")
+    md = md.replace("\n\n|", f"\n- task source: {src_desc}\n- wall clock: {wall / 60:.1f} min "
+                    f"(concurrency {a.concurrency})\n\n|", 1)
+    out = common.REPO / "reports" / f"{a.name}.md"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(md)
+    (common.REPO / "reports" / f"{a.name}.json").write_text(
+        json.dumps({k: v for k, v in s.items() if k != "rows"} | {"wall_s": wall}, indent=2))
+    print(md)
+    print(f"wrote {out}")
+
+
+if __name__ == "__main__":
+    main()

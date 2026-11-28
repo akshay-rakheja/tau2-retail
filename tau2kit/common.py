@@ -1,0 +1,114 @@
+"""Shared helpers: env loading, model presets, running tau2 on a list of tasks."""
+
+from __future__ import annotations
+
+import json
+import os
+import warnings
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+REPO = Path(__file__).resolve().parents[1]
+RUNS = REPO / "runs"
+load_dotenv(REPO / ".env")
+os.environ.setdefault("LITELLM_LOG", "ERROR")
+warnings.filterwarnings("ignore")
+
+LOCAL_API_BASE = os.environ.get("LOCAL_API_BASE", "http://127.0.0.1:8080/v1")
+DEFAULT_LOCAL_MODEL = os.environ.get("MLX_MODEL", "mlx-community/Qwen3-4B-Instruct-2507-4bit")
+# Cheap user simulator. Override with --user-llm or USER_LLM.
+DEFAULT_USER_LLM = os.environ.get("USER_LLM", "anthropic/claude-haiku-5-5")
+# Teacher agent for trajectory collection. Override with --teacher-llm or TEACHER_LLM.
+DEFAULT_TEACHER_LLM = os.environ.get("TEACHER_LLM", "anthropic/claude-sonnet-5-5")
+
+# Prompt-cache the (large, stable) system prompt + growing history on Anthropic models.
+ANTHROPIC_CACHE = {
+    "cache_control_injection_points": [
+        {"location": "message", "role": "system"},
+        {"location": "message", "index": -1},
+    ]
+}
+
+
+def llm_args_for(model: str, *, effort: str | None = None) -> dict:
+    """Default litellm kwargs for a model string.
+
+    - local MLX server: OpenAI-compatible endpoint, greedy decoding.
+    - Anthropic 5.x: no temperature (400s on these models), prompt caching on,
+      optional reasoning effort (tau2 maps it to adaptive thinking + effort).
+    """
+    if model.startswith("openai/") and not os.environ.get("OPENAI_API_KEY"):
+        return {"api_base": LOCAL_API_BASE, "api_key": "local", "temperature": 0.0}
+    if model.startswith("anthropic/"):
+        args = dict(ANTHROPIC_CACHE)
+        if effort:
+            args["reasoning_effort"] = effort
+        return args
+    return {"temperature": 0.0}
+
+
+def local_model_id(model: str) -> str:
+    """'mlx-community/X' -> 'openai/mlx-community/X' (litellm OpenAI-compatible route)."""
+    return model if model.startswith(("openai/", "anthropic/")) else f"openai/{model}"
+
+
+def _register_zero_cost(model: str):
+    """Tell litellm a locally served model costs $0 (silences 'model isn't mapped')."""
+    if model.startswith("openai/") and not os.environ.get("OPENAI_API_KEY"):
+        import litellm
+
+        litellm.register_model({model.split("/", 1)[1]: {
+            "input_cost_per_token": 0.0, "output_cost_per_token": 0.0,
+            "litellm_provider": "openai", "mode": "chat"}})
+
+
+def load_benchmark_tasks(split: str):
+    """Official retail tasks for a split ('train' | 'test' | 'base')."""
+    from tau2.domains.retail.environment import get_tasks
+
+    return get_tasks(split)
+
+
+def load_task_file(path: str | Path):
+    from tau2.data_model.tasks import Task
+
+    return [Task.model_validate(t) for t in json.loads(Path(path).read_text())]
+
+
+def run(
+    tasks,
+    *,
+    agent_llm: str,
+    user_llm: str = DEFAULT_USER_LLM,
+    agent_args: dict | None = None,
+    user_args: dict | None = None,
+    num_trials: int = 1,
+    max_concurrency: int = 2,
+    save_name: str,
+    seed: int = 300,
+    max_steps: int = 100,
+):
+    """Run tau2 retail (text, half-duplex) on `tasks`; results -> runs/<save_name>/results.json."""
+    from tau2 import TextRunConfig
+    from tau2.runner import run_tasks
+
+    cfg = TextRunConfig(
+        domain="retail",
+        agent="llm_agent",
+        llm_agent=agent_llm,
+        llm_args_agent=agent_args if agent_args is not None else llm_args_for(agent_llm),
+        user="user_simulator",
+        llm_user=user_llm,
+        llm_args_user=user_args if user_args is not None else llm_args_for(user_llm),
+        num_trials=num_trials,
+        max_concurrency=max_concurrency,
+        seed=seed,
+        max_steps=max_steps,
+        log_level="ERROR",
+        auto_resume=True,
+    )
+    _register_zero_cost(agent_llm)
+    save_path = RUNS / save_name / "results.json"
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    return run_tasks(cfg, tasks, save_path=save_path, console_display=False), save_path
