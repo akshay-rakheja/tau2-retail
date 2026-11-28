@@ -65,8 +65,18 @@ def main():
                 wandb_project=os.environ.get("WANDB_PROJECT", "tau2-retail"))
     inst, t_start, outcome, err = None, time.time(), "failed", None
     try:
-        t = wait_for_capacity(types, a.max_usd_per_hr) if a.wait else types[0]
-        inst = lc.launch(t, name=f"tau2-{a.name}"[:60], allow_expensive=True)
+        while True:
+            t = wait_for_capacity(types, a.max_usd_per_hr) if a.wait else types[0]
+            try:
+                inst = lc.launch(t, name=f"tau2-{a.name}"[:60], allow_expensive=True)
+                break
+            except lc.LambdaError as e:
+                # capacity shown in /instance-types can vanish before the launch call lands: keep waiting
+                if a.wait and "insufficient-capacity" in str(e):
+                    print(f"[{time.strftime('%H:%M')}] lost the race for {t}; back to waiting", flush=True)
+                    time.sleep(30)
+                    continue
+                raise
         t_start = time.time()  # bill from launch, not from the capacity wait
         ip = inst["ip"]
         for _ in range(60):

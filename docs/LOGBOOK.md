@@ -155,3 +155,9 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **GPT-5.5 user-sim args:** `reasoning_effort: low` (= tau2 released-benchmark default), no temperature.
 - **Cost estimate (from think-on run: 15.2k user input + 0.83k visible output tokens per sim, plus reasoning tokens):**
   ~$0.08–0.19 per sim → **~$13–30 for 40×4** — higher than the $5–10 first quoted; asked Akshay before launching.
+
+### 02:18 — H100 watcher failure (no cost)
+- **Failure:** `/instance-types` briefly showed H100 capacity, but `launch` returned `insufficient-capacity`; the watcher
+  exited. Recorded in experiments.jsonl as `train … outcome: failed` with the error. No instance, no charge.
+- **Lesson:** listed capacity is stale/raced. **Fix:** in `--wait` mode an `insufficient-capacity` launch error goes back to
+  polling. Watcher re-armed.
