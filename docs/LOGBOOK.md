@@ -242,3 +242,20 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   against each order's details; (2) re-confirm the *complete* action (items + payment) immediately before every write.
   Both are exactly what synthetic tasks + self-distillation/RL can target; add "ambiguous order" and "change of mind at
   confirmation" scenarios to the generator.
+
+### 06:40 — Self-distillation round 1 started (approved by Akshay; GPT-5.5 user sim for all rollouts)
+- **Generator:** added scenarios `ambiguous_order` (user doesn't know the order id; overlapping items) and `change_of_mind`
+  (detail changes at final confirmation) from the task-71 analysis. **200 new tasks** (syn_0056–syn_0255), 22 rejected (20
+  near-duplicates, 1 broken gold), **$3.11**, 3.3 min → `data/synthetic/tasks_round1.json`.
+- **Audit tool** `tau2kit/audit.py` (contamination, winners-only, reasoning present, history clean, split-by-task, render);
+  `--selftest` catches a deliberately contaminated fixture (PASS). Tasks audit: **PASS** (0 benchmark users/orders; max
+  similarity to any benchmark task 83 < 85).
+- **Self-distillation data design** (`tau2kit/build_selfdistill.py`): Gemma's template renders reasoning only for turns after
+  the last user message and tau2 never sends reasoning back, so a full-conversation row would show earlier turns *without*
+  reasoning and teach Gemma to skip thinking. Instead: one row per selected assistant turn; history without reasoning; target
+  with Gemma's own `reasoning_content` (from saved vLLM responses); Halo `train_on_last_assistant_only`; template
+  `configs/templates/gemma4-thinking-on.jinja` = hub template with `enable_thinking` default true (one-line diff).
+  Verified locally with the real tokenizer: `<|think|>` present, exactly one thought block, and **the inference prompt is an
+  exact prefix of the training row**. Guard: builder asserts no official test task appears in rollouts (tested: fires).
+- **Rollouts launched:** Gemma 4 26B-A4B think-on, 200 tasks × 4, GPT-5.5 user sim, H100 PCIe $3.79/hr, concurrency 24,
+  budget guard cap **$40** (est. ~$29 API).

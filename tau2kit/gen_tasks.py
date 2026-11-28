@@ -50,6 +50,8 @@ SCENARIOS = {
     "user_address": (None, 1, "Update the user's default profile address (optionally also a pending order's address if they ask)."),
     "compound": (None, 2, "Two different requests in one call from the same user across their orders (e.g. cancel one pending order and return an item from a delivered one)."),
     "refuse_policy": (None, 3, "The user asks for something the policy forbids and must be refused, e.g. cancel/modify a processed or delivered order, return/exchange a pending order, exchange to a different product type, cancel for a reason other than the two allowed ones and refuse to give an allowed one, refund to a new/non-owned payment method, act on another customer's order, or modify a pending order a second time. The user insists but finally gives up. The correct agent makes NO database changes (gold actions are only reads, or empty)."),
+    "ambiguous_order": (None, 2, "The user does NOT know the order id and refers to the order only by a description (destination city, an item in it, or its status). The user has several orders, possibly with overlapping items, so the agent must check order details to find the right one instead of guessing. Then one allowed action (return / exchange / modify / cancel) on that order. known_info must not contain the order id."),
+    "change_of_mind": (None, 2, "The user requests an allowed change, but when the agent lists the final details and asks for confirmation, the user changes ONE detail (payment method, which items, or drops one of several requested changes). Gold actions reflect only the final, changed decision. task_instructions must say exactly when and how the user changes their mind."),
     "auth_hard": (None, 1, "Identity verification is tricky: user first gives only a user id or wrong zip, and must eventually authenticate via email or correct name+zip before a simple action (any allowed write)."),
 }
 
@@ -150,7 +152,10 @@ def sample_seed(db, excluded, rng: random.Random, only: list[str] | None = None)
         else:
             if not orders:
                 continue
-            focus = [o["order_id"] for o in rng.sample(orders, min(len(orders), 3))]
+            k = 4 if scen == "ambiguous_order" else 3
+            focus = [o["order_id"] for o in rng.sample(orders, min(len(orders), k))]
+        if scen == "ambiguous_order" and len(focus) < 2:
+            continue
         if scen == "compound" and len({db["orders"][o]["status"] for o in focus}) < 2:
             continue
         return scen, u, focus
