@@ -116,3 +116,9 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - `docs/METHODOLOGY.md`, this logbook, `reports/experiments.jsonl` (auto-appended by eval / teacher / taskgen /
   GPU launch+terminate; earlier runs backfilled and marked `backfilled`).
 - Note: the think-on baseline run started before provenance existed; its record is backfilled when it finishes.
+
+### 01:26 — H100 watcher armed for the SFT validation run
+- `tau2kit.remote_train --wait` polls Lambda every 60 s for `gpu_1x_h100_sxm5` / `gpu_1x_h100_pcie` (≤ $4.89/hr,
+  approved by Akshay). On capacity: Halo SFT `configs/halo/sft-gemma4-26b-a4b-tau2-lora.yaml`, `--max_steps=20`, on the
+  24 Claude teacher trajectories. **Purpose: pipeline validation only** (config loads, tool-call rows render, LoRA trains,
+  adapter exports), not a model we'd evaluate seriously (Claude traces lack Gemma thinking; see 00:30 strategy note).
