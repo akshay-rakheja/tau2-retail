@@ -10,3 +10,5 @@ third_party/
 fused_models/
 data/teacher/
 *.log
+data/sft*/train.jsonl
+data/sft*/valid.jsonl

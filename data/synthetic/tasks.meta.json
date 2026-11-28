@@ -1,0 +1,27 @@
+{
+ "n_accepted": 6,
+ "n_rejected": 0,
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "scenarios": {
+  "auth_hard": 6
+ },
+ "reject_reasons": {},
+ "usage_tokens": {
+  "in": 21401,
+  "out": 4087,
+  "cache_r": 54642,
+  "cache_w": 0
+ },
+ "est_cost_usd": 0.0891362,
+ "excluded_users": 52,
+ "minutes": 0.18507566452026367,
+ "runs": [
+  {
+   "n_accepted": 6,
+   "est_cost_usd": 0.0891362,
+   "model": "claude-sonnet-5-5"
+  }
+ ],
+ "n_total": 56
+}

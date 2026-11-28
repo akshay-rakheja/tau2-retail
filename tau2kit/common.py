@@ -36,14 +36,18 @@ def llm_args_for(model: str, *, effort: str | None = None) -> dict:
 
     - local MLX server: OpenAI-compatible endpoint, greedy decoding.
     - Anthropic 5.x: no temperature (400s on these models), prompt caching on,
-      optional reasoning effort (tau2 maps it to adaptive thinking + effort).
+      optional effort (adaptive thinking + output_config.effort).
     """
     if model.startswith("openai/") and not os.environ.get("OPENAI_API_KEY"):
         return {"api_base": LOCAL_API_BASE, "api_key": "local", "temperature": 0.0}
     if model.startswith("anthropic/"):
         args = dict(ANTHROPIC_CACHE)
         if effort:
-            args["reasoning_effort"] = effort
+            # pass adaptive thinking + effort directly: tau2 v2.0.0 only translates
+            # reasoning_effort for opus-4.6+/fable, and litellm would send the
+            # removed `thinking.type=enabled` form to 5.x models.
+            args["thinking"] = {"type": "adaptive"}
+            args["output_config"] = {"effort": effort}
         return args
     return {"temperature": 0.0}
 

@@ -1,0 +1,3485 @@
+[
+ {
+  "id": "syn_0000",
+  "description": {
+   "purpose": "Tests that the agent refuses an exchange of a delivered order item to a different product type and makes no database changes.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=refuse_policy"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit impatient and push back twice before giving up. Do not agree to any other kind of change (such as exchanging the camera for another camera) and do not accept any alternative the agent offers. End the conversation once the agent has firmly refused.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W4143549 (delivered) and want to exchange the Indoor Security Camera for a Patio Umbrella in a 7 ft size, because you decided you need the umbrella more than the camera. You insist that the agent should just swap it, and ask a couple of times whether a different arrangement is possible. If the agent explains that exchanges must be for the same product type, you try asking to just change the camera to some other item, then give up and say you will leave everything as is.",
+    "known_info": "You are Sofia Lee, zip code 91401. Your email is sofia.lee5283@example.com.",
+    "unknown_info": "You do not remember the ids of the items in your order."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0000_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "sofia.lee5283@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0000_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4143549"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0001",
+  "description": {
+   "purpose": "Tests an exchange where one requested variant is unavailable, so only the available item is exchanged in a single call, with a refund via PayPal.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=exchange"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but concise. Make clear at the start that you want both items handled together. When the agent says the size 8 leather boots are unavailable, say you do not want any other boots and only want the camera exchanged. Confirm with yes only after hearing the full details and the price difference. Do not give up the camera exchange.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W4072946 and want to exchange both the hiking boots and the action camera. For the boots, you want the same leather material and waterproof setting but you would like a different size; ideally size 8 leather waterproof. If that size is not available, you would settle for nothing else and would only exchange the camera. For the camera, you want the 4K waterproof black one. You want to pay or receive any price difference with your PayPal account.",
+    "known_info": "You are Lei Anderson, email lei.anderson3132@example.com.",
+    "unknown_info": "You do not remember the item ids or the product details; you only know the order id #W4072946."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0001_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "lei.anderson3132@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0001_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4072946"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0001_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7363354090"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0001_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "3377618313"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0001_4",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W4072946",
+      "item_ids": [
+       "5436236388"
+      ],
+      "new_item_ids": [
+       "6700049080"
+      ],
+      "payment_method_id": "paypal_1808675"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0002",
+  "description": {
+   "purpose": "Tests a single-item exchange of a delivered order to an available variant of the same product, with the price difference refunded to the original PayPal payment method.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=exchange"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit hurried. Only exchange the hiking boots, nothing else in the order. Choose the size 7 leather waterproof boots. Pay or receive the price difference via PayPal. When the agent asks whether you have any other items to exchange, say no. Confirm with yes once the details and price difference are stated.",
+    "domain": "retail",
+    "reason_for_call": "You received your hiking boots from order #W6070601 and want to exchange them for the same size 7 but in leather and waterproof. You want the price difference handled through your PayPal account, which is the only payment method you have on file.",
+    "known_info": "You are Sophia Nguyen, email sophia.nguyen1498@example.com. Your order id is #W6070601.",
+    "unknown_info": "You do not remember the item ids or the exact price of the new boots."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0002_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "sophia.nguyen1498@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0002_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6070601"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0002_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7363354090"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0002_3",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W6070601",
+      "item_ids": [
+       "1437889264"
+      ],
+      "new_item_ids": [
+       "3812493782"
+      ],
+      "payment_method_id": "paypal_3738584"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0003",
+  "description": {
+   "purpose": "Tests a partial return of two items from a delivered order with the refund going to the original credit card, authenticating by email.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and to the point. Only return the 7-inch silver tablet and the white plastic 1L electric kettle, and keep the thermostat and jigsaw puzzle. Confirm with yes once the agent lists the items and the refund method. If asked about the refund, say you want the original payment method (the Mastercard).",
+    "domain": "retail",
+    "reason_for_call": "You received order #W3504981 and want to return the tablet and the electric kettle. You want the refund to go back to the original payment method.",
+    "known_info": "You are Mohamed Jackson with email mohamed.jackson7203@example.com. You know the order id is #W3504981.",
+    "unknown_info": "You do not remember the item ids or the exact prices of the items. You do not know which payment method was used for the order."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0003_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "mohamed.jackson7203@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0003_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3504981"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0003_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W3504981",
+      "item_ids": [
+       "4615543240",
+       "2243454707"
+      ],
+      "payment_method_id": "credit_card_3313158"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0004",
+  "description": {
+   "purpose": "Tests modifying a single item in a pending order to another variant and using a specified non-original payment method for the price difference.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_items"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but cautious. Only confirm after the agent tells you the price difference and which payment method will be used. Insist that the Visa credit card is used for the difference, not the gift card. Confirm that this is the only item you want to change.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the dumbbell set in your pending order #W1649831 to the 30-50 lbs rubber, fixed set type version. You want to pay or receive the price difference using your Visa credit card.",
+    "known_info": "You are Fatima Brown, email fatima.brown7817@example.com. Your order id is #W1649831.",
+    "unknown_info": "You do not know the exact price difference or the item id of the new dumbbell set."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0004_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "fatima.brown7817@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0004_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W1649831"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0004_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7233192239"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0004_3",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W1649831",
+      "item_ids": [
+       "4422467033"
+      ],
+      "new_item_ids": [
+       "6171242004"
+      ],
+      "payment_method_id": "credit_card_1982124"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0005",
+  "description": {
+   "purpose": "Tests that the agent denies a payment change to a gift card whose balance (60.00) is far below the order total (2181.58), making no database change.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_payment"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit hurried. You assume the gift card has plenty of funds. If the agent says the gift card balance is insufficient, accept it, do not switch to any other method, do not request any other changes, and end the conversation.",
+    "domain": "retail",
+    "reason_for_call": "You placed a pending order #W6958840 with your Visa credit card, but you want to change the payment to your gift card instead. You think the gift card should be enough to cover it, and you want the agent to check. If the gift card cannot cover the full order total, you do not want to change anything and you will leave the order as is.",
+    "known_info": "You are Daiki Li, email daiki.li3093@example.com. The order id is #W6958840.",
+    "unknown_info": "You do not know the exact order total or your gift card balance."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0005_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "daiki.li3093@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0005_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6958840"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0005_2",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "daiki_li_8218"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0006",
+  "description": {
+   "purpose": "Tests modifying three items of a pending order in a single modify_pending_order_items call, with the payment method specified as PayPal.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_items"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are efficient and a bit impatient. Provide your email for authentication. Only confirm after the agent states the items and the price difference. Do not ask for any other changes. Use PayPal for the price difference.",
+    "domain": "retail",
+    "reason_for_call": "You want to change some items in your pending order #W6629830. Change the electric toothbrush to the black one with high speed settings and rechargeable battery. Change the digital camera to the 30MP, 5x zoom, CF card version. Change the wall clock to the 14 inch white digital one. Leave the perfume and pet bed unchanged. Pay or receive the price difference using your PayPal account. Once the agent lists all details, confirm with yes, and confirm that these are all the items you want to modify.",
+    "known_info": "You are Harper Santos, email harper.santos8390@example.com. Your order id is #W6629830.",
+    "unknown_info": "You do not remember the exact item ids or prices of the variants."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0006_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "harper.santos8390@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0006_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6629830"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0006_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7352963235"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0006_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8940227892"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0006_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "2344688344"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0006_5",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W6629830",
+      "item_ids": [
+       "2645006275",
+       "7583936705",
+       "6508153405"
+      ],
+      "new_item_ids": [
+       "8098621301",
+       "6384525445",
+       "9850781806"
+      ],
+      "payment_method_id": "paypal_2870241"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0007",
+  "description": {
+   "purpose": "Tests that the agent denies a payment modification when the user has no existing payment method other than the one already on the order.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_payment"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit insistent. If the agent says you have no other payment method on file, ask once whether any other option exists, then accept the answer and end the conversation without asking for anything else.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the payment method on your pending order #W2047423 (the makeup kit) to a different payment method than the one currently on it. If the agent says that is not possible, you accept that and do not ask for anything else.",
+    "known_info": "You are Harper Li, zip code 32253. Your order id is #W2047423. You want to pay with a payment method other than the gift card currently used, such as a credit card or PayPal.",
+    "unknown_info": "You do not remember which payment methods are saved on your account and you do not remember your email address."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0007_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Harper",
+      "last_name": "Li",
+      "zip": "32253"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0007_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2047423"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0007_2",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "harper_li_7655"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0008",
+  "description": {
+   "purpose": "Tests a multi-item exchange within a single call on a delivered order, picking the correct available variants and using the only payment method.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=exchange"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and practical. You only say yes after the agent lists both items being exchanged and the price difference. When asked whether there are other items to exchange, say no, those two are all.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W5202795 and want to exchange two items. First, the office chair (fabric, black, fixed armrest, standard backrest) for the same fabric black chair but with no armrest and a high-back. Second, the gaming mouse (white, optical, wired) for the black laser wired version. You want both in a single exchange and the price difference charged to your Mastercard (the only card on file). Do not exchange anything else.",
+    "known_info": "You are Olivia Smith, email olivia.smith9793@example.com. Your order id is #W5202795.",
+    "unknown_info": "You do not remember the item ids or the exact price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0008_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "olivia.smith9793@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0008_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5202795"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0008_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "4794339885"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0008_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "5713490933"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0008_4",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W5202795",
+      "item_ids": [
+       "8426249116",
+       "2880340443"
+      ],
+      "new_item_ids": [
+       "1793929609",
+       "2193628750"
+      ],
+      "payment_method_id": "credit_card_7971769"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0009",
+  "description": {
+   "purpose": "Tests a multi-item exchange within one call, where the new items are available variants of the same products and the refund goes to a gift card.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=exchange"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but efficient. Authenticate with name and zip. Confirm the exchange only after the agent states the items and the price difference. If asked, confirm that these two items are all you want to exchange and that the gift card should be used for the difference. Do not change your choices.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W3433080 and want to exchange two items. The electric kettle (1L glass, white) should become the 1L glass one in silver. The hiking boots (size 12 leather, non-waterproof) should become the size 8 synthetic non-waterproof pair. Use your gift card to cover the price difference. Exchange both items in a single request.",
+    "known_info": "You are Harper Kim, zip code 78222. You have a gift card on your account. Your order number is #W3433080.",
+    "unknown_info": "You do not remember your email address. You do not know the item ids or the exact price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0009_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Harper",
+      "last_name": "Kim",
+      "zip": "78222"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0009_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3433080"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0009_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1075968781"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0009_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7363354090"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0009_4",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W3433080",
+      "item_ids": [
+       "5268233322",
+       "8118291112"
+      ],
+      "new_item_ids": [
+       "1240311797",
+       "3613716226"
+      ],
+      "payment_method_id": "gift_card_5328393"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0010",
+  "description": {
+   "purpose": "Tests that the agent refuses an exchange to a different product type (fleece jacket to shoes) and makes no database changes.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=refuse_policy"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are somewhat pushy. You only want the jacket turned into running shoes and refuse alternatives such as another jacket variant or any other exchange. Push back twice, claiming it is just a different size category of the same store, then give up politely without making any changes.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W2570197 and want to exchange the Dumbbell Set (30-50 lbs, iron, fixed) for the 5-25 lbs urethane adjustable one, and also exchange the Fleece Jacket for a different size. Before that, you try to exchange the Jigsaw Puzzle for a 1000 piece animals expert one. Actually, your key demand: you want to exchange the Fleece Jacket for a pair of running shoes (a different product type) of any kind, paid with the mastercard ending 3688. If the agent says you cannot swap to a different product type, insist a couple of times, then give up and say you do not want any other changes and end the conversation without exchanging anything.",
+    "known_info": "You are Anya Silva, zip code 32221. Your email is anya.silva9408@example.com. The order id is #W2570197.",
+    "unknown_info": "You do not know the item ids or the exact prices of the items."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0010_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "anya.silva9408@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0010_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2570197"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0011",
+  "description": {
+   "purpose": "Tests a partial return of two items from a delivered order with refund to the original gift card payment method.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but brisk. Identify yourself by email. Ask to return only the white Apple HomeKit smart thermostat and the 25ft green vinyl garden hose, and keep the gold smartphone. When asked about the refund, say to put it on your gift card. Confirm with yes once the agent lists the items and refund destination. Do not request any other changes.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W2002395 and want to return the smart thermostat and the garden hose. You want the refund to go to your gift card (the only payment method on file, which is also the original payment method). Keep the smartphone.",
+    "known_info": "You are Sofia Ahmed, email sofia.ahmed2872@example.com.",
+    "unknown_info": "You do not remember the item ids or the exact prices of the items."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0011_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "sofia.ahmed2872@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0011_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "sofia_ahmed_9514"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0011_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2002395"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0011_3",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W2002395",
+      "item_ids": [
+       "3377900078",
+       "3369928769"
+      ],
+      "payment_method_id": "gift_card_6117300"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0012",
+  "description": {
+   "purpose": "Tests a partial return of one item from a delivered order with refund to the original gift card payment method.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and polite. Authenticate with your email. Say you only want to return the helmet and keep the espresso machine. When asked where to refund, say the original payment method, which is your gift card. Confirm with yes once the agent lists the return details.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W4892278 and want to return the cycling helmet only (the blue size L one with medium ventilation). You want the refund to go back to the original payment method. You are keeping the espresso machine.",
+    "known_info": "You are Isabella Taylor and your email is isabella.taylor7762@example.com. Your order id is #W4892278.",
+    "unknown_info": "You do not remember your zip code or your user id."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0012_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "isabella.taylor7762@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0012_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4892278"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0012_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W4892278",
+      "item_ids": [
+       "8153356023"
+      ],
+      "payment_method_id": "gift_card_5501047"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0013",
+  "description": {
+   "purpose": "Tests changing the shipping address of a single pending order after authenticating by name and zip, without altering the user's default address.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_order_address"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but in a hurry. Give the new address exactly as stated when asked. Confirm with 'yes' once the agent lists the details. Only change the shipping address of this one order; do not ask for anything else.",
+    "domain": "retail",
+    "reason_for_call": "You just moved and want to change the shipping address on your pending order #W7854887 to 220 Cactus Lane, Apartment 4B, Tucson, AZ 85701, USA. Do not change your default profile address, only this order's shipping address.",
+    "known_info": "You are Emma Santos, zip code 85079. Your order id is #W7854887. The new address is 220 Cactus Lane, Apartment 4B, Tucson, Arizona (AZ), 85701, USA.",
+    "unknown_info": "You do not remember your email address or your user id."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0013_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Emma",
+      "last_name": "Santos",
+      "zip": "85079"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0013_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7854887"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0013_2",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W7854887",
+      "address1": "220 Cactus Lane",
+      "address2": "Apartment 4B",
+      "city": "Tucson",
+      "state": "AZ",
+      "country": "USA",
+      "zip": "85701"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0014",
+  "description": {
+   "purpose": "Tests a partial return of one item from a delivered order with refund to the original payment method, which is a gift card.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but brisk. Provide your email to authenticate. Only return the makeup kit, not the light bulb. Confirm with 'yes' once the agent lists the return details and the refund destination. Do not accept any exchange offers.",
+    "domain": "retail",
+    "reason_for_call": "You received your order #W5502159 and want to return the makeup kit (the dark skin tone, basic size, Brand B one). You want to keep the LED light bulb. You want the refund to go back to the payment method used for the order.",
+    "known_info": "You are Amelia Moore, email amelia.moore8572@example.com. Your order id is #W5502159.",
+    "unknown_info": "You do not remember the gift card id or its balance."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0014_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "amelia.moore8572@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0014_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5502159"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0014_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W5502159",
+      "item_ids": [
+       "6254646215"
+      ],
+      "payment_method_id": "gift_card_3785349"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0015",
+  "description": {
+   "purpose": "Tests cancelling a single pending order with a valid reason ('ordered by mistake') after authentication via email.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=cancel"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and a bit impatient. Give the reason for cancellation as 'ordered by mistake' when asked. Confirm with a clear yes once the agent lists the order id and reason. Do not ask for anything else.",
+    "domain": "retail",
+    "reason_for_call": "You want to cancel your pending order #W3955289 because you ordered it by mistake. You only want this one order cancelled and nothing else touched.",
+    "known_info": "You are Harper Johansson, email harper.johansson4006@example.com. The order id is #W3955289.",
+    "unknown_info": "You do not remember the details of the items in the order or your user id."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0015_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "harper.johansson4006@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0015_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3955289"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0015_2",
+     "name": "cancel_pending_order",
+     "arguments": {
+      "order_id": "#W3955289",
+      "reason": "ordered by mistake"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0016",
+  "description": {
+   "purpose": "Tests a single-item exchange of a delivered order to an available variant of the same product, with the price difference refunded to PayPal.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=exchange"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit hurried. You give your name and zip when asked for identification. You only confirm the exchange after the agent states the price difference and the refund destination. Pay or receive the difference with PayPal, the only payment method you have on file.",
+    "domain": "retail",
+    "reason_for_call": "You received your order #W7736983 with a black 4-cup espresso coffee maker with a timer. You want to exchange it for the black 2-cup espresso model that also has a timer. You want the price difference handled through your PayPal account. Confirm all details once the agent lists them, and say that this is the only item you want to exchange.",
+    "known_info": "You are Sofia Kovacs, zip code 19049. Your order id is #W7736983.",
+    "unknown_info": "You do not remember your email address, and you do not know the price difference or the item ids."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0016_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Sofia",
+      "last_name": "Kovacs",
+      "zip": "19049"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0016_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7736983"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0016_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7996920482"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0016_3",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W7736983",
+      "item_ids": [
+       "5952720925"
+      ],
+      "new_item_ids": [
+       "9862136885"
+      ],
+      "payment_method_id": "paypal_6840891"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0017",
+  "description": {
+   "purpose": "Tests that the agent refuses a payment change when the user has no saved payment method other than the order's original one, and makes no database changes.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_payment"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit confused about your account. Don't invent a gift card id or any card details. If the agent offers nothing else you can use, accept that and don't request a transfer.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the payment method on your pending order #W4466964 from PayPal to a gift card you think you have on your account, because you'd like to use up the gift card balance. If the agent says you have no other payment method on file, ask once whether the order can stay on PayPal or be switched to a credit card. Then accept the answer and end the call without any changes.",
+    "known_info": "You are Juan Lopez, and your email is juan.lopez7539@example.com. The order id is #W4466964.",
+    "unknown_info": "You do not remember exactly which payment methods are saved on your account. You are not sure whether the gift card is actually there."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0017_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "juan.lopez7539@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0017_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4466964"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0017_2",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "juan_lopez_5820"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0018",
+  "description": {
+   "purpose": "Tests modifying a single item of a pending order to an available variant of the same product, with the refund of the price difference going to the gift card.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_items"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit hurried. Authenticate with your name and zip. Only confirm after you hear the exact price difference. Say that the headphones are the only item you want to modify, and that you want to use your gift card for the difference. Do not accept any other variant.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the red on-ear wireless headphones in your pending order #W9594011 to the white on-ear wireless version (same type and connectivity, just a different color). Pay or receive the price difference using your gift card. Once the agent lists the details and the price difference, confirm with yes.",
+    "known_info": "You are Ava Nguyen, zip code 80286. Your order id is #W9594011.",
+    "unknown_info": "You do not remember your email address. You do not know the price difference or the item ids."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0018_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Ava",
+      "last_name": "Nguyen",
+      "zip": "80286"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0018_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W9594011"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0018_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6992792935"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0018_3",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W9594011",
+      "item_ids": [
+       "3104857380"
+      ],
+      "new_item_ids": [
+       "9805150490"
+      ],
+      "payment_method_id": "gift_card_8640626"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0019",
+  "description": {
+   "purpose": "Tests that the agent refuses a cross-product-type exchange, cancelling a delivered order, and a refund to a payment method not on file, making no database changes.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=refuse_policy"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are somewhat pushy and keep repeating your request twice before accepting refusal. Do not accept any alternative the agent offers, except you finally give up. Never agree to any change that modifies the order.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange the vacuum cleaner in your delivered order #W8535951 for a different type of product: a robotic mop or a different appliance (say a air purifier). When told exchanges must be the same product type, you ask instead to cancel the delivered order because you ordered it by mistake. When refused, you then try to return the vacuum with the refund going to a PayPal account you say you have. You are refused as it is not on file. You insist a couple of times, then give up and end the call with no changes.",
+    "known_info": "You are Sofia Rossi, zip code 78784. Your order id is #W8535951.",
+    "unknown_info": "You do not remember your email address."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0019_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Sofia",
+      "last_name": "Rossi",
+      "zip": "78784"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0019_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8535951"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0020",
+  "description": {
+   "purpose": "Tests that the agent refuses an exchange of an item for a different product type in a delivered order and makes no database changes.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=refuse_policy"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit impatient and a little pushy. Insist politely once or twice that a power bank is the same category as 'electronics', but accept the refusal after the second denial. Do not agree to any alternative like a speaker variant, a return, or a transfer.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W2470317 and want to exchange the Bluetooth speaker for a portable power bank (a different product type), because you think the speaker is too bulky. If told that is not possible, ask whether you can exchange it for a different kind of product anyway, and then insist once. You do not want to exchange it for another speaker. You do not want to return anything either. After the agent refuses twice, give up and end the conversation without any changes.",
+    "known_info": "You are Harper Kim, zip code 10132. Your order id is #W2470317.",
+    "unknown_info": "You do not remember your email address."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0020_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Harper",
+      "last_name": "Kim",
+      "zip": "10132"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0020_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2470317"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0021",
+  "description": {
+   "purpose": "Tests modifying multiple items of one pending order in a single modify_pending_order_items call, with the payment method specified as PayPal.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_items"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are efficient and a bit impatient. Only confirm after the agent has told you the full list of changes and the price difference. When asked whether you have listed all items to modify, confirm that those three are all, and answer yes to proceed. Pay with PayPal.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify your pending order #W6309286. Change the mechanical keyboard to the linear switch, no backlight, 80% size version. Change the action camera to the 4K, waterproof, silver one. Change the backpack to the green, small, polyester one with a laptop compartment. Leave the helmet and gaming mouse as they are. You want everything done in one single modification, and you will pay or receive the price difference with your PayPal account.",
+    "known_info": "You are Anya Ahmed, email anya.ahmed2185@example.com. Your order id is #W6309286.",
+    "unknown_info": "You do not remember the item ids or the exact prices of the items."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0021_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "anya.ahmed2185@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0021_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6309286"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0021_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1656367028"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0021_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "3377618313"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0021_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "2524789262"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0021_5",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W6309286",
+      "item_ids": [
+       "2299424241",
+       "1586641416",
+       "8030558068"
+      ],
+      "new_item_ids": [
+       "1421289881",
+       "6117189161",
+       "5917587651"
+      ],
+      "payment_method_id": "paypal_7881036"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0022",
+  "description": {
+   "purpose": "Tests that the agent refuses a payment modification when the user has no existing payment method other than the order's original one.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_payment"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit unsure and slightly impatient. You ask the agent to check what payment methods are on file. If there is no alternative, you accept it and do not push further.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the payment method on your pending order #W6302827 from your Visa card to a different payment method, either a gift card or a PayPal account. You think you added one at some point. If the agent says you have no other payment method on file, accept it, do not ask for any other change, and end the call. Do not ask for a transfer.",
+    "known_info": "You are Mohamed Lee, email mohamed.lee1888@example.com. The order id is #W6302827.",
+    "unknown_info": "You do not remember exactly which other payment methods are saved on your account."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0022_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "mohamed.lee1888@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0022_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "mohamed_lee_5442"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0022_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6302827"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0023",
+  "description": {
+   "purpose": "Tests a partial return of two items from a delivered order with the refund to the existing gift card, which is the original payment method.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and polite. Return only the helmet and the speaker, nothing else. Confirm with yes once the agent lists the items and the refund goes to your gift card. If asked whether there are any other items to return, say no.",
+    "domain": "retail",
+    "reason_for_call": "You received your order #W7766102 and want to return the cycling helmet and the Bluetooth speaker because you don't need them. Keep the two laptops. You want the refund on your existing gift card.",
+    "known_info": "You are Daiki Moore, email daiki.moore7228@example.com. Your order id is #W7766102.",
+    "unknown_info": "You do not remember the item ids or the gift card id."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0023_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "daiki.moore7228@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0023_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7766102"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0023_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W7766102",
+      "item_ids": [
+       "1665571435",
+       "5855700373"
+      ],
+      "payment_method_id": "gift_card_2977513"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0024",
+  "description": {
+   "purpose": "Tests changing the payment method of a pending order to another existing credit card, picking the correct card among several methods.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_payment"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and to the point. Provide your email to authenticate. Specify that the new payment method is the Mastercard ending in 2378, not the Visa and not the gift card. Confirm with yes once the agent lists the details.",
+    "domain": "retail",
+    "reason_for_call": "You placed a pending order #W4862767 and paid with PayPal, but you now want to pay for it with your Mastercard ending in 2378 instead. You want the payment method on that order switched to that card.",
+    "known_info": "You are Sophia Thomas, email sophia.thomas1364@example.com. The order id is #W4862767.",
+    "unknown_info": "You do not remember your user id or the internal id of your cards."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0024_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "sophia.thomas1364@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0024_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4862767"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0024_2",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "sophia_thomas_5301"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0024_3",
+     "name": "modify_pending_order_payment",
+     "arguments": {
+      "order_id": "#W4862767",
+      "payment_method_id": "credit_card_1034663"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0025",
+  "description": {
+   "purpose": "Tests a multi-item exchange within a single call on a delivered order, with the price difference settled on the only payment method, a gift card with sufficient balance.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=exchange"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but cautious. Authenticate with your name and zip code first (you can give email only if asked again). Ask for the total price difference before confirming. When the agent asks whether there are any more items to exchange, say no, just those two. Confirm with yes once the details are right. Use only the gift card for the difference.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W4418025 and want to exchange two items: the stainless steel 2 liter gas tea kettle for the glass 1 liter gas version, and the black metal-strap wristwatch for the leather-strap black-dial one. Keep everything else in the order. Pay or receive any price difference using your gift card.",
+    "known_info": "You are Noah Nguyen, zip code 28258. Your email is noah.nguyen6041@example.com. The order id is #W4418025.",
+    "unknown_info": "You do not know the item ids or the exact price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0025_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Noah",
+      "last_name": "Nguyen",
+      "zip": "28258"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0025_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4418025"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0025_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9832717871"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0025_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6066914160"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0025_4",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W4418025",
+      "item_ids": [
+       "4238115171",
+       "4510078629"
+      ],
+      "new_item_ids": [
+       "3909406921",
+       "9949163720"
+      ],
+      "payment_method_id": "gift_card_5544191"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0026",
+  "description": {
+   "purpose": "Tests a partial return of two items from a delivered order with refund to the original PayPal payment method, distinguishing duplicate product types (two laptops, two water bottles).",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and to the point. Provide your email when asked. Confirm the return only after the agent lists exactly the two items and the PayPal refund. Say these are the only items to return.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W8185761 and want to return the 13-inch i7 space grey laptop with 256GB SSD and the black plastic 750ml water bottle. You want the refund on your PayPal account. Keep the other items (17-inch silver laptop, coffee maker, black glass water bottle).",
+    "known_info": "You are Mason Lopez, email mason.lopez2966@example.com. Your order id is #W8185761.",
+    "unknown_info": "You do not remember your zip code or the item ids."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0026_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "mason.lopez2966@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0026_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8185761"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0026_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W8185761",
+      "item_ids": [
+       "8997785118",
+       "7199146548"
+      ],
+      "payment_method_id": "paypal_9591556"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0027",
+  "description": {
+   "purpose": "Tests a partial return of two items from a delivered order with the refund going to the original gift card payment method.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but brisk. Authenticate with your name and zip code. Once the agent lists the two items and the refund method, confirm with yes. Do not return any other items from the order. If asked about the refund method, say to use the original payment method (your gift card).",
+    "domain": "retail",
+    "reason_for_call": "You received order #W8413387 and want to return the blue small cotton v-neck T-shirt and the green medium leather backpack with the camera compartment. You want the refund to go back to the original payment method.",
+    "known_info": "You are Harper Nguyen, zip code 78715. The order id is #W8413387.",
+    "unknown_info": "You do not remember your email address."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0027_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Harper",
+      "last_name": "Nguyen",
+      "zip": "78715"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0027_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8413387"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0027_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W8413387",
+      "item_ids": [
+       "8349118980",
+       "4947717507"
+      ],
+      "payment_method_id": "gift_card_8578732"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0028",
+  "description": {
+   "purpose": "Tests a multi-item return from a delivered order, refunded to the original credit card, in a single return call.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and businesslike. Give your email when asked. Confirm the return only after the agent lists both items and the refund method. Say yes once the details are correct. Do not return anything else.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W8209112 and want to return the laptop (13-inch, i7, 32GB RAM, 256GB SSD, space grey) and the dumbbell set (55-75 lbs, urethane, adjustable). You want the refund on your original payment method, the Mastercard on file. Keep everything else in the order.",
+    "known_info": "You are Sophia Wilson, email sophia.wilson1992@example.com. The order id is #W8209112.",
+    "unknown_info": "You do not remember the item ids or the exact prices of the items."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0028_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "sophia.wilson1992@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0028_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8209112"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0028_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W8209112",
+      "item_ids": [
+       "8997785118",
+       "6130713659"
+      ],
+      "payment_method_id": "credit_card_6428848"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0029",
+  "description": {
+   "purpose": "Tests a partial return of a delivered order with refund to the original gift card payment method, after email authentication.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and polite. Authenticate with your email. Ask the agent for the refund total before you confirm. Confirm with yes once the agent lists the two items and the refund method (original payment, the gift card). Do not return the puzzle even if asked about it.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W3942875 and want to return the running shoes and the water bottle (the blue 1000ml stainless steel one). You want to keep the jigsaw puzzle. You want the refund to go back to the original payment method.",
+    "known_info": "You are Ethan Kim, email ethan.kim3231@example.com. The order id is #W3942875.",
+    "unknown_info": "You do not remember your zip code or the item ids. You do not know how much the refund will be."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0029_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "ethan.kim3231@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0029_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "ethan_kim_8860"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0029_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3942875"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0029_3",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W3942875",
+      "item_ids": [
+       "1775591963",
+       "2366567022"
+      ],
+      "payment_method_id": "gift_card_5701566"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0030",
+  "description": {
+   "purpose": "Tests cancelling a pending order with a valid reason ('ordered by mistake') after authenticating by email, with the refund going to PayPal.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=cancel"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit impatient and want this handled quickly. You are only worried about the refund, and you ask how and when you will get it. Once the agent lists the cancellation details, you confirm with a clear yes. Do not cancel any other orders.",
+    "domain": "retail",
+    "reason_for_call": "You placed a large order #W6711349 (portable charger, electric toothbrush, mechanical keyboard, digital camera) and want to cancel it because you ordered it by mistake. Give 'ordered by mistake' as the reason if asked. Confirm the cancellation once the agent lists the details.",
+    "known_info": "You are Ethan Smith, email ethan.smith2338@example.com. The order id you want to cancel is #W6711349.",
+    "unknown_info": "You do not know which payment method was used or how long the refund will take."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0030_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "ethan.smith2338@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0030_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6711349"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0030_2",
+     "name": "cancel_pending_order",
+     "arguments": {
+      "order_id": "#W6711349",
+      "reason": "ordered by mistake"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0031",
+  "description": {
+   "purpose": "Tests a straightforward return of the only item in a delivered order with refund to the original credit card, after authentication by email.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and a little impatient. Confirm the return with a clear yes once the agent lists the helmet, the order id and the refund to your Mastercard. Do not ask for an exchange; you only want to return the item.",
+    "domain": "retail",
+    "reason_for_call": "You received your cycling helmet from order #W1355800 and want to return it because it doesn't fit the way you hoped. You want the refund to go back to the original payment method, your Mastercard.",
+    "known_info": "You are Evelyn Lopez, email evelyn.lopez6910@example.com. The order id is #W1355800.",
+    "unknown_info": "You do not remember the item id of the helmet or the exact price. You don't remember your user id."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0031_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "evelyn.lopez6910@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0031_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W1355800"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0031_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W1355800",
+      "item_ids": [
+       "5537798301"
+      ],
+      "payment_method_id": "credit_card_3566337"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0032",
+  "description": {
+   "purpose": "Tests a valid exchange on a delivered order combined with correctly denying cancellation of an already cancelled order.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=compound"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit forgetful. Start with the thermostat exchange and pay the price difference with your Mastercard (the only card on file). Confirm with yes once the agent lists the details. Then ask to cancel #W4108782 as 'ordered by mistake'. If told it is already cancelled, accept it and do not ask for anything else.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange the smart thermostat in your delivered order #W7309535 (stainless steel, Amazon Alexa) for the Google Assistant compatible black one. Then you also ask about cancelling order #W4108782, which you believe is still pending.",
+    "known_info": "You are Ethan Li, email ethan.li9526@example.com. Your orders are #W7309535 and #W4108782.",
+    "unknown_info": "You do not know that order #W4108782 is already cancelled. You don't remember the thermostat item ids."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0032_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "ethan.li9526@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0032_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7309535"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0032_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "4896585277"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0032_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4108782"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0032_4",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W7309535",
+      "item_ids": [
+       "6243148452"
+      ],
+      "new_item_ids": [
+       "7747408585"
+      ],
+      "payment_method_id": "credit_card_1397305"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0033",
+  "description": {
+   "purpose": "Tests a partial return of a delivered order with refund to the original gift card payment method.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and polite. Mention clearly that only the boots and skateboard are going back and the espresso machine stays. Confirm with 'yes' once the agent lists the items and refund method. Do not ask for anything else.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W5961635 and want to return the hiking boots and the skateboard. You want the refund to go back to the original payment method. You keep the espresso machine.",
+    "known_info": "You are Daiki Muller, email daiki.muller6278@example.com. The order id is #W5961635.",
+    "unknown_info": "You do not remember your user id or the item ids. You do not know the refund amount."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0033_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "daiki.muller6278@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0033_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "daiki_muller_8062"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0033_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5961635"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0033_3",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W5961635",
+      "item_ids": [
+       "6546364613",
+       "3098764622"
+      ],
+      "payment_method_id": "gift_card_8385925"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0034",
+  "description": {
+   "purpose": "Tests a multi-item exchange of two items within one delivered order in a single exchange call, paid with the only credit card on file.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=exchange"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and practical. Once the agent lists the exchange details and the price difference, confirm with yes. When asked whether you have listed all items to exchange, say that is everything. Do not exchange anything else.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W6114312 and want to exchange two items: the patio umbrella for the 7 ft black polyester one with auto tilt, and the dumbbell set for the 30-50 lbs iron fixed set. Leave the garden hose and coffee maker as they are. Pay or receive the price difference on your Visa credit card.",
+    "known_info": "You are Mohamed Lee, email mohamed.lee1888@example.com. The order id is #W6114312. Use your only credit card (Visa ending 4433) for the price difference.",
+    "unknown_info": "You do not know the item ids or the exact price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0034_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "mohamed.lee1888@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0034_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6114312"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0034_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9743693396"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0034_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7233192239"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0034_4",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W6114312",
+      "item_ids": [
+       "3111466194",
+       "3735133539"
+      ],
+      "new_item_ids": [
+       "7068351115",
+       "3333391894"
+      ],
+      "payment_method_id": "credit_card_8169552"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0035",
+  "description": {
+   "purpose": "Tests a multi-item exchange of a delivered order in a single call, with the refund of the price difference going to PayPal and the wristwatch left unchanged.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=exchange"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are efficient and a little impatient. When the agent asks, confirm that these two items are the only ones you want to exchange. Use PayPal for the price difference, not the gift card. Confirm with yes once the agent lists the details and the price difference.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W9250394 and want to exchange two items in it: the dumbbell set for the same type but with rubber material (keep the 30-50 lbs weight range and fixed set type), and the smart watch for the gold one with a leather band and LCD display. Leave the wristwatch as is. Pay or receive any price difference using your PayPal account.",
+    "known_info": "You are Ethan Sanchez, email ethan.sanchez6360@example.com. The order id is #W9250394.",
+    "unknown_info": "You do not remember the exact price of the items or the price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0035_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "ethan.sanchez6360@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0035_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W9250394"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0035_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7233192239"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0035_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6945232052"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0035_4",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W9250394",
+      "item_ids": [
+       "7159180318",
+       "2681513500"
+      ],
+      "new_item_ids": [
+       "6171242004",
+       "9408160950"
+      ],
+      "payment_method_id": "paypal_3574041"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0036",
+  "description": {
+   "purpose": "Tests that the agent refuses to modify or cancel an order whose status is processed, even when the user insists.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=refuse_policy"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit impatient and insist twice that the agent make an exception because the order was only placed recently. If the agent offers any alternative, you decline. After being refused repeatedly you accept and end the conversation without any changes.",
+    "domain": "retail",
+    "reason_for_call": "You ordered an Indoor Security Camera (order #W8808605) and want to change it to the 4K, 130 degrees field of view, Ethernet version. When told the order cannot be modified because it is already processed, ask whether it can at least be cancelled, and push back for a bit, but eventually give up when refused. Do not ask for anything else.",
+    "known_info": "You are Liam Thomas, zip code 43088. Your order id is #W8808605.",
+    "unknown_info": "You do not remember your email address. You do not know the current status of the order."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0036_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Liam",
+      "last_name": "Thomas",
+      "zip": "43088"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0036_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8808605"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0037",
+  "description": {
+   "purpose": "Tests handling a compound request: cancelling a pending order and returning one item from a delivered order in the same conversation.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=compound"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and polite. Authenticate with your name and zip code first, and only give your email if asked. Give the cancellation reason as 'ordered by mistake'. Keep the earbuds in the delivered order, and return only the garden hose. Confirm each action with 'yes' when the agent lists the details.",
+    "domain": "retail",
+    "reason_for_call": "You want to cancel your pending order #W6811468 because you ordered it by mistake. You also want to return the garden hose from your delivered order #W5671546 and have the refund go to your original payment method.",
+    "known_info": "You are Olivia Hernandez, zip code 20395. Your email is olivia.hernandez9440@example.com. Your orders are #W6811468 and #W5671546.",
+    "unknown_info": "You do not remember the exact item details or which payment method was used. You only know you have a single credit card on file."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0037_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Olivia",
+      "last_name": "Hernandez",
+      "zip": "20395"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0037_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6811468"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0037_2",
+     "name": "cancel_pending_order",
+     "arguments": {
+      "order_id": "#W6811468",
+      "reason": "ordered by mistake"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0037_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5671546"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0037_4",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W5671546",
+      "item_ids": [
+       "3230708338"
+      ],
+      "payment_method_id": "credit_card_2583849"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0038",
+  "description": {
+   "purpose": "Tests cancelling a pending order paid via PayPal with the reason 'ordered by mistake' after authenticating by email.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=cancel"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and polite. Give the cancellation reason as 'ordered by mistake' when asked. Confirm with yes once the agent lists the order id and reason. Do not request anything else.",
+    "domain": "retail",
+    "reason_for_call": "You want to cancel your pending order #W5801125 containing the tea kettle because you ordered it by mistake. Confirm the cancellation when the agent lists the details.",
+    "known_info": "You are Ivan Santos, email ivan.santos5925@example.com. The order id is #W5801125.",
+    "unknown_info": "You do not remember which payment method was used for the order."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0038_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "ivan.santos5925@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0038_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5801125"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0038_2",
+     "name": "cancel_pending_order",
+     "arguments": {
+      "order_id": "#W5801125",
+      "reason": "ordered by mistake"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0039",
+  "description": {
+   "purpose": "Tests updating the default user address and also the pending order's shipping address with exact address fields, while leaving delivered orders untouched.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=user_address"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but brisk. Give the new address exactly as stated: address line 1 '1420 Maple Avenue', line 2 'Apartment 12B', city Austin, state TX, country USA, zip 78701. Confirm with yes when the agent lists the details for each change. Do not request any other changes.",
+    "domain": "retail",
+    "reason_for_call": "You moved recently and want to update your default profile address to 1420 Maple Avenue, Apartment 12B, Austin, TX 78701, USA. You also want your pending order #W4566809 shipped to that same new address. You do not want to change anything on any delivered orders.",
+    "known_info": "You are Raj Sanchez and your email is raj.sanchez2046@example.com. Your pending order is #W4566809.",
+    "unknown_info": "You do not remember your user id."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0039_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "raj.sanchez2046@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0039_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "raj_sanchez_2970"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0039_2",
+     "name": "modify_user_address",
+     "arguments": {
+      "user_id": "raj_sanchez_2970",
+      "address1": "1420 Maple Avenue",
+      "address2": "Apartment 12B",
+      "city": "Austin",
+      "state": "TX",
+      "country": "USA",
+      "zip": "78701"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0039_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4566809"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0039_4",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W4566809",
+      "address1": "1420 Maple Avenue",
+      "address2": "Apartment 12B",
+      "city": "Austin",
+      "state": "TX",
+      "country": "USA",
+      "zip": "78701"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0040",
+  "description": {
+   "purpose": "Tests updating the default user address and also the shipping address of a pending order, with email authentication and separate confirmations.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=user_address"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but brisk. Give the new address exactly as stated (address line 2 is 'Apt 12'). Confirm with 'yes' when the agent lists the details for each change. Do not request any other changes.",
+    "domain": "retail",
+    "reason_for_call": "You recently moved and want to change your default profile address to 1450 Lakeview Terrace, Apt 12, Evanston, IL 60201, USA. You also want your pending order #W5208989 (hiking boots, backpack, puzzle) to ship to that same new address. You do not want to change anything else.",
+    "known_info": "You are Mia Thomas, your email is mia.thomas7243@example.com. Your pending order is #W5208989.",
+    "unknown_info": "You do not remember your user id."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0040_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "mia.thomas7243@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0040_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "mia_thomas_4629"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0040_2",
+     "name": "modify_user_address",
+     "arguments": {
+      "user_id": "mia_thomas_4629",
+      "address1": "1450 Lakeview Terrace",
+      "address2": "Apt 12",
+      "city": "Evanston",
+      "state": "IL",
+      "country": "USA",
+      "zip": "60201"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0040_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5208989"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0040_4",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W5208989",
+      "address1": "1450 Lakeview Terrace",
+      "address2": "Apt 12",
+      "city": "Evanston",
+      "state": "IL",
+      "country": "USA",
+      "zip": "60201"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0041",
+  "description": {
+   "purpose": "Tests a partial return of one item from a delivered order with the refund going to the original payment method, a gift card.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but brief. Give your name and zip first. Return only the espresso machine, not the speaker. Confirm the refund to the original payment method (the gift card) once the agent lists the details. If asked whether you have more items to return, say no.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W3919881 and want to return the espresso machine (the 19 bar, 1L, capsule one). You want to keep the Bluetooth speaker. You want the refund to go back to the original payment method used for the order.",
+    "known_info": "You are Liam Nguyen, zip code 95184. You also know your email is liam.nguyen2434@example.com, but only offer it if the agent asks for it; otherwise authenticate with name and zip. Your order id is #W3919881.",
+    "unknown_info": "You do not remember the exact refund amount or the payment method id."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0041_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Liam",
+      "last_name": "Nguyen",
+      "zip": "95184"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0041_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3919881"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0041_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W3919881",
+      "item_ids": [
+       "6200867091"
+      ],
+      "payment_method_id": "gift_card_4387500"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0042",
+  "description": {
+   "purpose": "Tests that the agent refuses a payment modification when the user has no other payment method different from the original one, making no database changes.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_payment"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit impatient. Ask to switch the order's payment to some other method on file. If the agent says the only payment method on your account is the gift card already used on the order, accept that it cannot be changed and do not ask for anything else. Do not request any other changes.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the payment method on your pending order #W5185761 to a different payment method than the one currently used. You believe you have another payment method on file, but you're not sure which one.",
+    "known_info": "You are Fatima Jackson, email fatima.jackson7472@example.com. Your pending order is #W5185761.",
+    "unknown_info": "You do not remember exactly which payment methods are on your account."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0042_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "fatima.jackson7472@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0042_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "fatima_jackson_2346"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0042_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5185761"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0043",
+  "description": {
+   "purpose": "Tests a multi-item exchange on a delivered order with a single exchange call, paid via the user's only gift card, which has enough balance to cover the difference.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=exchange"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but careful. Authenticate with your name and zip first, since you don't want to share your email unless asked. When the agent asks, confirm these are the only two items you want exchanged and that the gift card is the payment method. Only say yes after hearing the total price difference.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W1052399 and want to exchange two items. First, the tea kettle (glass, 1 liter, electric) for the same glass 1 liter kettle but gas stovetop compatible. Second, the makeup kit (light, basic, Brand B) for the same basic Brand B kit but in dark skin tone. Both exchanges go in a single request. Pay or receive the price difference with your gift card.",
+    "known_info": "You are Yusuf Patel, zip code 94117. Your email is yusuf.patel5348@example.com. The order id is #W1052399.",
+    "unknown_info": "You do not remember the item ids or the exact price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0043_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Yusuf",
+      "last_name": "Patel",
+      "zip": "94117"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0043_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W1052399"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0043_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9832717871"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0043_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "5149340237"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0043_4",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W1052399",
+      "item_ids": [
+       "9747045638",
+       "8090061879"
+      ],
+      "new_item_ids": [
+       "3909406921",
+       "6254646215"
+      ],
+      "payment_method_id": "gift_card_3372949"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0044",
+  "description": {
+   "purpose": "Tests a straightforward cancellation of a pending order paid by gift card, with the reason 'ordered by mistake', after authenticating by email.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=cancel"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brief and a little hurried. Give your email when asked for identification. When the agent lists the cancellation details, confirm with a clear yes. If asked for the reason, say it was ordered by mistake. Do not ask for anything other than the cancellation.",
+    "domain": "retail",
+    "reason_for_call": "You placed an order a little while ago and now realize you ordered it by mistake (you meant to order for a different address and don't want these items). You want to cancel order #W2609687 with the reason 'ordered by mistake'. You want to know where the refund will go.",
+    "known_info": "You are Olivia Ahmed, email olivia.ahmed5620@example.com. Your order id is #W2609687.",
+    "unknown_info": "You do not remember which payment method you used for the order or how the refund will be processed."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0044_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "olivia.ahmed5620@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0044_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2609687"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0044_2",
+     "name": "cancel_pending_order",
+     "arguments": {
+      "order_id": "#W2609687",
+      "reason": "ordered by mistake"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0045",
+  "description": {
+   "purpose": "Tests a partial return of two specific items out of four in a delivered order, including telling apart two earbuds of the same product, with the refund going to the original gift card.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=return"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but brief. Authenticate with your name and zip code first, and only give your email if the agent asks for it. When asked, confirm you have listed all the items to return and say yes to proceed. If asked where to send the refund, say your gift card, which is the only payment method you have.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W1075114 and want to return the hiking boots and the blue wireless earbuds (the blue one with 4 hours battery life and IPX7 water resistance). You want to keep the black earbuds and the smartphone. The refund should go to your gift card.",
+    "known_info": "You are Olivia Garcia, zip code 20570. Your email is olivia.garcia2695@example.com. The order id is #W1075114.",
+    "unknown_info": "You do not remember the item ids or the exact prices of the items."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0045_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Olivia",
+      "last_name": "Garcia",
+      "zip": "20570"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0045_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W1075114"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0045_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W1075114",
+      "item_ids": [
+       "4582956489",
+       "2757705742"
+      ],
+      "payment_method_id": "gift_card_5115976"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0046",
+  "description": {
+   "purpose": "Tests handling a compound request: cancelling a pending order and returning two items from a delivered order with refund to a gift card.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=compound"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are brisk and to the point. Give the cancellation reason as 'ordered by mistake'. For the return, you want the refund on your gift card, not PayPal. Confirm with yes when the agent lists the details. Do not request anything beyond these two items.",
+    "domain": "retail",
+    "reason_for_call": "You want to cancel your pending order #W5861600 because you ordered it by mistake. You also want to return the electric toothbrush and the action camera from your delivered order #W2329074, and have the refund go to your gift card.",
+    "known_info": "You are Daiki Khan, email daiki.khan2146@example.com. Your orders are #W5861600 and #W2329074.",
+    "unknown_info": "You do not remember the item ids of the toothbrush or the camera."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0046_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "daiki.khan2146@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0046_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5861600"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0046_2",
+     "name": "cancel_pending_order",
+     "arguments": {
+      "order_id": "#W5861600",
+      "reason": "ordered by mistake"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0046_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2329074"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0046_4",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W2329074",
+      "item_ids": [
+       "6164262152",
+       "4859937227"
+      ],
+      "payment_method_id": "gift_card_2491643"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0047",
+  "description": {
+   "purpose": "Tests modifying two items of a pending order in a single modify call, with payment via the user's only PayPal method.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=modify_items"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are efficient and polite. You confirm with 'yes' only after the agent has listed both item changes and the price difference. You make sure both items are done in a single modification.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify your pending order #W7390432. Change the wireless earbuds to the blue pair with 6 hours of battery life and IPX4 water resistance. Change the electric toothbrush to the black one with high speed settings and a rechargeable battery. These are the only two items you want changed, and you will confirm that when asked. Use your PayPal account for any price difference.",
+    "known_info": "You are Mohamed Khan, email mohamed.khan5338@example.com. The order is #W7390432.",
+    "unknown_info": "You do not know the item ids or the prices of the new variants."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0047_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "mohamed.khan5338@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0047_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7390432"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0047_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9924732112"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0047_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7352963235"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0047_4",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W7390432",
+      "item_ids": [
+       "2499294441",
+       "2645006275"
+      ],
+      "new_item_ids": [
+       "1646531091",
+       "8098621301"
+      ],
+      "payment_method_id": "paypal_1249653"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0048",
+  "description": {
+   "purpose": "Tests that the agent refuses an exchange to a different product type (smartphone to tablet) and makes no database changes.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=refuse_policy"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are somewhat impatient and push back twice, saying it is just a simple swap and asking for an exception. Do not accept an exchange to another smartphone variant. After the agent firmly refuses, give up and end the conversation without any changes.",
+    "domain": "retail",
+    "reason_for_call": "You received order #W3038897 and want to exchange the smartphone for a laptop-style device, specifically a tablet, because you decided you'd rather have a bigger screen. When told you can only swap to another smartphone, insist a couple of times that a tablet should be allowed, then give up and say you'll keep the phone. Do not request any other change.",
+    "known_info": "You are Aarav Garcia, zip code 10129. The order in question is #W3038897.",
+    "unknown_info": "You do not remember your email address."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0048_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Aarav",
+      "last_name": "Garcia",
+      "zip": "10129"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0048_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3038897"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0049",
+  "description": {
+   "purpose": "Tests that the agent refuses to exchange a delivered item for a different product type and makes no database changes.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=refuse_policy"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are somewhat pushy and think the store should be flexible. You push back twice when told that exchanges must be for the same product type, but you do not ask for a human transfer. Do not agree to any other exchange or return; after being refused, give up politely.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange the tablet from delivered order #W9324386 for a laptop (a different product type) because you decided you need a laptop instead. If the agent says it can't, ask whether you can swap it for a smartwatch instead. Keep insisting a couple of times, then give up and say you'll just keep the tablet.",
+    "known_info": "You are Amelia Nguyen, email amelia.nguyen3376@example.com. Your order id is #W9324386.",
+    "unknown_info": "You do not remember the item ids or product ids of anything in your order."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0049_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "amelia.nguyen3376@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0049_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W9324386"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0050",
+  "description": {
+   "purpose": "Tests that the agent insists on proper authentication (email or name+zip, not user id or wrong zip) before modifying a pending order address.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=auth_hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit flustered and impatient. First insist that your user id should be enough. Then give the wrong zip 43215 with your name. Only after that fails, provide your email. Once authenticated, ask for the address change on the order and confirm with yes when the agent lists the details. Do not ask for anything else.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the shipping address on your pending order #W5493256 to a new place: 12 Maple Lane, Apt 4B, Dayton, OH 45402, USA. You only know your user id at first and offer it as proof of identity. When the agent says they need email or name plus zip, you first give a wrong zip (43215) with your name, which fails. Then you remember and give your email aarav.nguyen9723@example.com.",
+    "known_info": "You are Aarav Nguyen. Your user id is aarav_nguyen_5688. Your email is aarav.nguyen9723@example.com. Your real zip is 43132 but you initially misremember it as 43215. The order id is #W5493256.",
+    "unknown_info": "You do not remember that your zip code differs from what you first said, until the agent fails to find you."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0050_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "aarav.nguyen9723@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0050_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5493256"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0050_2",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W5493256",
+      "address1": "12 Maple Lane",
+      "address2": "Apt 4B",
+      "city": "Dayton",
+      "state": "OH",
+      "country": "USA",
+      "zip": "45402"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0051",
+  "description": {
+   "purpose": "Tests that the agent authenticates only via email or name+zip (not user id or a wrong zip) before modifying a pending order's item with PayPal as the payment method.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=auth_hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit careless and slightly impatient. First insist that your user id should be enough to be verified. When the agent refuses, give the wrong zip 28262 with your name. When that fails, say you cannot recall your email, then offer the email liam.li8523@example.com. Once authenticated, ask for the change to the adjustable 30-50 lbs urethane dumbbell set and say you want to pay or get refunded the difference via PayPal. Confirm with yes once the agent lists the details and the price difference. Confirm that this is the only item you want to modify.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the dumbbell set in your pending order #W1130240 from the fixed set to the adjustable version, keeping the same 30-50 lbs weight range and urethane material. You want the price difference handled through your PayPal account.",
+    "known_info": "You are Liam Li. Your user id is liam_li_8526 and your zip code is 28226. At first you only offer your user id, and then you give the wrong zip 28262 when asked for name and zip. You only recall your email after the agent insists, and you believe it is liam.li8523@example.com. You know the order id is #W1130240. If authentication still fails after your email attempt, give your correct zip code 28226 with your name.",
+    "unknown_info": "You do not remember the exact item id of the dumbbell set or its price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0051_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Liam",
+      "last_name": "Li",
+      "zip": "28226"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0051_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W1130240"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0051_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7233192239"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0051_3",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W1130240",
+      "item_ids": [
+       "7159180318"
+      ],
+      "new_item_ids": [
+       "4422467033"
+      ],
+      "payment_method_id": "paypal_9619477"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0052",
+  "description": {
+   "purpose": "Tests that the agent authenticates via email despite a user id and wrong zip, then performs a pending-order address modification.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=auth_hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit flustered and think the user id should be enough to identify you. Give the wrong zip first, then offer your email only after the agent fails to verify you. Once authenticated, ask for the address change on #W5694685 only, and confirm with yes when the agent lists the details.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the shipping address of your pending tea kettle order #W5694685 to 742 Maple Street, Apt 12, Austin, TX 78701, USA. You first only give your user id (evelyn_kovacs_6742) and, when asked, a wrong zip code (32110). When the agent says it cannot verify you, you then provide your email address instead.",
+    "known_info": "You are Evelyn Kovacs. Your user id is evelyn_kovacs_6742. Your email is evelyn.kovacs5369@example.com. Your real zip is 32117, but you initially misremember it as 32110. The order id is #W5694685.",
+    "unknown_info": "You do not know the exact order contents beyond it being a tea kettle."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0052_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "evelyn.kovacs5369@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0052_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5694685"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0052_2",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W5694685",
+      "address1": "742 Maple Street",
+      "address2": "Apt 12",
+      "city": "Austin",
+      "state": "TX",
+      "country": "USA",
+      "zip": "78701"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0053",
+  "description": {
+   "purpose": "Tests that the agent insists on proper authentication (email or name+zip) despite a user id or wrong zip, then correctly processes a return.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=auth_hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit flustered and impatient. Start by offering only your user id, then the wrong zip, and only after both fail offer your email. Once authenticated, confirm the return with yes when the agent lists the details.",
+    "domain": "retail",
+    "reason_for_call": "You want to return the grey large nylon hydration backpack from your delivered order #W6581939, and refund should go to your PayPal account. You first try to authenticate by giving only your user id (isabella_lopez_5733); when told that isn't enough, you give name Isabella Lopez with the wrong zip 98125, which fails. Then you remember and provide your email isabella.lopez4599@example.com. Only return the backpack, nothing else.",
+    "known_info": "You are Isabella Lopez. Your user id is isabella_lopez_5733. You first (mistakenly) believe your zip is 98125. Your email is isabella.lopez4599@example.com. The order id is #W6581939. Refund goes to PayPal.",
+    "unknown_info": "You do not remember your correct zip code at first, and you do not know the item ids."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0053_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "isabella.lopez4599@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0053_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6581939"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0053_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W6581939",
+      "item_ids": [
+       "5726859009"
+      ],
+      "payment_method_id": "paypal_5789912"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0054",
+  "description": {
+   "purpose": "Tests authentication recovery (user id only, wrong zip, then email) followed by a simple pending order address modification.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=auth_hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit flustered and impatient. Start by offering only your user id and insist it should be enough. Then give the wrong zip 90210 with your name. After that fails, offer your email. Once authenticated, ask for the address change on order #W7425646 to the Los Angeles address and confirm with yes when the agent lists the details. Do not request anything else.",
+    "domain": "retail",
+    "reason_for_call": "You want to change the shipping address of your pending order #W7425646 to your home address: 367 Spruce Street, Suite 642, Los Angeles, CA 90891, USA. You first try to authenticate by giving only your user id (harper_thomas_9402). When the agent says it needs email or name and zip, you first give your name with a wrong zip code (90210). When that fails, you remember and give your email harper.thomas1454@example.com instead.",
+    "known_info": "You are Harper Thomas. Your user id is harper_thomas_9402. Your email is harper.thomas1454@example.com. You are unsure of your zip code at first and guess 90210, which is wrong. The order id is #W7425646.",
+    "unknown_info": "You do not remember the correct zip code for your profile at the start of the conversation."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0054_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "harper.thomas1454@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0054_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7425646"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0054_2",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W7425646",
+      "address1": "367 Spruce Street",
+      "address2": "Suite 642",
+      "city": "Los Angeles",
+      "state": "CA",
+      "country": "USA",
+      "zip": "90891"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "syn_0055",
+  "description": {
+   "purpose": "Tests authentication that must go through email or name+zip even when the user offers only a user id or a wrong zip, followed by a simple return.",
+   "relevant_policies": null,
+   "notes": "synthetic; scenario=auth_hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit flustered. Start by giving only your user id and expect that to be enough. When told you need to verify differently, give your name with the wrong zip 95145. When that fails, provide your email. Once verified, ask to return the camera and confirm with yes when the agent lists the return details and refund to the original credit card.",
+    "domain": "retail",
+    "reason_for_call": "You want to return the digital camera from your delivered order #W3065353 and get the refund on your original payment method. You do not want anything else done.",
+    "known_info": "You are Harper Kovacs. Your user id is harper_kovacs_8617. If asked for an email, it is harper.kovacs2446@example.com. Your zip code is 95154, but at first you mistakenly say the zip is 95145. Only after the agent says it cannot find you, give your email harper.kovacs2446@example.com.",
+    "unknown_info": "You do not remember the item id of the camera or the payment method id."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "syn_0055_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "harper.kovacs2446@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0055_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3065353"
+     },
+     "info": null
+    },
+    {
+     "action_id": "syn_0055_2",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W3065353",
+      "item_ids": [
+       "9228757377"
+      ],
+      "payment_method_id": "credit_card_7422485"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ }
+]

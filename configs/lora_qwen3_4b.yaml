@@ -1,0 +1,35 @@
+# MLX LoRA SFT on filtered teacher trajectories (data/sft/{train,valid}.jsonl).
+# Run with: scripts/train_sft.sh [configs/lora_qwen3_4b.yaml] [extra mlx_lm.lora flags]
+# QLoRA-style: the base weights are the 4-bit MLX checkpoint; LoRA adapters train in bf16.
+model: mlx-community/Qwen3-4B-Instruct-2507-4bit
+train: true
+data: data/sft
+fine_tune_type: lora
+# Assistant-only loss: mlx-lm masks everything before the LAST message;
+# build_sft.py expands each trajectory into one example per assistant turn,
+# so every assistant turn (text + tool calls) is a target and nothing else is.
+mask_prompt: true
+num_layers: 16            # LoRA on the last 16 of 36 transformer blocks
+lora_parameters:
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj",
+         "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
+  rank: 16
+  scale: 2.0               # = alpha / rank
+  dropout: 0.05
+optimizer: adamw
+learning_rate: 1.0e-4
+lr_schedule:
+  name: cosine_decay
+  warmup: 5
+  arguments: [1.0e-4, 200, 1.0e-6]   # init lr, decay steps, end lr
+batch_size: 1
+grad_accumulation_steps: 8
+iters: 200
+max_seq_length: 12288      # system prompt + tools alone is ~5k tokens
+grad_checkpoint: true
+steps_per_report: 5
+steps_per_eval: 50
+val_batches: 10
+save_every: 50
+adapter_path: adapters/qwen3-4b-sft
+seed: 0
