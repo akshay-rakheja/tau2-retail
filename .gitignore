@@ -12,3 +12,4 @@ data/teacher/
 *.log
 data/sft*/train.jsonl
 data/sft*/valid.jsonl
+.env.bak

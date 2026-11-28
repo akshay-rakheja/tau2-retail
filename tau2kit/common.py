@@ -22,6 +22,22 @@ DEFAULT_USER_LLM = os.environ.get("USER_LLM", "anthropic/claude-haiku-5-5")
 # Teacher agent for trajectory collection. Override with --teacher-llm or TEACHER_LLM.
 DEFAULT_TEACHER_LLM = os.environ.get("TEACHER_LLM", "anthropic/claude-sonnet-5-5")
 
+# communicate_info grading ("did the agent tell the user X"). tau2 v2.0.0 defaults to a
+# semantic judge on openai gpt-5.5; we call the same model through OpenRouter (no OpenAI key).
+# COMMUNICATE_SCORER=substring switches to the original deterministic substring match.
+COMMUNICATE_SCORER = os.environ.get("COMMUNICATE_SCORER", "semantic")
+COMMUNICATE_JUDGE = os.environ.get("COMMUNICATE_JUDGE", "openrouter/openai/gpt-5.5")
+
+
+def communicate_scoring():
+    from tau2.data_model.semantic_communication import CommunicateScoring, SemanticCommunicateSettings
+
+    if COMMUNICATE_SCORER == "substring":
+        return CommunicateScoring(scorer="substring")
+    return CommunicateScoring(scorer="semantic", judge=SemanticCommunicateSettings(
+        model=COMMUNICATE_JUDGE, model_args={"reasoning_effort": "low"}))
+
+
 # Prompt-cache the (large, stable) system prompt + growing history on Anthropic models.
 ANTHROPIC_CACHE = {
     "cache_control_injection_points": [
@@ -131,6 +147,7 @@ def run(
         max_concurrency=max_concurrency,
         seed=seed,
         max_steps=max_steps,
+        communicate_scoring=communicate_scoring(),
         log_level="ERROR",
         max_retries=3,
         retry_delay=15.0,  # give a struggling local server time to recover before re-running a sim
