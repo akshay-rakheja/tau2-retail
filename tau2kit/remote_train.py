@@ -105,7 +105,7 @@ def main():
                 sys.stdout.write(line)
                 lf.write(line)
             rc = p.wait()
-        ckpt = "tau2-retail/" + (cfg.read_text().split("output_dir:")[1].split()[0])
+        ckpt = "tau2-retail/" + (cfg.read_text().split("output_dir:")[1].split()[0]).removeprefix("/tau2/")
         subprocess.run(["rsync", "-az", "-e", RSYNC_SSH, "--exclude", "*optimizer*", "--exclude", "global_step*",
                         f"ubuntu@{ip}:{ckpt}/", str(common.REPO / "adapters" / a.name) + "/"], check=False)
         outcome = "succeeded" if rc == 0 else f"failed (exit {rc})"

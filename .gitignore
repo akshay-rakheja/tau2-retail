@@ -13,3 +13,5 @@ data/teacher/
 data/sft*/train.jsonl
 data/sft*/valid.jsonl
 .env.bak
+# guard: zsh "$IP:t..." mis-expansion once created these
+ubuntu@*/

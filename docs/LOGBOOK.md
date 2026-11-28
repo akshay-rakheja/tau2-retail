@@ -193,3 +193,13 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   A6000 dev box (`tau2-halo-devbox`, $1.09/hr, manually terminated) with the image pulled once.
 - **Failure (no cost):** a chained `rsync` returned success but copied nothing (seen twice). **Fix:** `remote_train` verifies
   the config + data exist on the box after rsync and retries once.
+
+### 03:45 — Root cause of the "rsync copied nothing" failures: zsh, not rsync
+- **Cause:** in my interactive zsh commands, `ubuntu@$IP:tau2-retail/` parses as `$IP` + the **`:t` history modifier**, so the
+  destination became a *local* directory `ubuntu@<ip>au2-retail/` inside the repo (two such trees were even committed in
+  `ffe…`-era commits; removed, `.gitignore` guard added). `tau2kit/remote_train.py` calls rsync without a shell and was never
+  affected. **Lesson:** brace shell variables next to `:` (`"ubuntu@${IP}:path"`); verify remote state, not exit codes.
+  The earlier "rsync verify" guard in remote_train stays (cheap).
+- **Validation #3 progress:** config parsed; failed on `./data/sft/trajectories.jsonl` not found — `halo launch` runs from
+  `/workspace` (its own repo), so relative paths resolve there. **Fix:** absolute container paths in the config
+  (`/tau2/data/...`, `output_dir: /tau2/checkpoints/...`). Rerunning E4B on the dev box.
