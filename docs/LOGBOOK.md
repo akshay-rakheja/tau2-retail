@@ -203,3 +203,15 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Validation #3 progress:** config parsed; failed on `./data/sft/trajectories.jsonl` not found — `halo launch` runs from
   `/workspace` (its own repo), so relative paths resolve there. **Fix:** absolute container paths in the config
   (`/tau2/data/...`, `output_dir: /tau2/checkpoints/...`). Rerunning E4B on the dev box.
+
+### 04:15 — **Halo SFT pipeline validated** (Gemma 4 E4B, 1× A6000 dev box, $0.91 total incl. 2 failed attempts)
+- **Validation #4 failure first:** E4B's **audio tower** rejects `sdpa` attention (`Gemma4AudioModel does not support ... sdpa`).
+  26B-A4B has no audio tower, so this is E4B-only. **Fix for the validation:** `--attn_implementation=eager`, max_length 8192.
+- **Result (#5):** 10 LoRA steps, train loss 1.77 → 0.67, eval loss 0.575, 32k assistant tokens trained (tool-call turns render and
+  train), checkpoint + adapter saved (111 MB), W&B logged. 24 rows loaded, 3 filtered as > 8192 tokens → 18 train / 3 eval.
+  Adapter: `adapters/sft-gemma4-e4b-validate-claude24/` (validation only, not for eval).
+- **W&B:** Halo sets the project from `project_name` (default `sft-tuning`), so the run went to `arakheja/sft-tuning` on the same
+  CoreWeave host. **Fix:** `project_name: tau2-retail` in the config.
+- **Known-good recipe so far:** `halo launch sft` inside the Halo image with the repo at `/tau2`, absolute `/tau2/...` data and
+  output paths, `warmup_steps` (not `warmup_ratio`), `tools_field: tools`, LoRA q/k/v/o, Liger, grad checkpointing.
+- **Next:** 26B-A4B on an H100 (`remote_train --wait`, hopper image, max_length 16384) to validate memory fit. Dev box terminated.
