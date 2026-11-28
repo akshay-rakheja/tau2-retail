@@ -39,7 +39,11 @@ def summarize(results_path: Path) -> dict:
     d = json.loads(Path(results_path).read_text())
     info = d.get("info", {})
     by_task = defaultdict(list)
+    infra = []  # sims that never ran properly (server down/OOM): excluded from pass^k, listed separately
     for s in d["simulations"]:
+        if s.get("termination_reason") == "infrastructure_error":
+            infra.append(s["task_id"])
+            continue
         r = (s.get("reward_info") or {}).get("reward", 0.0) or 0.0
         ap, ac = _usage(s.get("messages"), "assistant")
         up, uc = _usage(s.get("messages"), "user")
@@ -92,7 +96,8 @@ def summarize(results_path: Path) -> dict:
         total_agent_cost=sum(t["agent_cost"] for t in sims),
         total_user_cost=sum(t["user_cost"] for t in sims),
         total_wall_s=sum(t["duration"] for t in sims),
-        infra_errors=sum(1 for t in sims if str(t["term"]).split(".")[-1].lower() in INFRA_TERMINATIONS),
+        infra_errors=len(infra) + sum(1 for t in sims if str(t["term"]).split(".")[-1].lower() in INFRA_TERMINATIONS),
+        infra_task_ids=infra,
         terminations={k: sum(1 for t in sims if t["term"] == k) for k in {t["term"] for t in sims}},
         mean_latency_s=sum(t["duration"] for t in sims) / max(1, len(sims)),
         rows=rows,
@@ -109,6 +114,8 @@ def to_markdown(s: dict, title: str | None = None) -> str:
         f"- cost: agent ${s['total_agent_cost']:.4f} + user-sim ${s['total_user_cost']:.4f}"
         f" = ${s['total_agent_cost'] + s['total_user_cost']:.4f} (local MLX agent = $0)",
         f"- terminations: {s['terminations']}  (infra/error terminations: {s['infra_errors']})",
+        *([f"- **excluded {len(s['infra_task_ids'])} infra-failed sims (tasks {', '.join(map(str, s['infra_task_ids']))}); "
+           f"rerun the same command to resume them**"] if s.get("infra_task_ids") else []),
         f"- latency: mean {s['mean_latency_s']:.1f}s per simulation, sum {s['total_wall_s'] / 60:.1f} min",
         "",
         "| " + " | ".join(f"pass^{k}" for k in ks) + " |",

@@ -40,6 +40,8 @@ def main():
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--max-steps", type=int, default=100)
     ap.add_argument("--name", required=True, help="run name -> runs/<name>/, reports/<name>.md")
+    ap.add_argument("--resume-rounds", type=int, default=3,
+                    help="after the run, re-run only infrastructure-failed sims up to this many times")
     a = ap.parse_args()
 
     tasks = common.load_task_file(a.tasks_file) if a.tasks_file else common.load_benchmark_tasks(a.split)
@@ -50,18 +52,25 @@ def main():
     agent = common.local_model_id(a.agent)
     print(f"running {len(tasks)} tasks x {a.trials} trials | agent={agent} user={a.user_llm}")
     t0 = time.time()
-    _, path = common.run(
-        tasks,
-        agent_llm=agent,
-        agent_args=common.llm_args_for(agent, effort=a.agent_effort),
-        user_llm=a.user_llm,
-        num_trials=a.trials,
-        max_concurrency=a.concurrency,
-        save_name=a.name,
-        max_steps=a.max_steps,
-    )
+    for rnd in range(a.resume_rounds + 1):
+        if common.is_local(agent):
+            common.wait_for_server()
+        # auto_resume: completed sims are kept; infrastructure_error sims are dropped and re-run
+        _, path = common.run(
+            tasks,
+            agent_llm=agent,
+            agent_args=common.llm_args_for(agent, effort=a.agent_effort),
+            user_llm=a.user_llm,
+            num_trials=a.trials,
+            max_concurrency=a.concurrency,
+            save_name=a.name,
+            max_steps=a.max_steps,
+        )
+        s = summarize(path)
+        if not s["infra_task_ids"]:
+            break
+        print(f"[round {rnd}] {len(s['infra_task_ids'])} infra-failed sims: {s['infra_task_ids']} -> resuming")
     wall = time.time() - t0
-    s = summarize(path)
     src_desc = a.tasks_file or f"official retail `{a.split}` split"
     md = to_markdown(s, f"{a.name}")
     md = md.replace("\n\n|", f"\n- task source: {src_desc}\n- wall clock: {wall / 60:.1f} min "

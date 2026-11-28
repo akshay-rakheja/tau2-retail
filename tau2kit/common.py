@@ -52,6 +52,28 @@ def llm_args_for(model: str, *, effort: str | None = None) -> dict:
     return {"temperature": 0.0}
 
 
+def is_local(model: str) -> bool:
+    return model.startswith("openai/") and not os.environ.get("OPENAI_API_KEY")
+
+
+def wait_for_server(timeout_s: float = 600) -> None:
+    """Block until the local OpenAI-compatible server answers /models (fail loudly otherwise)."""
+    import time
+    import urllib.request
+
+    t0 = time.time()
+    while True:
+        try:
+            urllib.request.urlopen(f"{LOCAL_API_BASE}/models", timeout=5).read()
+            return
+        except Exception as e:
+            if time.time() - t0 > timeout_s:
+                raise SystemExit(f"local model server not reachable at {LOCAL_API_BASE}: {e}\n"
+                                 "start it with scripts/serve_mlx.sh")
+            print(f"waiting for local server at {LOCAL_API_BASE} ...")
+            time.sleep(10)
+
+
 def local_model_id(model: str) -> str:
     """'mlx-community/X' -> 'openai/mlx-community/X' (litellm OpenAI-compatible route)."""
     return model if model.startswith(("openai/", "anthropic/")) else f"openai/{model}"
@@ -110,6 +132,8 @@ def run(
         seed=seed,
         max_steps=max_steps,
         log_level="ERROR",
+        max_retries=3,
+        retry_delay=15.0,  # give a struggling local server time to recover before re-running a sim
         auto_resume=True,
     )
     _register_zero_cost(agent_llm)
