@@ -167,3 +167,11 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   2× A6000 (new box). This is the **reference baseline the fine-tuned model must beat**.
 - `tau2kit/budget_guard.py`: every 60 s, actual + projected API $ from finished sims; stops the eval (SIGINT → box
   terminated in `finally`) if > $30 after ≥16 sims; decision recorded in experiments.jsonl.
+
+### 02:44 — **SFT validation run #1 failed** (H100 PCIe, us-west-3, ~0.4 h, ~$1.5)
+- **Failure:** `ModuleNotFoundError: No module named 'halo'` at `halo launch`. **Cause:** the Halo image installs Halo
+  editable from `/workspace`; our script mounted the repo over `/workspace`, hiding it. All H100 time went to the image pull.
+  Instance auto-terminated by `remote_train`'s `finally`; failure + error tail recorded in experiments.jsonl.
+- **Lesson:** validate the container invocation on a cheap box before paying for an H100.
+  **Fix:** mount the repo at `/tau2` (`-w /tau2`); `DRY_RUN=1` mode. Testing the fixed invocation on the already-running
+  2× A6000 baseline box (CPU/disk only) before re-arming the H100 watcher.
