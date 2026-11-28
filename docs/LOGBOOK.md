@@ -215,3 +215,14 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Known-good recipe so far:** `halo launch sft` inside the Halo image with the repo at `/tau2`, absolute `/tau2/...` data and
   output paths, `warmup_steps` (not `warmup_ratio`), `tools_field: tools`, LoRA q/k/v/o, Liger, grad checkpointing.
 - **Next:** 26B-A4B on an H100 (`remote_train --wait`, hopper image, max_length 16384) to validate memory fit. Dev box terminated.
+
+### 05:24 — **Gemma 4 26B-A4B LoRA SFT runs on 1× H100 80GB** (validation; 0.29 h, **$1.09**)
+- Waited ~2 h for Lambda H100 capacity (watcher), then H100 PCIe us-west-3 $3.79/hr. Auto-terminated; adapter pulled back
+  (`adapters/sft-gemma4-26b-validate-claude24/`, 127 MB). W&B project `tau2-retail`.
+- **Result:** 24/24 rows kept at max_length 16384 (21 train / 3 eval), 9 optimizer steps (3 epochs × 21 / grad-accum 8),
+  train loss 1.86 → 0.63, eval loss 0.62, 155 s train time. Base 25.85 B params bf16 = 48.2 GB; LoRA r64 q/k/v/o = 46 M trainable
+  (0.18%). Fits in 80 GB with grad checkpointing + Liger.
+- **Watch:** pre-clip grad-norm spikes (38.6, 47.9, 140.7) on a few steps — tiny dataset, LR 1e-4 with 2 warmup steps.
+  For real runs: more warmup, keep `max_grad_norm` 1.0 (HF default), consider LR 5e-5.
+- **Status:** the full Halo SFT path for the competition model is proven. This adapter was trained on Claude traces only and is
+  **not** expected to beat baseline (no Gemma thinking in targets); it is not being evaluated.
