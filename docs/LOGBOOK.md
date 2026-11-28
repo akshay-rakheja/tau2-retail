@@ -145,3 +145,13 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   **Lesson:** a model-produced malformed turn is a model failure, not infra. **To fix before the next eval:** score such sims as
   reward 0 (keep retries only for genuine infra: connection/OOM/auth), and count them in the report.
 - **Comparison:** think-on ≥ think-off at every k even with think-off's optimistic bias → **use think-on** as the primary mode.
+
+### 02:20 — Fixes before the GPT-5.5 user-sim baseline
+- **Empty agent turn → scored failure:** patched tau2 orchestrator step (`common._patch_empty_agent_turn`) so an empty
+  turn ends the sim with `AGENT_ERROR` (tau2 scores reward 0) instead of an infra retry. Affects all future evals;
+  the earlier think-off baseline stays marked optimistic.
+- **Cost tracking for OpenRouter GPT-5.5 / gpt-5.4-mini:** registered OpenRouter list prices with litellm
+  (GPT-5.5 $5 / $30 / $0.5 cached per M tokens; gpt-5.4-mini $0.75 / $4.5 / $0.075). Judge + user-sim costs now counted.
+- **GPT-5.5 user-sim args:** `reasoning_effort: low` (= tau2 released-benchmark default), no temperature.
+- **Cost estimate (from think-on run: 15.2k user input + 0.83k visible output tokens per sim, plus reasoning tokens):**
+  ~$0.08–0.19 per sim → **~$13–30 for 40×4** — higher than the $5–10 first quoted; asked Akshay before launching.

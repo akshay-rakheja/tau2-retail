@@ -43,6 +43,46 @@ def _patch_nl_assertions_judge():
     nl.DEFAULT_LLM_NL_ASSERTIONS = NL_ASSERTIONS_JUDGE
 
 
+class EmptyAgentTurn(ValueError):
+    pass
+
+
+def _patch_empty_agent_turn():
+    """Score an empty agent turn (no text, no tool call) as a model failure, not an infra error.
+
+    tau2 v2.0.0 calls AssistantMessage.validate() right after generation and raises ValueError, which the
+    batch runner treats as an infrastructure failure and re-runs the whole simulation - so a model that
+    sometimes emits empty turns gets retried until it doesn't (optimistic scores; seen with Gemma 4
+    think-off, LOGBOOK 2026-11-28 02:02). We end the simulation with AGENT_ERROR instead, which tau2's
+    evaluator scores as reward 0.
+    """
+    from tau2.data_model.message import AssistantMessage
+    from tau2.data_model.simulation import TerminationReason
+    from tau2.orchestrator.orchestrator import Orchestrator
+
+    if getattr(Orchestrator, "_tau2kit_patched", False):
+        return
+    orig_validate = AssistantMessage.validate
+
+    def validate(self):
+        if not (self.has_content() or self.is_tool_call()):
+            raise EmptyAgentTurn(f"empty agent turn: {self}")
+        return orig_validate(self)
+
+    orig_step = Orchestrator.step
+
+    def step(self):
+        try:
+            return orig_step(self)
+        except EmptyAgentTurn:
+            self.done = True
+            self.termination_reason = TerminationReason.AGENT_ERROR
+
+    AssistantMessage.validate = validate
+    Orchestrator.step = step
+    Orchestrator._tau2kit_patched = True
+
+
 def communicate_scoring():
     from tau2.data_model.semantic_communication import CommunicateScoring, SemanticCommunicateSettings
 
@@ -70,6 +110,8 @@ def llm_args_for(model: str, *, effort: str | None = None) -> dict:
     """
     if model.startswith("openai/") and not os.environ.get("OPENAI_API_KEY"):
         return {"api_base": LOCAL_API_BASE, "api_key": "local", "temperature": 0.0}
+    if model.startswith("openrouter/openai/gpt-5"):
+        return {"reasoning_effort": "low"}  # = tau2 released-benchmark user-sim args (no temperature on GPT-5.x)
     if model.startswith("anthropic/"):
         args = dict(ANTHROPIC_CACHE)
         if effort:
@@ -107,6 +149,21 @@ def wait_for_server(timeout_s: float = 600) -> None:
 def local_model_id(model: str) -> str:
     """'mlx-community/X' -> 'openai/mlx-community/X' (litellm OpenAI-compatible route)."""
     return model if model.startswith(("openai/", "anthropic/")) else f"openai/{model}"
+
+
+# $/token for models litellm's price map lacks (OpenRouter list prices, checked 2026-11-28)
+OPENROUTER_PRICES = {
+    "openrouter/openai/gpt-5.5": (5.0e-6, 30.0e-6, 0.5e-6),
+    "openrouter/openai/gpt-5.4-mini": (0.75e-6, 4.5e-6, 0.075e-6),
+}
+
+
+def _register_api_prices():
+    import litellm
+
+    litellm.register_model({m: {"input_cost_per_token": i, "output_cost_per_token": o,
+                                "cache_read_input_token_cost": c, "litellm_provider": "openrouter", "mode": "chat"}
+                            for m, (i, o, c) in OPENROUTER_PRICES.items()})
 
 
 def _register_zero_cost(model: str):
@@ -169,6 +226,8 @@ def run(
     )
     _register_zero_cost(agent_llm)
     _patch_nl_assertions_judge()
+    _patch_empty_agent_turn()
+    _register_api_prices()
     save_path = RUNS / save_name / "results.json"
     save_path.parent.mkdir(parents=True, exist_ok=True)
     return run_tasks(cfg, tasks, save_path=save_path, console_display=False), save_path
