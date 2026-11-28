@@ -28,6 +28,13 @@ def _usage(messages, role):
     return p, c
 
 
+def _msg_cost(messages, role):
+    return sum((m.get("cost") or 0.0) for m in messages or [] if m.get("role") == role)
+
+
+INFRA_TERMINATIONS = {"agent_error", "user_error", "too_many_errors", "infrastructure_error", "unexpected_error", "context_window_exceeded"}
+
+
 def summarize(results_path: Path) -> dict:
     d = json.loads(Path(results_path).read_text())
     info = d.get("info", {})
@@ -39,8 +46,8 @@ def summarize(results_path: Path) -> dict:
         by_task[s["task_id"]].append(
             dict(
                 ok=r >= SUCCESS_THRESHOLD,
-                agent_cost=s.get("agent_cost") or 0.0,
-                user_cost=s.get("user_cost") or 0.0,
+                agent_cost=s.get("agent_cost") or _msg_cost(s.get("messages"), "assistant"),
+                user_cost=s.get("user_cost") or _msg_cost(s.get("messages"), "user"),
                 duration=s.get("duration") or 0.0,
                 agent_prompt=ap,
                 agent_completion=ac,
@@ -85,6 +92,8 @@ def summarize(results_path: Path) -> dict:
         total_agent_cost=sum(t["agent_cost"] for t in sims),
         total_user_cost=sum(t["user_cost"] for t in sims),
         total_wall_s=sum(t["duration"] for t in sims),
+        infra_errors=sum(1 for t in sims if str(t["term"]).split(".")[-1].lower() in INFRA_TERMINATIONS),
+        terminations={k: sum(1 for t in sims if t["term"] == k) for k in {t["term"] for t in sims}},
         mean_latency_s=sum(t["duration"] for t in sims) / max(1, len(sims)),
         rows=rows,
     )
@@ -99,6 +108,7 @@ def to_markdown(s: dict, title: str | None = None) -> str:
         f"- tasks: {s['num_tasks']}  |  trials/task: {s['num_trials']}",
         f"- cost: agent ${s['total_agent_cost']:.4f} + user-sim ${s['total_user_cost']:.4f}"
         f" = ${s['total_agent_cost'] + s['total_user_cost']:.4f} (local MLX agent = $0)",
+        f"- terminations: {s['terminations']}  (infra/error terminations: {s['infra_errors']})",
         f"- latency: mean {s['mean_latency_s']:.1f}s per simulation, sum {s['total_wall_s'] / 60:.1f} min",
         "",
         "| " + " | ".join(f"pass^{k}" for k in ks) + " |",

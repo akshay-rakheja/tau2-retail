@@ -18,6 +18,11 @@
  "minutes": 0.18507566452026367,
  "runs": [
   {
+   "n_accepted": 50,
+   "est_cost_usd": 0.6805992,
+   "model": "claude-sonnet-5-5"
+  },
+  {
    "n_accepted": 6,
    "est_cost_usd": 0.0891362,
    "model": "claude-sonnet-5-5"

@@ -321,7 +321,8 @@ def main():
         "minutes": (time.time() - t0) / 60,
     }
     meta_path = out.with_suffix(".meta.json")
-    runs_meta = (json.loads(meta_path.read_text()) if a.append and meta_path.exists() else {}).get("runs", [])
+    old = json.loads(meta_path.read_text()) if a.append and meta_path.exists() else {}
+    runs_meta = old.get("runs") or ([{k: old.get(k) for k in ("n_accepted", "est_cost_usd", "model")}] if old else [])
     meta["runs"] = runs_meta + [{k: meta[k] for k in ("n_accepted", "est_cost_usd", "model")}]
     meta["n_total"] = len(prior) + len(accepted)
     meta_path.write_text(json.dumps(meta, indent=1))
