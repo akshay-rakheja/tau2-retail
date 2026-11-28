@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--wait", action="store_true")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--data", default="data/sft")
+    ap.add_argument("--image", help="Halo training image (default: hopper; use ...:blackwell-1.3.0rc2 on A100/A6000/4090)")
     ap.add_argument("halo_args", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     halo_args = [x for x in a.halo_args if x != "--"]
@@ -58,7 +59,7 @@ def main():
     out_dir = common.RUNS / a.name
     out_dir.mkdir(parents=True, exist_ok=True)
     log_path = common.RUNS / f"train_{a.name}.log"  # dashboard picks up runs/train_*.log
-    base = dict(config=a.config, config_sha256=hashlib.sha256(cfg.read_bytes()).hexdigest()[:16],
+    base = dict(image=a.image, config=a.config, config_sha256=hashlib.sha256(cfg.read_bytes()).hexdigest()[:16],
                 halo_args=halo_args, data=a.data,
                 data_stats=json.loads((common.REPO / a.data / "stats.json").read_text())
                 if (common.REPO / a.data / "stats.json").exists() else None,
@@ -90,7 +91,8 @@ def main():
         subprocess.run(lc.ssh_cmd(ip) + ["umask 077 && cat > ~/tau2-retail/.env.remote"], input=secrets.encode(),
                        check=True)
         # CONFIG is word-split into `halo launch sft <config> <overrides...>` on the box
-        remote = f"cd ~/tau2-retail && CONFIG='{' '.join([a.config, *halo_args])}' bash scripts/remote/train_halo_sft.sh"
+        img = f"HALO_IMAGE={a.image} " if a.image else ""
+        remote = f"cd ~/tau2-retail && {img}CONFIG='{' '.join([a.config, *halo_args])}' bash scripts/remote/train_halo_sft.sh"
         with open(log_path, "w") as lf:
             p = subprocess.Popen(lc.ssh_cmd(ip) + [remote], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             for line in p.stdout:

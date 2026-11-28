@@ -175,3 +175,13 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Lesson:** validate the container invocation on a cheap box before paying for an H100.
   **Fix:** mount the repo at `/tau2` (`-w /tau2`); `DRY_RUN=1` mode. Testing the fixed invocation on the already-running
   2× A6000 baseline box (CPU/disk only) before re-arming the H100 watcher.
+
+### 03:13 — **Reference baseline: Gemma 4 26B-A4B, think-on, GPT-5.5 user sim** (40 test × 4)
+- **Result:** **pass^1 0.825 · pass^2 0.750 · pass^3 0.694 · pass^4 0.650**; 0 infra errors, 0 empty-turn failures;
+  29 min wall, 162 s/sim; API **$5.81** (budget guard projected $5.81 vs $30 cap). Box auto-terminated.
+- **Finding:** the user simulator moves pass^1 by **+7.5 points** (Haiku 0.750 → GPT-5.5 0.825) and pass^4 by +12.5.
+  Our setup is now within 3 points of Google's 85.5%. **This is the number to beat** (METHODOLOGY §6).
+- **Mistake:** I ran the Halo dry-run test on this eval's box; `remote_eval` terminated it at the end of the eval (as designed),
+  killing the test mid image-pull. **Lesson:** only put side work on a box whose lifetime you own (`--keep` or its own launch).
+- **Next:** full-pipeline Halo SFT validation with **Gemma 4 E4B on 1× A6000** ($1.09/hr, `halo:blackwell` image per Halo's
+  matrix for sm_80–89 single-GPU LoRA), then the 26B-A4B run on an H100.
