@@ -272,3 +272,18 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Salvage:** 131 completed rollouts (129 wins, 1 trial each across 131 tasks) are kept; rerunning the same command
   resumes and re-runs only the 583 infra-failed + missing sims. Remaining API need ≈ $23 (rollouts) + $6 (final eval).
 - **Lesson:** check provider account balances (not only key limits) before long paid runs; watch for stalls, not just cost.
+
+### 21:56 — **Rollouts done; finding: our synthetic tasks are too easy** (round 1)
+- **Run:** Gemma 4 26B-A4B think-on, 200 synthetic tasks × 4, GPT-5.5 user sim, resumed on 2× A6000 after the credit top-up.
+  800/800, 0 infra errors, 74 min; API **$26.85** (incl. the 131 sims before the credit outage), GPU ~$3 (+$7.71 on the aborted H100).
+- **Result on synthetic tasks:** pass^1 **0.988**, pass^4 **0.960** (vs **0.825 / 0.650** on the official test tasks).
+  Solve histogram: **192 tasks 4/4, 6 tasks 3/4, 2 tasks 2/4, 0 tasks 0/4**. "Sometimes" tasks: 3 change_of_mind,
+  2 refuse_policy, 1 auth_hard, 1 exchange, 1 modify_items. The new ambiguous_order scenario: 52/52.
+- **Why so easy:** benchmark tasks average **1.54 write actions** and **39%** need ≥2 writes; ours average **0.91** and **6%**.
+  The benchmark stacks conditions (several orders, several items, "if X isn't available pick Y", a change of mind) in one
+  call; our generator mostly produced one clean request.
+- **Implication:** self-distillation on this set would mostly re-teach behaviour Gemma already has (only 8 tasks carry
+  consistency signal) → low expected gain. Paused before SFT to decide with Akshay.
+- **Options:** (A) roll out on the **official train split** (74 tasks, benchmark difficulty; allowed by the official
+  split); (B) regenerate **harder synthetic tasks** modelled on train-split structure (2–3 writes, conditionals, multi-order),
+  keeping only tasks Gemma doesn't always solve (difficulty filtering); (C) SFT on current data anyway (cheap, low value).

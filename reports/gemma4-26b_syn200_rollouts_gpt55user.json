@@ -1,0 +1,23 @@
+{
+  "results": "/Users/akshayrakheja/orca/workspaces/tau2-retail/tau2-retail-dev/runs/gemma4-26b_syn200_rollouts_gpt55user/results.json",
+  "agent": "openai/google/gemma-4-26B-A4B-it",
+  "user": "openrouter/openai/gpt-5.5",
+  "num_tasks": 200,
+  "num_trials": 4,
+  "pass_k": {
+    "1": 0.9875,
+    "2": 0.9766666666666667,
+    "3": 0.9675,
+    "4": 0.96
+  },
+  "total_agent_cost": 0.0,
+  "total_user_cost": 26.854262,
+  "total_wall_s": 87669.45300371945,
+  "infra_errors": 0,
+  "infra_task_ids": [],
+  "terminations": {
+    "user_stop": 800
+  },
+  "mean_latency_s": 109.5868162546493,
+  "wall_s": 4440.781694889069
+}
