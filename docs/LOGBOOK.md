@@ -329,3 +329,8 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Fix:** evaluate.py snapshots the key's billed usage before/after each run → `openrouter_billed_usd` in the registry
   (ground truth next to our estimate). Suggested a dedicated tau2-retail OpenRouter key.
 - Current hard-29 × 4 GPT-5.5 rollout (~$4) fits the $8.49 balance; final eval (~$10–15) needs a top-up.
+
+### 04:10 — Lambda box stuck in "booting" (2× A6000, ~0.4 h, ~$0.80)
+- `launch()` waited 20 min, raised "did not become active" and **left the instance billing**: `remote_eval` had no `inst`
+  yet, so its `finally` couldn't terminate it. Caught by the watcher; terminated by hand. No OpenRouter spend ($0.01).
+- **Fix:** `launch()` now terminates a box that never becomes active before raising. Relaunched the hard-29 rollouts.

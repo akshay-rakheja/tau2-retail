@@ -114,7 +114,12 @@ def launch(type_name: str, region: str | None = None, name: str = "tau2-retail",
             print(f"active: ssh -i {SSH_KEY} ubuntu@{inst['ip']}", flush=True)
             return rec
         time.sleep(10)
-    raise LambdaError(f"{iid} did not become active; terminate it with `down {iid}`")
+    # never leave a billing box behind: a box stuck in boot is terminated here (LOGBOOK 2026-11-29 04:10)
+    try:
+        terminate([iid])
+    except LambdaError as e:
+        raise LambdaError(f"{iid} did not become active AND terminate failed ({e}); run `down {iid}` by hand") from None
+    raise LambdaError(f"{iid} did not become active within ~20 min; terminated it")
 
 
 def terminate(ids: list[str]) -> None:
