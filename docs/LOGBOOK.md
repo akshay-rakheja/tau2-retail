@@ -259,3 +259,16 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   exact prefix of the training row**. Guard: builder asserts no official test task appears in rollouts (tested: fires).
 - **Rollouts launched:** Gemma 4 26B-A4B think-on, 200 tasks × 4, GPT-5.5 user sim, H100 PCIe $3.79/hr, concurrency 24,
   budget guard cap **$40** (est. ~$29 API).
+
+### 19:57 — **Rollouts aborted: OpenRouter account ran out of credits** (H100 $7.71, mostly wasted)
+- **What happened:** after 131 of 800 rollouts, every GPT-5.5 call failed with `This request requires more credits ...
+  can only afford 64569 tokens`. The **OpenRouter account** had $180 total credits with $178.35 used (shared across the
+  account, not just this project); our key's own $50 limit was not the binding constraint. tau2 retried, then recorded 583
+  `infrastructure_error` sims. Results.json stopped growing ~18:45; the H100 kept billing until I noticed at 19:57.
+- **Why nothing stopped it:** the budget guard only watched *spend* (which stopped growing too), not *progress*.
+- **Fixes:** (1) budget guard now also stops on a **stall** (no finished sim for 15 min) and escalates SIGINT→SIGTERM
+  (tau2's thread pool ignored SIGINT) before terminating the box directly; (2) `remote_eval --min-openrouter-usd` refuses
+  to launch if the **account** balance is below the expected API cost (`common.openrouter_balance()`).
+- **Salvage:** 131 completed rollouts (129 wins, 1 trial each across 131 tasks) are kept; rerunning the same command
+  resumes and re-runs only the 583 infra-failed + missing sims. Remaining API need ≈ $23 (rollouts) + $6 (final eval).
+- **Lesson:** check provider account balances (not only key limits) before long paid runs; watch for stalls, not just cost.

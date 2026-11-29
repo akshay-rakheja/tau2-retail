@@ -51,8 +51,17 @@ def main():
     ap.add_argument("--concurrency", type=int, default=16)
     ap.add_argument("--user-llm", default=common.DEFAULT_USER_LLM)
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--min-openrouter-usd", type=float, default=0.0,
+                    help="refuse to launch if the OpenRouter account balance is below this (set to the expected API cost)")
     a = ap.parse_args()
 
+    ap_min = a.min_openrouter_usd
+    if a.user_llm.startswith("openrouter/") and ap_min > 0:
+        bal = common.openrouter_balance()
+        if bal is not None and bal < ap_min:
+            sys.exit(f"OpenRouter account balance ${bal:.2f} < required ${ap_min:.2f} for this run; add credits first "
+                     "(LOGBOOK 2026-11-28 19:57: a run died mid-way when credits ran out)")
+        print(f"OpenRouter balance: ${bal:.2f}" if bal is not None else "OpenRouter balance: unknown")
     inst = None
     tunnel = None
     try:
