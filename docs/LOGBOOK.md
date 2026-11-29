@@ -309,3 +309,11 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   GPT-5.5 rollouts + final eval). Measured ~$0.005 per first customer turn. Guard cap $20. 2× A6000.
 - **Note:** earlier "wait until gen_tasks exits" loops matched their own command line with `pgrep -f` and never exited;
   killed. Use a pid (`kill -0 <pid>`) or a pattern the waiter can't match.
+
+### 03:36 — Difficulty filter done (hard 250 × 2, Sonnet 5.5 user sim, effort low)
+- **Result:** pass^1 **0.912**, pass^2 0.884 (round-1 synthetic 0.988; official test 0.825). 0 infra errors; 105 min;
+  **Sonnet user sim $5.44** (~$0.011/sim, far below the $10–15 estimate), GPU ~$4.5 (2× A6000, auto-terminated).
+- **Histogram:** 221 tasks 2/2, **14 tasks 1/2, 15 tasks 0/2** → 29 selected (`data/synthetic/tasks_hard_selected.json`).
+- **Hardest complications:** payment constraint 0.84, change of mind at confirmation 0.86, multi-item single call 0.90.
+- **Next:** GPT-5.5 × 4 rollouts on the 29 (~$4 OpenRouter), then a Sonnet **answer-key validity review** of every task
+  Gemma solves only sometimes (a "win" on a wrong gold would teach wrong behaviour), then build SFT data + audit.

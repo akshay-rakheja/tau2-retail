@@ -1,0 +1,21 @@
+{
+  "results": "/Users/akshayrakheja/orca/workspaces/tau2-retail/tau2-retail-dev/runs/gemma4-26b_hard250_filter2_sonnetuser/results.json",
+  "agent": "openai/google/gemma-4-26B-A4B-it",
+  "user": "anthropic/claude-sonnet-5-5",
+  "num_tasks": 250,
+  "num_trials": 2,
+  "pass_k": {
+    "1": 0.912,
+    "2": 0.884
+  },
+  "total_agent_cost": 0.0,
+  "total_user_cost": 5.436249200000001,
+  "total_wall_s": 98251.46610525134,
+  "infra_errors": 0,
+  "infra_task_ids": [],
+  "terminations": {
+    "user_stop": 500
+  },
+  "mean_latency_s": 196.50293221050268,
+  "wall_s": 6277.141747951508
+}
