@@ -11,6 +11,8 @@ goes in its `reports/experiments.jsonl` record and in `docs/LOGBOOK.md`.
 - Official task splits in `data/tau2/domains/retail/split_tasks.json`:
   **train = 74, test = 40** (base = 114 = train ∪ test).
 - **Reported scores use the 40 `test` tasks only.** Smoke tests on subsets are labeled as such.
+- For numbers comparable to the public leaderboard, also evaluate on the official frozen **`retail_50`** subset
+  (`data/tau2/task_subsets/retail_50.json`; 22 of its tasks overlap our test-40).
 
 ## 2. Contamination rules (never train on test)
 
@@ -22,7 +24,13 @@ goes in its `reports/experiments.jsonl` record and in `docs/LOGBOOK.md`.
      targets a benchmark customer or order;
    - prompt format examples come from the **train** split only;
    - fuzzy-dedupe (`rapidfuzz.token_set_ratio ≥ 85` → reject) against all official tasks and each other.
-3. Model selection / early stopping uses a **held-out synthetic split** (or official `train`), never `test`.
+3. Model selection / early stopping uses a **held-out synthetic split only**.
+4. **The official `train` split is off-limits too.** The released leaderboard benchmark (`text-v1`) scores retail on the
+   frozen subset `retail_50`, and **28 of its 50 tasks come from the `train` split** (22 from `test`). Sierra's rules define a
+   standard submission as "a model that was not trained on τ-bench tasks, rewards or evaluation data". So **no official
+   retail task (any split, 114 total) is ever used for training, data selection or model selection.**
+5. The generator's format examples will be hand-written (not official tasks) from round 2 on. Round-1 tasks used 3 official
+   train-split tasks as *format* examples in the generator prompt (no content copied; deduped against all 114).
 
 ## 3. Agent setup
 

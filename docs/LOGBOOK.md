@@ -287,3 +287,11 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Options:** (A) roll out on the **official train split** (74 tasks, benchmark difficulty; allowed by the official
   split); (B) regenerate **harder synthetic tasks** modelled on train-split structure (2–3 writes, conditionals, multi-order),
   keeping only tasks Gemma doesn't always solve (difficulty filtering); (C) SFT on current data anyway (cheap, low value).
+
+### 22:30 — Option A (train on official `train` split) withdrawn — leaderboard contamination
+- Checked the released text benchmark: retail is scored on frozen `retail_50`, of which **28 tasks are in the `train` split**.
+  Sierra's standard-submission rule excludes models trained on τ-bench tasks/rewards/eval data. Training on `train` would
+  contaminate the official number. **Rule tightened (METHODOLOGY §2): no official retail task of any split is used for
+  training, selection or data filtering.** Future generator format examples will be hand-written.
+- Also noted: our test-40 eval overlaps `retail_50` on only 22 tasks; add a `retail_50` eval for leaderboard-comparable numbers.
+- Proposed instead: (B) harder synthetic tasks matching the benchmark's *aggregate* difficulty profile + difficulty filtering.
