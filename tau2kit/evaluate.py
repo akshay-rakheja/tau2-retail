@@ -54,6 +54,7 @@ def main():
     agent = common.local_model_id(a.agent)
     print(f"running {len(tasks)} tasks x {a.trials} trials | agent={agent} user={a.user_llm}")
     t0 = time.time()
+    or_usage_start = common.openrouter_key_usage()
     for rnd in range(a.resume_rounds + 1):
         if common.is_local(agent):
             common.wait_for_server()
@@ -95,7 +96,10 @@ def main():
     if url:
         print(f"W&B: {url}")
     agent_args = {k: v for k, v in json.loads(a.agent_args or "{}").items() if k not in ("api_key", "api_base")}
-    provenance.record("eval", a.name, task_source=src_desc, user_effort=a.user_effort, agent_args=agent_args or None,
+    or_usage_end = common.openrouter_key_usage()
+    billed = (round(or_usage_end - or_usage_start, 2) if None not in (or_usage_start, or_usage_end) else None)
+    print(f"OpenRouter billed to this key during the run: ${billed} (includes any other app using the same key)")
+    provenance.record("eval", a.name, openrouter_billed_usd=billed, task_source=src_desc, user_effort=a.user_effort, agent_args=agent_args or None,
                       agent_effort=a.agent_effort, max_steps=a.max_steps, concurrency=a.concurrency,
                       wall_min=round(wall / 60, 1), wandb=url, judges=provenance.judges(),
                       **provenance.summary_fields(s))

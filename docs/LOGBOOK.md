@@ -317,3 +317,15 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Hardest complications:** payment constraint 0.84, change of mind at confirmation 0.86, multi-item single call 0.90.
 - **Next:** GPT-5.5 × 4 rollouts on the 29 (~$4 OpenRouter), then a Sonnet **answer-key validity review** of every task
   Gemma solves only sometimes (a "win" on a wrong gold would teach wrong behaviour), then build SFT data + audit.
+
+### 03:45 — OpenRouter spend gap (~$20 unexplained)
+- Account balance fell $28.93 → $8.49 with ~no GPT-5.5 usage of ours in between (filter used Sonnet via Anthropic).
+  This key's UTC-day usage is $43.16 vs ~$22 GPT-5.5 recorded by our tracker in that window. Per-call pricing verified
+  exact (our cost == OpenRouter-reported cost for a probe call).
+- **Hypotheses:** (1) another app shares this key (copied from the break-the-bot project's .env) — most likely;
+  (2) partially-billed sims discarded as infra errors during the credit outage + whole-sim retries (tau2 keeps no messages
+  for them, so our tracker can't count them); (3) billing lag in the earlier $28.93 reading. Per-app activity needs an
+  OpenRouter management key; asked Akshay to check the Activity page.
+- **Fix:** evaluate.py snapshots the key's billed usage before/after each run → `openrouter_billed_usd` in the registry
+  (ground truth next to our estimate). Suggested a dedicated tau2-retail OpenRouter key.
+- Current hard-29 × 4 GPT-5.5 rollout (~$4) fits the $8.49 balance; final eval (~$10–15) needs a top-up.

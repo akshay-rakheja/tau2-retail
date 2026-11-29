@@ -83,6 +83,20 @@ def _patch_empty_agent_turn():
     Orchestrator._tau2kit_patched = True
 
 
+def openrouter_key_usage() -> float | None:
+    """Ground-truth lifetime $ billed to this OpenRouter key (snapshot before/after runs to get a run's real cost)."""
+    import urllib.request
+
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if not key:
+        return None
+    try:
+        req = urllib.request.Request("https://openrouter.ai/api/v1/key", headers={"Authorization": f"Bearer {key}"})
+        return float(json.loads(urllib.request.urlopen(req, timeout=15).read())["data"]["usage"])
+    except Exception:
+        return None
+
+
 def openrouter_balance() -> float | None:
     """Account-level OpenRouter credit left (total_credits - total_usage), or None if unavailable."""
     import urllib.request
