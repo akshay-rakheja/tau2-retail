@@ -50,6 +50,7 @@ def main():
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--concurrency", type=int, default=16)
     ap.add_argument("--user-llm", default=common.DEFAULT_USER_LLM)
+    ap.add_argument("--user-effort", default=None)
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--min-openrouter-usd", type=float, default=0.0,
                     help="refuse to launch if the OpenRouter account balance is below this (set to the expected API cost)")
@@ -90,6 +91,7 @@ def main():
                       "extra_body": {"chat_template_kwargs": {"enable_thinking": a.thinking == "on"}}}
         cmd = [sys.executable, "-m", "tau2kit.evaluate", "--agent", f"openai/{a.model}", "--name", a.name,
                "--trials", str(a.trials), "--concurrency", str(a.concurrency), "--user-llm", a.user_llm,
+               *(["--user-effort", a.user_effort] if a.user_effort else []),
                "--agent-args", json.dumps(agent_args)]
         cmd += ["--tasks-file", a.tasks_file] if a.tasks_file else ["--split", a.split]
         if a.num_tasks:

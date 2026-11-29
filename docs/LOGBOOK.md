@@ -295,3 +295,17 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   training, selection or data filtering.** Future generator format examples will be hand-written.
 - Also noted: our test-40 eval overlaps `retail_50` on only 22 tasks; add a `retail_50` eval for leaderboard-comparable numbers.
 - Proposed instead: (B) harder synthetic tasks matching the benchmark's *aggregate* difficulty profile + difficulty filtering.
+
+### 2026-11-29 — Option B: harder synthetic tasks + difficulty filter (approved by Akshay)
+- **Generator v2** (`gen_tasks --profile hard`): users with ≥2 orders, 2–4 focus orders of mixed status, 2–3 stacked
+  complications per task (conditional variant fallback, multi-item calls, two orders/two actions, change of mind,
+  partial policy refusal, ambiguous order, payment constraint, identity twist, profile+order address, lookup+calculation),
+  target 1–3 writes. **Format examples are now hand-written** (no official tasks in the prompt).
+- **250 hard tasks** (`data/synthetic/tasks_hard.json`, ids `hard_0000…`), 17 rejected (9 near-dup, 8 broken gold),
+  **$5.48**, 5.8 min. Difficulty profile: **1.69 writes/task, 54% with ≥2 writes** (benchmark 1.54 / 39%; round-1 0.91 / 6%).
+- **Audit PASS** on all 506 synthetic tasks (unique ids; 0 benchmark users/orders; max similarity 83 < 85).
+- **Difficulty filter launched:** Gemma think-on, 250 × 2 trials, **user sim = Claude Sonnet 5.5 at effort low**
+  (Akshay's call: closer to GPT-5.5 than Haiku, cheaper, billed to Anthropic so the OpenRouter balance is kept for the
+  GPT-5.5 rollouts + final eval). Measured ~$0.005 per first customer turn. Guard cap $20. 2× A6000.
+- **Note:** earlier "wait until gen_tasks exits" loops matched their own command line with `pgrep -f` and never exited;
+  killed. Use a pid (`kill -0 <pid>`) or a pattern the waiter can't match.

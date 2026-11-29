@@ -140,7 +140,8 @@ def selftest():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tasks", default="data/synthetic/tasks.json")
+    ap.add_argument("--tasks", nargs="+", default=["data/synthetic/tasks.json"],
+                    help="one or more synthetic task files (ids must be unique across them)")
     ap.add_argument("--sft", default="data/sft_selfdistill")
     ap.add_argument("--render", type=int, default=5)
     ap.add_argument("--threshold", type=float, default=85.0)
@@ -149,13 +150,15 @@ def main():
     if a.selftest:
         sys.exit(0 if selftest() else 1)
     rep = Report()
-    tasks = json.loads((common.REPO / a.tasks).read_text())
+    tasks = [t for f in a.tasks for t in json.loads((common.REPO / f).read_text())]
+    dup = [i for i, n in __import__("collections").Counter(t["id"] for t in tasks).items() if n > 1]
+    rep.add("tasks.unique_ids", not dup, f"{len(tasks)} tasks across {len(a.tasks)} file(s); duplicate ids: {dup[:5] or 'none'}")
     check_tasks(rep, tasks, a.threshold)
     sft_dir = common.REPO / a.sft
     if sft_dir.exists():
         check_sft(rep, sft_dir, a.render, {t["id"] for t in tasks})
     out = common.REPO / "reports" / f"audit_{Path(a.sft).name}.md"
-    out.write_text(rep.markdown(f"{a.tasks} + {a.sft}"))
+    out.write_text(rep.markdown(f"{', '.join(a.tasks)} + {a.sft}"))
     print(f"\n{'PASS' if rep.ok else 'FAIL'} -> {out}")
     sys.exit(0 if rep.ok else 1)
 

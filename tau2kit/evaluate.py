@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--agent-args", help="JSON litellm kwargs for the agent (overrides the defaults)")
     ap.add_argument("--agent-effort", default=None, help="reasoning effort for Anthropic agents (low|medium|high)")
     ap.add_argument("--user-llm", default=common.DEFAULT_USER_LLM)
+    ap.add_argument("--user-effort", default=None, help="reasoning effort for an Anthropic user simulator (e.g. low)")
     src = ap.add_mutually_exclusive_group()
     src.add_argument("--split", default="test", choices=["train", "test", "base"])
     src.add_argument("--tasks-file")
@@ -62,6 +63,7 @@ def main():
             agent_llm=agent,
             agent_args=json.loads(a.agent_args) if a.agent_args else common.llm_args_for(agent, effort=a.agent_effort),
             user_llm=a.user_llm,
+            user_args=common.llm_args_for(a.user_llm, effort=a.user_effort),
             num_trials=a.trials,
             max_concurrency=a.concurrency,
             save_name=a.name,
@@ -87,12 +89,13 @@ def main():
 
     url = wandb_log.log_run(s, name=a.name, job_type="eval",
                             config={"task_source": src_desc, "agent_effort": a.agent_effort,
+                                    "user_effort": a.user_effort,
                                     "agent_args": {k: v for k, v in json.loads(a.agent_args or "{}").items()
                                                    if k != "api_key"}})
     if url:
         print(f"W&B: {url}")
     agent_args = {k: v for k, v in json.loads(a.agent_args or "{}").items() if k not in ("api_key", "api_base")}
-    provenance.record("eval", a.name, task_source=src_desc, agent_args=agent_args or None,
+    provenance.record("eval", a.name, task_source=src_desc, user_effort=a.user_effort, agent_args=agent_args or None,
                       agent_effort=a.agent_effort, max_steps=a.max_steps, concurrency=a.concurrency,
                       wall_min=round(wall / 60, 1), wandb=url, judges=provenance.judges(),
                       **provenance.summary_fields(s))

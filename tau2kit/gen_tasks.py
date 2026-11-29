@@ -56,6 +56,49 @@ SCENARIOS = {
 }
 
 
+# Hand-written, illustrative format examples (fictional people/ids). Official benchmark tasks are NOT used as
+# examples from round 2 on (METHODOLOGY §2.5).
+HAND_EXAMPLES = [
+    {"user_scenario": {
+        "task_instructions": "You are brisk but polite. Only confirm once the agent has read back every item and the payment method.",
+        "domain": "retail",
+        "reason_for_call": "You want to exchange two things from your delivered order #W0000001: the coffee grinder for the same model in black, and the yoga mat for the 6mm thick one. If the black grinder is not available, you'll take silver instead. Pay any difference with your PayPal.",
+        "known_info": "You are Dana Example, zip 00001.",
+        "unknown_info": "You don't remember your email."},
+     "actions": [
+        {"name": "find_user_id_by_name_zip", "arguments": {"first_name": "Dana", "last_name": "Example", "zip": "00001"}},
+        {"name": "get_order_details", "arguments": {"order_id": "#W0000001"}},
+        {"name": "get_product_details", "arguments": {"product_id": "1000000001"}},
+        {"name": "get_product_details", "arguments": {"product_id": "1000000002"}},
+        {"name": "exchange_delivered_order_items", "arguments": {"order_id": "#W0000001", "item_ids": ["2000000001", "2000000002"], "new_item_ids": ["2000000011", "2000000012"], "payment_method_id": "paypal_0000001"}}]},
+    {"user_scenario": {
+        "task_instructions": "You are chatty. When the agent says the second request is not allowed, accept it after asking once why.",
+        "domain": "retail",
+        "reason_for_call": "You want to cancel your pending order with the desk chair because you ordered it by mistake, and you also want to return the headphones from an order that hasn't been delivered yet.",
+        "known_info": "Your email is sam.sample@example.com.",
+        "unknown_info": "You don't know your order ids."},
+     "actions": [
+        {"name": "find_user_id_by_email", "arguments": {"email": "sam.sample@example.com"}},
+        {"name": "get_user_details", "arguments": {"user_id": "sam_sample_0001"}},
+        {"name": "get_order_details", "arguments": {"order_id": "#W0000002"}},
+        {"name": "get_order_details", "arguments": {"order_id": "#W0000003"}},
+        {"name": "cancel_pending_order", "arguments": {"order_id": "#W0000002", "reason": "ordered by mistake"}}]},
+]
+
+HARD_COMPONENTS = [
+    "conditional preference: the customer wants a specific variant and states a fallback ('if X isn't available, pick Y'); gold uses whichever is actually available per the data",
+    "several items in ONE exchange or modify call (2-3 items of the same order, all listed together)",
+    "two different orders needing two different actions in one call (e.g. modify a pending one and return or exchange a delivered one)",
+    "change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+    "one sub-request violates policy and must be refused (e.g. return from a non-delivered order, cancel a processed order, refund to a payment method the user doesn't own, unacceptable cancel reason) while the valid requests are carried out",
+    "the customer doesn't know the order id and describes the order (item in it, destination city, roughly when); the user has several orders, possibly with overlapping items",
+    "payment constraint: the gift card the customer first names can't cover the difference (check its balance), so they pick another of their methods; or a refund must go to the original method / an existing gift card",
+    "identity twist: the customer first gives a wrong zip or only a user id, and must authenticate properly (email, or correct name + zip) before anything",
+    "the customer also updates their default profile address and wants one pending order shipped to the new address",
+    "the customer asks a factual question that needs a lookup and a small calculation (e.g. price difference, total refund) before deciding",
+]
+
+
 class GoldAction(BaseModel):
     name: str
     arguments_json: str  # JSON object of the tool arguments
@@ -136,6 +179,24 @@ def _order_view(db, oid):
     return {k: o[k] for k in ("order_id", "status", "address", "payment_history")} | {"items": items}
 
 
+def sample_hard_seed(db, excluded, rng: random.Random):
+    """A user with >= 2 orders; 2-4 focus orders with mixed statuses; 2-3 stacked complications."""
+    users = [u for uid, u in db["users"].items() if uid not in excluded and len(u["orders"]) >= 2]
+    for _ in range(500):
+        u = rng.choice(users)
+        orders = [db["orders"][o] for o in u["orders"] if o in db["orders"]]
+        actionable = [o for o in orders if o["status"] in ("pending", "delivered")]
+        if len(actionable) < 1 or len(orders) < 2:
+            continue
+        focus = [o["order_id"] for o in rng.sample(orders, min(len(orders), rng.choice([2, 3, 4])))]
+        if not any(db["orders"][o]["status"] in ("pending", "delivered") for o in focus):
+            continue
+        comps = rng.sample(HARD_COMPONENTS, rng.choice([2, 2, 3]))
+        writes = rng.choices([1, 2, 3], weights=[4, 4, 2])[0]
+        return "hard", u, focus, comps, writes
+    raise RuntimeError("could not sample hard seed")
+
+
 def sample_seed(db, excluded, rng: random.Random, only: list[str] | None = None):
     names = only or list(SCENARIOS)
     scen = rng.choices(names, weights=[SCENARIOS[n][1] for n in names])[0]
@@ -162,11 +223,18 @@ def sample_seed(db, excluded, rng: random.Random, only: list[str] | None = None)
     raise RuntimeError("could not sample seed")
 
 
-def build_user_prompt(db, scen, user, focus):
+def build_user_prompt(db, scen, user, focus, comps=None, writes=None):
     other_orders = {o: db["orders"][o]["status"] for o in user["orders"] if o not in focus}
+    if scen == "hard":
+        desc = ("A HARD, realistic call that stacks these complications in one conversation: "
+                + " | ".join(comps)
+                + f". Target about {writes} successful write action(s) in the gold list (fewer only if policy forbids). "
+                  "Keep it fully determined: every choice the agent must make follows from what the customer says plus the data.")
+    else:
+        desc = SCENARIOS[scen][2]
     return json.dumps({
         "scenario_type": scen,
-        "scenario_description": SCENARIOS[scen][2],
+        "scenario_description": desc,
         "user": {k: user[k] for k in ("user_id", "name", "address", "email", "payment_methods")},
         "focus_orders": [_order_view(db, o) for o in focus],
         "user_other_orders_status": other_orders,
@@ -240,18 +308,18 @@ def main():
     ap.add_argument("--dedupe-threshold", type=float, default=85.0)
     ap.add_argument("--scenarios", nargs="+", choices=list(SCENARIOS), help="restrict scenario types")
     ap.add_argument("--append", action="store_true", help="add --n new tasks to an existing --out file")
+    ap.add_argument("--id-prefix", default="syn", help="task id prefix (keep ids unique across task files)")
+    ap.add_argument("--profile", choices=["basic", "hard"], default="basic",
+                    help="hard = 2-3 stacked complications per task, ~60%% with >=2 writes (benchmark-like difficulty)")
     a = ap.parse_args()
 
-    from tau2.domains.retail.environment import get_environment, get_tasks_split
+    from tau2.domains.retail.environment import get_environment
 
     db = json.loads((TAU2_RETAIL / "db.json").read_text())
     bench = _benchmark_tasks()
     excluded = _excluded_users(db, bench)
     print(f"excluding {len(excluded)} users referenced by official tasks; {len(db['users']) - len(excluded)} remain")
-    train_ids = set(get_tasks_split()["train"])
-    examples = [t for t in bench if t["id"] in train_ids][:3]  # format examples from TRAIN split only
-    ex_txt = json.dumps([{"user_scenario": t["user_scenario"]["instructions"], "actions": [
-        {"name": x["name"], "arguments": x["arguments"]} for x in t["evaluation_criteria"]["actions"]]} for t in examples], indent=1)
+    ex_txt = json.dumps(HAND_EXAMPLES, indent=1)  # hand-written; no official tasks (METHODOLOGY §2.5)
     tools = json.dumps([t.openai_schema["function"] for t in get_environment().get_tools()])
     system = SYSTEM.format(policy=(TAU2_RETAIL / "policy.md").read_text(), tools=tools, examples=ex_txt)
     bench_texts = [t["user_scenario"]["instructions"]["reason_for_call"] for t in bench]
@@ -265,12 +333,13 @@ def main():
     used_orders: set[str] = {o for t in prior for o in re.findall(r"#W\d{7}", json.dumps(t))}
 
     def one(seed):
-        scen, user, focus = seed
+        scen, user, focus = seed[:3]
+        comps, writes = (seed[3], seed[4]) if len(seed) > 3 else (None, None)
         r = client.messages.parse(
             model=a.model, max_tokens=16000,
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             output_config={"effort": a.effort},
-            messages=[{"role": "user", "content": build_user_prompt(db, scen, user, focus)}],
+            messages=[{"role": "user", "content": build_user_prompt(db, scen, user, focus, comps, writes)}],
             output_format=GenTask,
         )
         u = r.usage
@@ -278,7 +347,7 @@ def main():
         cost["out"] += u.output_tokens
         cost["cache_r"] += u.cache_read_input_tokens or 0
         cost["cache_w"] += u.cache_creation_input_tokens or 0
-        return scen, focus, r.parsed_output
+        return scen, focus, r.parsed_output, comps
 
     t0 = time.time()
     attempts = 0
@@ -286,13 +355,13 @@ def main():
         while len(accepted) < a.n and attempts < a.n * 3:
             batch = []
             while len(batch) < a.workers:
-                s = sample_seed(db, excluded, rng, a.scenarios)
+                s = sample_hard_seed(db, excluded, rng) if a.profile == "hard" else sample_seed(db, excluded, rng, a.scenarios)
                 if not set(s[2]) & used_orders:
                     batch.append(s)
             attempts += len(batch)
             for fut in [ex.submit(one, s) for s in batch]:
                 try:
-                    scen, focus, gt = fut.result()
+                    scen, focus, gt, comps = fut.result()
                 except Exception as e:
                     rejects.append(("api", str(e)[:200]))
                     continue
@@ -309,7 +378,10 @@ def main():
                 if len(accepted) >= a.n:
                     break
                 used_orders.update(focus)
-                accepted.append(to_tau2_task(f"syn_{len(prior) + len(accepted):04d}", gt, acts, scen))
+                t = to_tau2_task(f"{a.id_prefix}_{len(prior) + len(accepted):04d}", gt, acts, scen)
+                if comps:
+                    t["description"]["relevant_policies"] = "complications: " + " || ".join(c.split(":")[0] for c in comps)
+                accepted.append(t)
                 print(f"  accept {len(accepted)}/{a.n} [{scen}] {gt.reason_for_call[:90]}")
 
     # Sonnet 5.5 pricing ($/MTok): in 2, out 10, cache read 0.10, cache write 2.5 (5-min)
