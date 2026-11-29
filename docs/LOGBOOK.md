@@ -334,3 +334,12 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - `launch()` waited 20 min, raised "did not become active" and **left the instance billing**: `remote_eval` had no `inst`
   yet, so its `finally` couldn't terminate it. Caught by the watcher; terminated by hand. No OpenRouter spend ($0.01).
 - **Fix:** `launch()` now terminates a box that never becomes active before raising. Relaunched the hard-29 rollouts.
+
+### 04:58 — Hard-29 GPT-5.5 rollouts stopped again by OpenRouter credits; evidence of a second consumer on the key
+- 27/116 sims done (pass^1 0.42 on them — genuinely hard), 89 infra-failed on "requires more credits"; box auto-terminated.
+- **Billing evidence:** the eval process's own key-usage snapshot = **$1.95** (our tracker $1.54; the gap = partially billed,
+  discarded sims). But key usage over the whole watcher window (incl. ~20 min of box setup with **no** GPT-5.5 calls of ours)
+  = **$7.41** → ~$5.5 billed while our code made no GPT-5.5 calls, on top of the earlier ~$20 gap. Conclusion: another app
+  very likely shares this key (it came from the break-the-bot project's .env). Account balance now $1.07.
+- **Asked Akshay:** dedicated tau2-retail OpenRouter key + ~$25 credit; check break-the-bot. Offered to start SFT on the
+  winners we already have (round-1, hard-filter Sonnet-user runs, these 27) while waiting — training needs no OpenRouter.
