@@ -1,6 +1,6 @@
 # Halo SFT: Gemma 4 26B-A4B-it, LoRA on attention, on filtered (reward==1) tau2-retail trajectories.
 # Single H100 80GB (bf16 base frozen ~52 GB + LoRA + activations with grad checkpointing).
-# Data: data/sft/trajectories.jsonl from tau2kit.build_sft (OpenAI messages + tool_calls + tools).
+# Data: data_private/sft_claude_teacher/trajectories.jsonl (local only) from tau2kit.build_sft (OpenAI messages + tool_calls + tools).
 # Halo trains every assistant turn (tool calls included) and masks system/user/tool turns
 # (train_on_last_assistant_only: false), so no per-turn expansion is needed here.
 # Launch (inside the halo:hopper container): halo launch sft configs/halo/sft-gemma4-26b-a4b-tau2-lora.yaml
@@ -13,7 +13,7 @@ attn_implementation: sdpa            # only viable backend (global_head_dim=512)
 
 # --- Dataset ---
 dataset:
-- /tau2/data/sft/trajectories.jsonl   # absolute: halo launch runs from /workspace (its own repo)
+- /tau2/data_private/sft_claude_teacher/trajectories.jsonl   # absolute: halo launch runs from /workspace (its own repo)
 conversation_field: messages
 tools_field: tools
 train_on_last_assistant_only: false  # loss on every assistant turn

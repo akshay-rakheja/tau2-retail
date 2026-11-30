@@ -123,7 +123,8 @@ tau2kit/      gen_tasks, build_selfdistill, build_sft, audit, evaluate, remote_e
               lambda_cloud, budget_guard, report, provenance, dashboard, wandb_log, serve (MLX)
 configs/      halo/ (SFT config), templates/ (Gemma thinking-on chat template), lora_qwen3_4b.yaml (MLX)
 scripts/      setup, serve_mlx, train_sft (MLX), remote/ (serve_vllm, train_halo_sft)
-data/         synthetic/ task sets (+ meta), sft/ (pipeline-validation trajectories)
+data/         synthetic/ task sets (+ meta). Model-generated conversation data (rollouts, SFT rows) is NOT published;
+              regenerate it with the commands above (see docs/LOGBOOK.md for the exact runs).
 reports/      per-run markdown/json reports, audit reports, experiments.jsonl (run registry)
 docs/         METHODOLOGY.md (protocol), LOGBOOK.md (lab notebook)
 ```
