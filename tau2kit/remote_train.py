@@ -88,7 +88,7 @@ def main():
         subprocess.run(["rsync", "-az", "-e", RSYNC_SSH, "--relative", "configs", "scripts/remote", a.data,
                         f"ubuntu@{ip}:tau2-retail/"], cwd=common.REPO, check=True)
         # rsync has been seen to "succeed" without copying (LOGBOOK 03:30): verify, retry once
-        chk = f"test -f ~/tau2-retail/{a.config} && test -f ~/tau2-retail/{a.data}/trajectories.jsonl"
+        chk = f"test -f ~/tau2-retail/{a.config} && test -d ~/tau2-retail/{a.data} && test -n \"$(ls -A ~/tau2-retail/{a.data})\""
         if subprocess.run(lc.ssh_cmd(ip) + [chk]).returncode:
             subprocess.run(["rsync", "-az", "-e", RSYNC_SSH, "--relative", "configs", "scripts/remote", a.data,
                             f"ubuntu@{ip}:tau2-retail/"], cwd=common.REPO, check=True)

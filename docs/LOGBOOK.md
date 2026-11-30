@@ -354,3 +354,8 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   inference. Fix: store `messages`/`tools` as JSON strings (Halo `json.loads` them); verified 0/21 render mismatches.
   The two earlier pipeline-validation SFT runs used jsonl and were affected (they were never evaluated).
 - Config: `configs/halo/sft-gemma4-26b-a4b-selfdistill-v1.yaml` (LoRA r64, LR 5e-5, warmup 15, 1 epoch ≈ 250 steps).
+
+### Nov 30 — SFT v1 launch #1 failed at my own file check (H100 PCIe, ~10 min, ~$0.60)
+- `remote_train`'s post-rsync check required `<data>/trajectories.jsonl`, which only the old Claude dataset has; the
+  self-distill folder has train/valid jsonl + hf/. The guard raised, the box was terminated. **Fix:** check that the config
+  exists and the data directory is non-empty. Relaunched.
