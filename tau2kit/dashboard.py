@@ -27,7 +27,11 @@ PROCS = {
     "eval": "tau2kit.evaluate",
     "teacher": "tau2kit.collect_teacher",
     "task gen": "tau2kit.gen_tasks",
-    "training": "mlx_lm.lora",
+    "training (local MLX)": "mlx_lm.lora",
+    "remote eval (GPU)": "tau2kit.remote_eval",
+    "remote training (GPU)": "tau2kit.remote_train",
+    "budget guard": "tau2kit.budget_guard",
+    "task review": "tau2kit.review_tasks",
     "fuse": "mlx_lm.fuse",
 }
 TRAIN_RE = re.compile(r"Iter (\d+): Train loss ([\d.]+).*?Learning Rate ([\d.e+-]+).*?It/sec ([\d.]+).*?Tokens/sec ([\d.]+).*?Peak mem ([\d.]+) GB")
