@@ -7,7 +7,8 @@ Post-training **Gemma 4 26B-A4B** (≈4B active parameters) to beat frontier-mod
 **Goal:** beat the best known retail score for this model (85.5% pass^1, Google, thinking on) and, above all, close the
 consistency gap measured by **pass^4** (solve the same task 4 times in a row).
 
-> Status: measured baseline + full data/eval/training pipeline working; first self-distillation SFT round in progress.
+> Status: measured baseline + full data/eval/training pipeline working. SFT v1 (self-distillation) gave **no measurable change**
+> (Δpass^4 = 0; not kept); next lever is RL (GRPO) and harder, review-gated synthetic data.
 > The lab notebook [`docs/LOGBOOK.md`](docs/LOGBOOK.md) records every run, failure, fix and cost.
 
 ## Results so far
@@ -20,7 +21,7 @@ Gemma's recommended sampling (T=1.0, top_p 0.95, top_k 64).
 | **Reference baseline (think on)** | GPT-5.5 (released-benchmark default) | **0.825** | **0.750** | **0.694** | **0.650** |
 | Think on | Claude Haiku 5.5 | 0.750 | 0.642 | 0.569 | 0.525 |
 | Think off* | Claude Haiku 5.5 | 0.738 | 0.621 | 0.550 | 0.500 |
-| Fine-tuned | GPT-5.5 | *in progress* | | | |
+| SFT v1: self-distillation LoRA (264 own winning trajectories) | GPT-5.5 | 0.812 | 0.746 | 0.694 | 0.650 |
 
 \* optimistic: empty model turns were retried instead of scored as failures (fixed afterwards).
 

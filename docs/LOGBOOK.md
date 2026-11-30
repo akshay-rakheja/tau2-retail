@@ -375,3 +375,16 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Eval launched** (pre-registered protocol): test-40 × 4, think-on, GPT-5.5 user sim, same judges/sampling, Halo vLLM
   image with the adapter loaded via `--enable-lora`, 2× A6000 (same hardware as the reference). Decision rule:
   keep if pass^4 ≥ +5 pts and pass^1 ≥ −2 pts vs 0.825 / 0.650.
+
+### Nov 30 — **SFT v1 eval: no measurable change → not kept**
+- test-40 × 4, GPT-5.5 user sim, adapter served via vLLM LoRA (served id `sft-v1`, confirmed in responses), 2× A6000,
+  0 infra errors, 37.5 min; API $5.67 (billed $5.30); GPU ~$2.
+- **SFT v1: 0.812 / 0.746 / 0.694 / 0.650** vs reference **0.825 / 0.750 / 0.694 / 0.650** (pass^1..4).
+  Pre-registered rule (Δpass^4 ≥ +5, Δpass^1 ≥ −2) **not met**. Per task: 5 better (12 3→4, 27 2→3, 55 2→4, 68 3→4,
+  71 0→1), 5 worse (5 4→3, 60 3→0, 64 1→0, 97 4→3, 100 4→2), 30 same; solve histograms nearly identical. Turns ~8% longer.
+- **Interpretation:** self-distillation on our own winners mostly re-teaches behaviour Gemma already has: eval loss hit its
+  floor by step 50, and only 18 valid "sometimes" tasks carried consistency signal (the review removed many hard tasks as
+  broken). The ±5-task churn is consistent with sampling noise at 4 trials.
+- **What this tells us:** to move pass^k we need (a) much more valid hard-task signal (generator v3: code-computed balances
+  + review gate on every task) and/or (b) RL that optimises the reward directly on the "sometimes" tasks (GRPO with Halo).
+- W&B report: "Gemma 4 26B-A4B on τ²-bench retail: baseline vs SFT v1" (project tau2-retail).
