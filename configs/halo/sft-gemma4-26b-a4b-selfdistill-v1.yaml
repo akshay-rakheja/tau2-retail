@@ -1,0 +1,67 @@
+# Halo SFT v1: Gemma 4 26B-A4B-it self-distillation on its own winning, answer-key-reviewed trajectories.
+# Data: data/sft_selfdistill/hf (save_to_disk DatasetDict train/test, split BY TASK; messages + tools stored as JSON
+#   strings so Arrow can't merge tool schemas — see LOGBOOK "Arrow schema merge"). Built by tau2kit.build_selfdistill,
+#   audited by tau2kit.audit (reports/audit_sft_selfdistill.md).
+# One row = history (no past reasoning, as at inference) + ONE target assistant turn with Gemma's own reasoning;
+#   loss only on that turn (train_on_last_assistant_only). Template = hub template with enable_thinking default true.
+# 1× H100 80GB. Launch: python -m tau2kit.remote_train --config configs/halo/sft-gemma4-26b-a4b-selfdistill-v1.yaml --data data/sft_selfdistill ...
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+moe_balancing: none
+attn_implementation: sdpa
+chat_template: /tau2/configs/templates/gemma4-thinking-on.jinja
+force_chat_template: true
+
+# --- Dataset ---
+dataset:
+- /tau2/data/sft_selfdistill/hf
+conversation_field: messages
+tools_field: tools
+train_on_completions_only: true
+train_on_last_assistant_only: true
+max_length: 16384                  # longest audited row 13.4k tokens
+packing: false
+
+# --- LoRA (attention projections) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8     # 2005 rows -> ~250 optimizer steps / epoch
+num_train_epochs: 1.0              # 'sometimes' wins already upsampled x2
+learning_rate: 5.0e-05             # lower than validation run (grad-norm spikes at 1e-4)
+lr_scheduler_type: cosine
+warmup_steps: 15
+max_grad_norm: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+use_liger_kernel: true
+
+# --- Checkpointing & eval ---
+output_dir: /tau2/checkpoints/sft-gemma4-26b-a4b-selfdistill-v1
+eval_strategy: steps
+eval_steps: 50
+eval_on_start: true
+save_steps: 125
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: wandb
+project_name: tau2-retail
+run_name: sft-gemma4-26b-a4b-selfdistill-v1
+remove_unused_columns: false
+dataloader_num_workers: 2
+
+# --- Tokens ---
+assistant_message_template: "<|turn>model\n"
+pad_token: <pad>

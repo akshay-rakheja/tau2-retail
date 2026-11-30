@@ -1,0 +1,20 @@
+{
+  "results": "runs/gemma4-26b_smoke2/results.json",
+  "agent": "openai/google/gemma-4-26B-A4B-it",
+  "user": "anthropic/claude-haiku-5-5",
+  "num_tasks": 2,
+  "num_trials": 1,
+  "pass_k": {
+    "1": 1.0
+  },
+  "total_agent_cost": 0.0,
+  "total_user_cost": 0.00217867,
+  "total_wall_s": 151.0916738329688,
+  "infra_errors": 0,
+  "infra_task_ids": [],
+  "terminations": {
+    "user_stop": 2
+  },
+  "mean_latency_s": 75.5458369164844,
+  "wall_s": 80.41819906234741
+}

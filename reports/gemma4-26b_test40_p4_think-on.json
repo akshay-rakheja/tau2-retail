@@ -1,0 +1,24 @@
+{
+  "results": "runs/gemma4-26b_test40_p4_think-on/results.json",
+  "agent": "openai/google/gemma-4-26B-A4B-it",
+  "user": "anthropic/claude-haiku-5-5",
+  "num_tasks": 40,
+  "num_trials": 4,
+  "pass_k": {
+    "1": 0.75,
+    "2": 0.6416666666666667,
+    "3": 0.56875,
+    "4": 0.525
+  },
+  "total_agent_cost": 0.0,
+  "total_user_cost": 0.13018194,
+  "total_wall_s": 34380.4635963398,
+  "infra_errors": 0,
+  "infra_task_ids": [],
+  "terminations": {
+    "user_stop": 159,
+    "max_steps": 1
+  },
+  "mean_latency_s": 214.87789747712378,
+  "wall_s": 2305.0967931747437
+}

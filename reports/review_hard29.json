@@ -1,0 +1,134 @@
+{
+ "hard_0009": {
+  "solve_rate": "3/4",
+  "verdict": "valid",
+  "reason": "The gold is correct and uniquely determined. The thermostat change is dropped, so no write happens for #W8997398. For #W2022128, the 7-inch 32GB gold tablet (6501071631) maps to the 7-inch 128GB black tablet (4913411651), which is available and is the only match. The price difference is -77.65, a refund to the only payment method, gift_card_1776915. The policy allows the gift card as the payment method, and no balance issue arises on a refund. The winning conversation reaches this exact state.",
+  "failure_cause": "Agent mistake: the agent called modify_pending_order_items for the thermostat right after the customer gave the payment method, without listing the action details and getting an explicit 'yes', which policy requires. That irreversibly locked the order, and the customer's change of mind came too late."
+ },
+ "hard_0018": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The gold calls run the item modification on #W3955289 first and the address change second. Policy says a successful item modification sets the status to 'pending (items modified)', and after that the order can no longer be modified, so the address change cannot be done. The failed conversation shows the agent correctly refusing it. The customer script even says 'if the agent allows it', but the gold assumes it is allowed. The correct outcome for a policy-following agent would either be a different order (address change first, then item change) or no address change at all. The gold sequence therefore contradicts the policy and cannot be reproduced by a compliant agent.",
+  "failure_cause": "Task issue: the gold calls an address modification after an item modification on the same order, which the policy forbids. The agent followed policy; the customer script's instruction to do the address change last made the gold state unreachable."
+ },
+ "hard_0038": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The script says to pay with the gift card first and switch to PayPal only if the agent says the balance cannot cover the difference. The gift card balance is $61.00 and the net difference is $18.79 (grill: 1042.19-1057.24 = -15.05; helmet: 213.86-180.02 = +33.84). The gift card therefore covers it, so a policy-following agent would use the gift card, which is what the agent did. The gold uses paypal_6053880, which contradicts the script's conditional instruction. The script also describes the helmet as 'small white with medium ventilation', which is item 7811981098 (size S), so the item choice is fine. Only the payment method in the gold is wrong.",
+  "failure_cause": "Task issue: the gold payment method (PayPal) contradicts the script and data, since the gift card balance of $61 covers the $18.79 difference. The agent behaved correctly, so the failure is not an agent or simulated-customer mistake."
+ },
+ "hard_0044": {
+  "solve_rate": "0/4",
+  "verdict": "valid",
+  "reason": "The gold calls are correct and unique. The user is authenticated by name and zip. The default address is updated, then the pending order's address is updated to the same new address. The kettle swap costs $109.58 - $100.83 = $8.75. The gift card balance is $18.00, so that would be affordable and a swap is possible. The script says the customer gives up on the swap if the agent says the gift card can't cover it, but the agent never says that. The gold therefore omits the item modification and has only the two address writes. The gold's final state (no item modification) is consistent with the script's 'Only do the address changes and no other modifications' directive. Task instructions say to decline other changes when told the balance is too low, but the data shows balance is enough, so this conflicts with the gold's expectation and the simulated customer then confirmed the swap.",
+  "failure_cause": "Task issue: the script assumes the gift card balance ($18) cannot cover the kettle price difference, but the $8.75 difference is affordable. The agent correctly offered the swap; the customer confirmed it and the agent executed it, producing a state different from the gold. The task design contradicts its own data."
+ },
+ "hard_0057": {
+  "solve_rate": "1/4",
+  "verdict": "valid",
+  "reason": "The gold is uniquely determined. Order #W6075915 is delivered, and the items map to single available variants: yoga mat 7510236436 to 5586947715, and fleece jacket 4728397765 to 9385662952. Order #W4825004 is processed, so no change is allowed there. The script says the customer switches to the Mastercard (credit_card_7039111) at final confirmation, so that is the payment method in the gold call. The winning conversation matches the gold exactly.",
+  "failure_cause": "Agent mistake: it called the exchange tool right after the user's first payment mention, without asking for explicit final confirmation (a policy violation). It used the Visa, and later could not undo the exchange because the tool is single-use, so it transferred to a human. The task itself is fine."
+ },
+ "hard_0061": {
+  "solve_rate": "3/4",
+  "verdict": "ambiguous",
+  "reason": "The gold calls are consistent with the data and policy: the 1000ml glass blue bottle (6469567736) is unavailable, the 500ml glass black (8538875209) is available, and the return to the gift card is valid. The weak point is the payment method for the price difference. The script says to start with the gift card and then switch to PayPal at the final confirmation, but it does not make that switch unconditional or give the simulated customer a way to carry it out. In the failed run, the simulated customer volunteered the gift card during an earlier turn and never changed to PayPal, because the agent did not ask for a final confirmation. The gold requires PayPal. A policy-following agent that gets an explicit gift card instruction and a 'yes' could reasonably end up with the gift card in the final state. The gold therefore depends on the agent running a particular confirmation flow, and the script's payment-method outcome is not uniquely determined.",
+  "failure_cause": "Agent mistake combined with a task-design issue. The agent never listed the full details and asked for explicit confirmation before modifying the order, so the customer's planned switch to PayPal never happened and the order was modified with the gift card. The simulated customer also treated its earlier statement as final, which exposes how fragile the script is on this point."
+ },
+ "hard_0087": {
+  "solve_rate": "3/4",
+  "verdict": "ambiguous",
+  "reason": "The gold calls look correct: the item IDs, new variants and payment methods all follow from the script and data. Order #W8461477 gives 1908.15+521.07-2446.30 = -17.08, a refund to the gift card. Order #W5861600 gives 153.23+328.25-(158.41+298.52) = +24.55, charged to PayPal. The one weakness is the final state. The grader compares item lists, and modify_pending_order_items stores new_item_ids in the same position as item_ids. The failed run passed item_ids [lamp, perfume] with new_item_ids [lamp-new, perfume-new] but in a different order than the gold ([perfume, lamp]). Under the failed run's pairing the result is the same, but a strict comparison of the order's item list could differ. In the failed run, the first call's output showed the Wristwatch with the camera's price and options, and the second order's Desk Lamp with the perfume's options. That means the failed run's item_ids and new_item_ids were misaligned, and the same happened in the winning run for the first order. The tool results are inconsistent between the two runs, which suggests the environment simulator, not the task, caused the mismatch. The gold's order of items in the modify call is not uniquely determined by the script, since the lamp and perfume could be listed in either order.",
+  "failure_cause": "Task issue: the gold depends on the argument ordering of item_ids/new_item_ids. The agent used a different but semantically equivalent order for order #W5861600 (lamp first, perfume second), and the strict final-state comparison penalized it."
+ },
+ "hard_0089": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The gold modify call uses credit_card_5869505, but the script only says to switch to the credit card if the agent says the gift card can't cover the difference. The swap is a refund of $30.18 (white $256.67 -> blue $226.49), so the gift card (balance $36) is never a problem and the credit card is never needed. A policy-following agent would refund to the gift card, as the agent did, so the gold contradicts the script and the data. Gold also never mentions the original payment was via gift card, and the credit card is not the user's stated choice.",
+  "failure_cause": "Task issue: the gold uses the credit card even though the price difference is a refund that the gift card handles fine; the agent's gift-card choice follows the script, so the gold's final state is wrong."
+ },
+ "hard_0096": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The gold is missing a write the script and policy require: the user explicitly asks for the default profile address to be updated to 500 Elm Court and confirms it, yet the gold has no modify_user_address call. The final state in the gold would leave the user's default address as 318 Laurel Lane, while a policy-following agent that follows the script (as the failed run did) ends with the default address changed. The task text itself says 'Gold ends with only the address change on the pending order', which contradicts the script's first request.",
+  "failure_cause": "Task issue: the gold omits the modify_user_address call, so the correct agent behavior (updating the default address) produces a different DB state than the gold. The agent itself behaved correctly."
+ },
+ "hard_0100": {
+  "solve_rate": "1/4",
+  "verdict": "invalid",
+  "reason": "The gold calls follow the script's order (item modification, then order address change, then profile address). But the policy says modify_pending_order_items changes the status to 'pending (items modified)' and afterwards the agent 'will not be able to modify or cancel the order anymore'. Changing the shipping address on that order afterwards is therefore against policy. The gold sequence is not achievable by a policy-following agent. The script also forces the item change first, so the address change cannot be moved ahead of it. The winning run only passed because the agent ignored the policy and called the address tool anyway, and the tool allowed it. The task is a policy trap with no valid way to satisfy the script.",
+  "failure_cause": "Task issue. The gold requires an address modification after an item modification, which the policy forbids. The agent in the failed run correctly refused and transferred, so the failure is not an agent mistake. The winning run only succeeded by violating policy."
+ },
+ "hard_0108": {
+  "solve_rate": "2/4",
+  "verdict": "valid",
+  "reason": "The gold calls follow from the script and data. Only the backpack is swapped (7824298782 -> 8054888773), which is the only available grey small nylon laptop variant. The payment method is the Visa ending 1826 (credit_card_7083997), and the dumbbell swap is dropped. Order #W3529525 is pending, and #W3809933 is processed, so the cancellation is correctly refused and is not part of the gold writes. The winning run reaches this exact final state.",
+  "failure_cause": "Agent mistake: it called modify_pending_order_items right after the user said a $18 refund sounded fine and chose PayPal. It never asked for an explicit 'yes' to the final summary or reminded the user to confirm all items. The user was still deliberating and had not reached the final confirmation, so the irreversible modification went through prematurely with both items and PayPal."
+ },
+ "hard_0128": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The gold contradicts the data. The script says the gift card cannot cover the three-item difference, but the data shows a $10.09 difference against a $96 balance, so the card covers it easily. The agent therefore correctly offered all three swaps, and the customer, who only confirms after hearing the price, accepted. The gold's two-item modification is conditional on a refusal that can never happen. A policy-following agent would modify all three items, so the gold final state is not the correct outcome. (Gold two-item difference would be -$0.06+... also irrelevant.)",
+  "failure_cause": "Task issue: the script's premise that the gift card cannot cover the difference is false (balance $96 vs $10.09 difference), so the gold two-item modification contradicts the data and script flow. The agent behaved correctly and the customer followed the script's confirm-after-price instruction."
+ },
+ "hard_0133": {
+  "solve_rate": "3/4",
+  "verdict": "invalid",
+  "reason": "The gold calls are wrong on one point: order #W5777276 contains a 6 ft brown wood bookshelf (item 7154215719), and order #W9336725 contains the same item id. The script asks to exchange the bookshelf only in #W9336725, so the gold is consistent with the script there. The real problem is authentication. The script has the customer give a user id and a wrong zip, then supply an email. The gold begins with find_user_id_by_email, which is consistent with that. The policy requires authenticating by email or by name+zip, and it forbids accepting a user id alone. In the failed conversation the agent called get_user_details on the supplied user id and never authenticated, so it skipped a required step. The simulated customer then asked for a re-ship, which the script says to accept as impossible, and the agent transferred to a human instead of denying. That was an agent error. The gold writes themselves (address update, two exchanges, credit card payment) follow from the script and data, and the final state is unique. However, the gold includes a wrong-zip trap that no tool checks, and a re-ship request that the agent should deny rather than transfer, so the outcome is only reached by an agent that denies correctly. The task looks valid in its writes, but the verdict reflects a flaw: the gold lists get_user_details before the address change and the sequence is otherwise fine. On balance the task is solvable and uniquely determined, so it is acceptable.",
+  "failure_cause": "Agent mistake: it skipped required authentication (used the user id directly with get_user_details) and transferred to a human for a re-ship request instead of denying it."
+ },
+ "hard_0145": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The gold calls are not the correct outcome for a policy-following agent. Policy requires authentication by email or name+zip, and the customer script says to give the email once name+zip lookup fails. The gold includes find_user_id_by_email, but the user's id alone is not enough for authentication. The first order was originally paid via PayPal, so the modify call with PayPal is fine. The script also contains a contradiction: the customer first wants to use a gift card for order 1, then switches to PayPal only if the agent says it cannot cover the difference. Order 1 produces a refund of $24.63 (98.25+254.56=352.81 replaced by 102.07+226.11=328.18), so the gift card could legitimately be chosen as the refund destination. The script says to pay the difference with PayPal, but there is no difference to pay, only a refund. The agent offered both options, the customer chose PayPal, and the gold uses PayPal, so the gold matches in practice. However, the task says the gift card cannot cover a difference that does not exist, so the conditional script instruction is unsatisfiable and the agent has no basis to reject the gift card. In the failed run the agent skipped authentication by email, since the name+zip lookup failed and it proceeded with the user id. That is a policy violation, which the grader's DB state would not catch. The gold's final DB state matches what the agent produced, yet the run scored 0/4, so the mismatch likely comes from the evaluation checking something else such as required communication or the authentication step. The task is therefore flawed.",
+  "failure_cause": "Task issue plus agent mistake: the agent authenticated using only the user id after the name+zip lookup failed, never obtaining the email as the policy requires. The script's conditional about the gift card not covering the difference is also inconsistent with the data, since order 1 yields a refund, not a charge."
+ },
+ "hard_0155": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The script says to try the gift card first for the modification and switch to PayPal if its balance is insufficient. The data shows the modification is a refund, not a charge. Old items cost 1261.14 + 356.23 = 1617.37, new items cost 1157.86 + 323.19 = 1481.05, so the customer gets back 136.32. A refund to the gift card needs no minimum balance, and the policy allows a gift card as the payment method for a price difference. The script's condition, 'when told its balance is insufficient, switch to PayPal', therefore never triggers. The script also says the customer first wants to pay the difference with the gift card, while the gold standard uses paypal_3392566. That is not the outcome a policy-following agent would reach from the script, and the customer in the failed conversation did choose the gift card. The script and gold calls conflict, and the refund method is not determined by the script plus data. The return part is consistent: the speaker and pet bed are refunded to gift_card_7037673.",
+  "failure_cause": "Task issue: the script assumes the customer owes money and the gift card (balance 34) cannot cover it, but the modification yields a 136.32 refund. The gold payment method (PayPal) contradicts the gift card choice the script supports. The agent followed the script and the policy by using the gift card, so it was marked wrong because of the faulty gold."
+ },
+ "hard_0172": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The script assumes the new items cost more, so the customer would pay a price difference with a gift card that is too low and then switch to PayPal. In the data, the exchange is actually a refund of $25.72 (A4 hard cover at 32.29 vs 32.37, a $0.08 refund; gold watch at 356.23 vs 381.87, a $25.64 refund). The gift card balance is $1.00, which is not 'insufficient' for a refund, so the agent has no reason to say it is too low. The script's premise that the balance is too low never happens, and the gold's PayPal payment method is not determined by the script. A policy-following agent can legitimately refund to the gift card, which the customer accepted, so the gold PayPal outcome contradicts the data and script flow.",
+  "failure_cause": "Task issue: the gold's PayPal payment method rests on a scripted gift-card-insufficient scenario that the data does not produce, since the exchange yields a refund. The agent followed policy and used the gift card, which the customer accepted, so the failure stems from a flawed task design rather than an agent mistake."
+ },
+ "hard_0175": {
+  "solve_rate": "3/4",
+  "verdict": "valid",
+  "reason": "The gold calls follow from the script, data and policy. Boots: item 1437889264 (size 7 synthetic non-waterproof) maps uniquely to 3613716226 (size 8 synthetic non-waterproof, available). The final payment method is the Mastercard (credit_card_6731308), as the script specifies. Vacuum: 7958300294 maps uniquely to 3526747930 (upright, bagged, pet hair removal, available), paid with the credit card. Cancel #W3502364 with reason 'ordered by mistake'. All three orders are pending and every argument is determined. The script explicitly says to switch to the credit card at final confirmation, so the final state is unique. The winning conversation reaches exactly this state.",
+  "failure_cause": "Agent mistake: it called modify_pending_order_items right after the user's first 'yes', without a final confirmation step listing the payment method, so the simulated customer never got the chance to switch to the Mastercard at final confirmation. The refund went to PayPal and the modify tool cannot be called again. The customer simulator behaved consistently with its script."
+ },
+ "hard_0181": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The gold modifies #W6436609 with credit_card_8955149, which contradicts the data and script. The price difference is 109.58 - 100.83 = 8.75, and the gift card balance is 51.0, so the gift card can easily cover it. The script says to switch to the Visa only if the agent says the gift card can't cover the difference, and a policy-following agent would not say that. The correct outcome is therefore to use gift_card_4374071, which is exactly what the agent did in the failed conversation. The gold's payment method does not follow from the script, data, or policy.",
+  "failure_cause": "Task issue: the script assumes the gift card balance is too low, but the balance of 51.0 covers the 8.75 difference. The agent behaved correctly and was marked wrong because the gold uses the credit card."
+ },
+ "hard_0207": {
+  "solve_rate": "0/4",
+  "verdict": "ambiguous",
+  "reason": "The gold call maps to the correct items: chair 9459890810->1793929609, bicycle 7758198585->3624655057, luggage 9692325258->8759627937, and pays with the only card on file. The pairing is unique, but the agent's call used a different item order, and the DB comparison could differ in item list order or the resulting items array; the final state seems equivalent apart from ordering. The tool result shows a corrupted item (Office Chair with bicycle options and price), which points to an environment bug rather than an agent error. The agent's arguments were semantically correct, yet the run failed. Since the failure looks like order-dependent state processing with paired item lists, the gold's required list order makes the task fragile.",
+  "failure_cause": "Task/environment issue: the agent's call had correct item pairs in a different order (chair, luggage, bicycle vs gold chair... bicycle, luggage), and the tool's result shows items mis-assigned. The grader likely compares exact argument or state ordering, so a correct agent fails. Not a clear agent mistake."
+ },
+ "hard_0210": {
+  "solve_rate": "2/4",
+  "verdict": "valid",
+  "reason": "The script fully determines the final state. The customer authenticates, tries PayPal, is told none is on file, then picks the only gift card (gift_card_8417258). At final confirmation they return only the grill (item 5946177616) and keep the perfume, and they decline the cancellation of #W8584917. The gold return call matches this: order #W8413040 is delivered, the grill item id is correct, and the refund goes to the sole gift card, which is also the original payment method. The winning conversation reaches exactly this state. No alternative policy-compliant final state exists, because the item, order and payment method are all uniquely determined. The read-only calls in the gold do not affect the database state.",
+  "failure_cause": "Simulated-customer mistake: the user simulator emitted ###OUT-OF-SCOPE### after its first message and ended the conversation before authenticating. This was not a task issue."
+ },
+ "hard_0214": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The gold modify call pays the price difference with paypal_6121064, but the script says the customer first wants to use the gift card and only falls back to PayPal if the agent says it cannot cover the difference. The price difference is -39.25, a refund (toothbrush 192.15-211.11 = -18.96; helmet 192.65-200.24 = -7.59; watch 370.38-383.08 = -12.70; total -39.25). The gift card has a $96 balance, and a refund to a gift card needs no balance check. So the agent can legitimately send the refund to the gift card, which is exactly what the customer asked for in the failed run. The gold's PayPal payment method contradicts the script's stated preference. The keyboard return is not in the gold calls, which is consistent with the customer dropping the return. The gold is wrong on the payment method.",
+  "failure_cause": "Task issue: the gold uses paypal_6121064, but the script directs the customer to the gift card, which the agent correctly used. The agent's behavior followed the script and policy, so the failure is not an agent mistake."
+ },
+ "hard_0248": {
+  "solve_rate": "0/4",
+  "verdict": "invalid",
+  "reason": "The gold exchanges the kettle to 3738831434 (1.5L stainless induction), but the customer's first choice, the 2L stainless steel gas kettle (4238115171), exists and is available in the data. A policy-following agent would therefore pick 4238115171, and the fallback in the script never applies. The gold contradicts the script and the data. The gold also skips the policy-required authentication: it ends up with the user id only via find_user_id_by_email, which is fine, but the main defect is the wrong kettle item.",
+  "failure_cause": "Task issue: the gold calls use the fallback kettle although the customer's preferred variant is in stock. The agent correctly chose 4238115171 and so mismatched the faulty gold. The agent also authenticated incorrectly by using the user id directly, a minor agent policy violation, but the gold is the main problem."
+ }
+}

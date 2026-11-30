@@ -6,3 +6,16 @@ data/raw/
 runs/
 adapters/
 *.safetensors
+third_party/
+fused_models/
+data/teacher/
+*.log
+data/sft*/train.jsonl
+data/sft*/valid.jsonl
+.env.bak
+# guard: zsh "$IP:t..." mis-expansion once created these
+ubuntu@*/
+wandb/
+data/sft*/hf/
+# model-generated conversation data stays local (not published)
+data_private/

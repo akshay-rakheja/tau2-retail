@@ -1,0 +1,50 @@
+{
+ "tasks": 450,
+ "solve_hist": {
+  "2/2": 221,
+  "5/6": 7,
+  "4/6": 4,
+  "0/6": 12,
+  "1/6": 3,
+  "3/6": 3,
+  "4/4": 192,
+  "2/4": 2,
+  "3/4": 6
+ },
+ "dropped_never_solved": [
+  "hard_0044"
+ ],
+ "trajectories": {
+  "train": 251,
+  "valid": 13
+ },
+ "rows": {
+  "train": 2005,
+  "valid": 100
+ },
+ "turns_missing_reasoning_skipped": 283,
+ "excluded_by_review": {
+  "hard_0018": "invalid",
+  "hard_0038": "invalid",
+  "hard_0061": "ambiguous",
+  "hard_0087": "ambiguous",
+  "hard_0089": "invalid",
+  "hard_0096": "invalid",
+  "hard_0100": "invalid",
+  "hard_0128": "invalid",
+  "hard_0133": "invalid",
+  "hard_0145": "invalid",
+  "hard_0155": "invalid",
+  "hard_0172": "invalid",
+  "hard_0181": "invalid",
+  "hard_0207": "ambiguous",
+  "hard_0214": "invalid",
+  "hard_0248": "invalid",
+  "syn_0077": "ambiguous",
+  "syn_0201": "invalid"
+ },
+ "sometimes_tasks": 18,
+ "sometimes_trajectories_after_upsample": 132,
+ "easy_tasks_available": 413,
+ "easy_tasks_kept": 132
+}
