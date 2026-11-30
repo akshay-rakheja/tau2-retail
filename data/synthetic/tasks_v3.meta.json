@@ -1,0 +1,32 @@
+{
+ "n_accepted": 250,
+ "n_rejected": 8,
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "scenarios": {
+  "hard": 250
+ },
+ "reject_reasons": {
+  "action 6 modify_pending_order_items failed": 3,
+  "action 5 exchange_delivered_order_items failed": 1,
+  "near-duplicate (similarity 94)": 3,
+  "near-duplicate (similarity 88)": 1
+ },
+ "usage_tokens": {
+  "in": 1548109,
+  "out": 228079,
+  "cache_r": 2108232,
+  "cache_w": 50196
+ },
+ "est_cost_usd": 5.7133212,
+ "excluded_users": 52,
+ "minutes": 5.564845999081929,
+ "runs": [
+  {
+   "n_accepted": 250,
+   "est_cost_usd": 5.7133212,
+   "model": "claude-sonnet-5-5"
+  }
+ ],
+ "n_total": 250
+}

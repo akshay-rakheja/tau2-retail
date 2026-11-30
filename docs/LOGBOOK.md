@@ -417,3 +417,11 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   gives up after 5000 overlapping candidates and ends the run gracefully. Also: watcher loops now wait on a PID, not
   `pgrep -f <pattern>` (the pattern matched the watcher itself, twice).
 - Relaunched v3 with n=250 + review of every task.
+
+### Dec 1 — v3 tasks done; GRPO task pool built
+- **v3:** 250 hard tasks (8 rejected at generation: 4 broken gold, 4 near-dup), $5.71, 5.6 min; **review of every task:
+  212 valid (85%) / 26 invalid / 12 ambiguous**, $6.83 → `data/synthetic/tasks_v3_valid.json`.
+- **Audit PASS on all 756 synthetic tasks** (unique ids; 0 benchmark users/orders; max similarity 83 < 85).
+- **GRPO pool** (`data/grpo/hf`, ignored): 212 valid v3 + 12 valid "sometimes" tasks from earlier rounds = **224 tasks**,
+  one row each `{prompt: id, task: json}`. No official task (builder asserts).
+- Waiting for Akshay's OK on a 2× H100 ($9.58/hr) GRPO smoke run.

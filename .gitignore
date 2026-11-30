@@ -23,3 +23,4 @@ media/
 .venv-halo/
 data/synthetic/*.partial.jsonl
 data/synthetic/*.consumed
+data/grpo/hf/
