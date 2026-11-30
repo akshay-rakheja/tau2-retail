@@ -350,7 +350,12 @@ def main():
     rng = random.Random(a.seed)
     cost = {"in": 0, "out": 0, "cache_r": 0, "cache_w": 0}
     out = common.REPO / a.out
+    partial_path = out.with_suffix(".partial.jsonl")
     prior = json.loads(out.read_text()) if a.append and out.exists() else []
+    if partial_path.exists():  # resume a crashed run: its accepted tasks count as prior
+        prior += [json.loads(line) for line in partial_path.read_text().splitlines() if line.strip()]
+        print(f"resuming: {len(prior)} tasks recovered from {partial_path.name}")
+        partial_path.rename(partial_path.with_suffix(".consumed"))
     accepted, rejects = [], []
     used_orders: set[str] = {o for t in prior for o in re.findall(r"#W\d{7}", json.dumps(t))}
 
@@ -374,12 +379,20 @@ def main():
     t0 = time.time()
     attempts = 0
     with ThreadPoolExecutor(a.workers) as ex:
-        while len(accepted) < a.n and attempts < a.n * 3:
-            batch = []
+        exhausted = False
+        while len(accepted) < a.n and attempts < a.n * 3 and not exhausted:
+            batch, tries = [], 0
             while len(batch) < a.workers:
+                tries += 1
+                if tries > 5000:  # every candidate overlaps an already-used order: stop instead of spinning forever
+                    print("seed pool exhausted (no unused orders left); stopping early", flush=True)
+                    exhausted = True
+                    break
                 s = sample_hard_seed(db, excluded, rng) if a.profile == "hard" else sample_seed(db, excluded, rng, a.scenarios)
                 if not set(s[2]) & used_orders:
                     batch.append(s)
+            if not batch:
+                break
             attempts += len(batch)
             for fut in [ex.submit(one, s) for s in batch]:
                 try:
@@ -404,6 +417,8 @@ def main():
                 if comps:
                     t["description"]["relevant_policies"] = "complications: " + " || ".join(c.split(":")[0] for c in comps)
                 accepted.append(t)
+                with open(partial_path, "a") as pf:  # crash-safe: every accepted task hits disk immediately
+                    pf.write(json.dumps(t) + "\n")
                 print(f"  accept {len(accepted)}/{a.n} [{scen}] {gt.reason_for_call[:90]}")
 
     # Sonnet 5.5 pricing ($/MTok): in 2, out 10, cache read 0.10, cache write 2.5 (5-min)
@@ -411,6 +426,8 @@ def main():
         if "sonnet-5" in a.model else None
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(prior + accepted, indent=1))
+    if partial_path.exists():
+        partial_path.unlink()
     from collections import Counter
     meta = {
         "n_accepted": len(accepted), "n_rejected": len(rejects), "model": a.model, "effort": a.effort,

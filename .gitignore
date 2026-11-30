@@ -21,3 +21,5 @@ data/sft*/hf/
 data_private/
 media/
 .venv-halo/
+data/synthetic/*.partial.jsonl
+data/synthetic/*.consumed

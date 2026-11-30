@@ -408,3 +408,12 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   group 8, 4 tasks × 8 episodes per step, LR 2e-6, 40 steps) and launcher `scripts/remote/train_halo_grpo.sh` (GPU1 vLLM
   rollout server with our template, GPU0 trainer; registers the env inside the container). `remote_train --script/--secrets`.
   Trainer integration untested until the first 2-GPU session.
+
+### Dec 1 — v3 generation run lost at 285/300 (≈$10 Anthropic)
+- **Failure:** the generator spun at 100% CPU after 285 accepted tasks: every newly sampled seed overlapped an already-used
+  order, and the batch-building loop had no bound. Output is only written at the end, so the 285 tasks were in memory only;
+  an lldb salvage attempt was blocked by macOS process-attach restrictions. Process killed; tasks lost.
+- **Fixes:** every accepted task is appended to `<out>.partial.jsonl` immediately (a rerun resumes from it); seed sampling
+  gives up after 5000 overlapping candidates and ends the run gracefully. Also: watcher loops now wait on a PID, not
+  `pgrep -f <pattern>` (the pattern matched the watcher itself, twice).
+- Relaunched v3 with n=250 + review of every task.
