@@ -19,6 +19,10 @@ DOCKER="docker"; docker info >/dev/null 2>&1 || DOCKER="sudo docker"
 git -C ~/halo fetch -q --tags && git -C ~/halo checkout -q "$HALO_REF"
 $DOCKER pull -q "$IMAGE"
 
+# Optional LoRA adapter (copied to $HALO_SCRATCH/adapters/<name> by tau2kit.remote_eval; same path inside the container)
+if [ -n "${LORA_NAME:-}" ]; then
+  EXTRA_ARGS="${EXTRA_ARGS:-} --enable-lora --max-lora-rank ${LORA_RANK:-64} --max-loras 1 --lora-modules ${LORA_NAME}=${HALO_SCRATCH}/adapters/${LORA_NAME}"
+fi
 GPUS=$(seq -s, 0 $((TP - 1)))
 cd ~/halo
 # compose reads ./.env itself; env vars would be dropped when docker needs sudo

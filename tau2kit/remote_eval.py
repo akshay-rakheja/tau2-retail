@@ -52,6 +52,8 @@ def main():
     ap.add_argument("--user-llm", default=common.DEFAULT_USER_LLM)
     ap.add_argument("--user-effort", default=None)
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--adapter", help="local LoRA adapter dir (e.g. adapters/<run>/checkpoint-N) to serve on top of --model")
+    ap.add_argument("--adapter-name", default="sft", help="served name of the adapter (the agent model id)")
     ap.add_argument("--min-openrouter-usd", type=float, default=0.0,
                     help="refuse to launch if the OpenRouter account balance is below this (set to the expected API cost)")
     a = ap.parse_args()
@@ -76,7 +78,17 @@ def main():
         subprocess.run(["scp", "-i", str(lc.SSH_KEY), "-o", "StrictHostKeyChecking=accept-new",
                         str(common.REPO / "scripts/remote/serve_vllm.sh"), f"ubuntu@{ip}:serve_vllm.sh"], check=True)
         hf = f"HF_TOKEN={os.environ['HF_TOKEN']} " if os.environ.get("HF_TOKEN") else ""
-        r = _ssh(ip, f"{hf}MODEL={a.model} TP={a.tp} bash serve_vllm.sh")
+        lora = ""
+        if a.adapter:
+            _ssh(ip, f"mkdir -p ~/scratch/adapters/{a.adapter_name}", check=True)
+            subprocess.run(["rsync", "-az", "-e", f"ssh -i {lc.SSH_KEY} -o StrictHostKeyChecking=accept-new",
+                            "--include", "adapter_config.json", "--include", "adapter_model.safetensors",
+                            "--exclude", "*", str(common.REPO / a.adapter) + "/",
+                            f"ubuntu@{ip}:scratch/adapters/{a.adapter_name}/"], check=True)
+            if _ssh(ip, f"test -s ~/scratch/adapters/{a.adapter_name}/adapter_model.safetensors").returncode:
+                raise RuntimeError("adapter did not arrive on the box")
+            lora = f"LORA_NAME={a.adapter_name} "
+        r = _ssh(ip, f"{hf}{lora}MODEL={a.model} TP={a.tp} bash serve_vllm.sh")
         if r.returncode:
             raise RuntimeError("remote vLLM failed to start (log above)")
         tunnel = subprocess.Popen(lc.ssh_cmd(ip)[:-1] + ["-N", "-L", f"{a.port}:localhost:8000", f"ubuntu@{ip}"])
@@ -89,7 +101,8 @@ def main():
                 time.sleep(2)
         agent_args = {"api_base": base, "api_key": "remote", **GEMMA_SAMPLING,
                       "extra_body": {"chat_template_kwargs": {"enable_thinking": a.thinking == "on"}}}
-        cmd = [sys.executable, "-m", "tau2kit.evaluate", "--agent", f"openai/{a.model}", "--name", a.name,
+        served = a.adapter_name if a.adapter else a.model
+        cmd = [sys.executable, "-m", "tau2kit.evaluate", "--agent", f"openai/{served}", "--name", a.name,
                "--trials", str(a.trials), "--concurrency", str(a.concurrency), "--user-llm", a.user_llm,
                *(["--user-effort", a.user_effort] if a.user_effort else []),
                "--agent-args", json.dumps(agent_args)]
