@@ -359,3 +359,11 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - `remote_train`'s post-rsync check required `<data>/trajectories.jsonl`, which only the old Claude dataset has; the
   self-distill folder has train/valid jsonl + hf/. The guard raised, the box was terminated. **Fix:** check that the config
   exists and the data directory is non-empty. Relaunched.
+
+### Nov 30 — Repo made public (Akshay's decision)
+- Model-generated conversation data moved to `data_private/` (ignored, local only); synthetic task specs stay public.
+- History rewritten with `git filter-repo` to drop `data/sft/` (Claude teacher conversations), `wandb/` run files and the
+  zsh-misexpanded `ubuntu@*` copies from every commit; final tree verified byte-identical; branch force-pushed
+  (f064aa6 → 017155e); `main` unaffected. Post-rewrite scan: 0 secrets, 0 conversation/W&B files in any commit.
+- PR #1 merged into `main`; repo visibility → **public**: https://github.com/akshay-rakheja/tau2-retail
+- Work continues on `feat/starter-kit` in the same worktree/session.
