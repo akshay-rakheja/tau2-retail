@@ -367,3 +367,11 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
   (f064aa6 → 017155e); `main` unaffected. Post-rewrite scan: 0 secrets, 0 conversation/W&B files in any commit.
 - PR #1 merged into `main`; repo visibility → **public**: https://github.com/akshay-rakheja/tau2-retail
 - Work continues on `feat/starter-kit` in the same worktree/session.
+
+### Nov 30 — **SFT v1 trained** (Gemma 4 26B-A4B LoRA, self-distillation; H100 PCIe)
+- 251 steps (1 epoch, 2005 rows), 78 min train. **eval_loss 0.316 → 0.157 (step 50) → flat ~0.153** (100 held-out rows from
+  13 unseen tasks); train_loss avg 0.160. No overfitting signal. Box auto-terminated; adapter
+  `adapters/sft-gemma4-26b-selfdistill-v1/checkpoint-251` (LoRA r64 q/k/v/o, 230 tensors, language model only, 92 MB).
+- **Eval launched** (pre-registered protocol): test-40 × 4, think-on, GPT-5.5 user sim, same judges/sampling, Halo vLLM
+  image with the adapter loaded via `--enable-lora`, 2× A6000 (same hardware as the reference). Decision rule:
+  keep if pass^4 ≥ +5 pts and pass^1 ≥ −2 pts vs 0.825 / 0.650.
