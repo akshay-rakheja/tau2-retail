@@ -388,3 +388,23 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **What this tells us:** to move pass^k we need (a) much more valid hard-task signal (generator v3: code-computed balances
   + review gate on every task) and/or (b) RL that optimises the reward directly on the "sometimes" tasks (GRPO with Halo).
 - W&B report: "Gemma 4 26B-A4B on τ²-bench retail: baseline vs SFT v1" (project tau2-retail).
+
+### Dec 1 — Generator v3 + Halo GRPO environment (Akshay approved steps 1 & 2)
+- **Generator v3** (`gen_tasks --profile hard`): seed data now carries code-computed facts (every variant's price difference,
+  gift-card balances, original payment methods, order totals) with a rule that the script must agree with them; new code
+  check rejects any write on an order after its items were modified (policy); `review_tasks` gains a generation-time mode
+  (review every task, `--keep-valid-to`). **Probe: 11/12 valid (92%)** vs 9/22 valid among reviewed v2 hard tasks.
+  Full batch: 300 tasks + review of all (running).
+- **Halo environment `tau2_retail`** (`tau2kit/halo_env/tau2_retail_env.py`): subclass of AsyncNativeToolUseEnvironment;
+  per-episode retail DB with tau2's own tools (tau2-format results/errors), tau2's own UserSimulator as the customer, ends on
+  the customer's stop like tau2, grade = tau2 DB check (gold replay + DB hash). System prompt = tau2 LLMAgent prompt.
+  Pure objective reward (tool pay/penalties 0). Known deviation: no fixed agent greeting (would force Halo's
+  re-tokenization fallback).
+- **Tests:** CPU (`tests/test_halo_env.py`, scripted customer): gold tool calls → 1.0, no changes → 0.0, tau2 error format,
+  16 tools, tau2 system prompt — 3/3 pass. **Live** (`tau2kit/halo_env/drive_env.py`, Claude as agent, real Sonnet 5.5
+  customer): 4/4 valid hard tasks → reward 1.0, 11–17 turns, customer cost ~$0.025/episode. Registry patch (how Ray
+  actors see the env) verified locally: registers on import, builds from config kwargs, rejects typos.
+- **GRPO config** `configs/halo/grpo-gemma4-26b-a4b-tau2-lora.yaml` (from Halo's gemma4 LoRA recipe: KL-free DAPO + IS bands,
+  group 8, 4 tasks × 8 episodes per step, LR 2e-6, 40 steps) and launcher `scripts/remote/train_halo_grpo.sh` (GPU1 vLLM
+  rollout server with our template, GPU0 trainer; registers the env inside the container). `remote_train --script/--secrets`.
+  Trainer integration untested until the first 2-GPU session.

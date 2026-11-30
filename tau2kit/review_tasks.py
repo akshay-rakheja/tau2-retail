@@ -87,11 +87,13 @@ def _transcript(sim, limit=14000):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tasks", nargs="+", required=True)
-    ap.add_argument("--results", nargs="+", required=True)
+    ap.add_argument("--results", nargs="*", default=[],
+                    help="rollout results; omit to review tasks on their own (generation-time gate)")
     ap.add_argument("--only-not-always", action="store_true")
     ap.add_argument("--model", default="claude-sonnet-5-5")
     ap.add_argument("--effort", default="medium")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--keep-valid-to", help="write only tasks judged valid to this tasks file")
     a = ap.parse_args()
 
     db = json.loads((TAU2_RETAIL / "db.json").read_text())
@@ -102,6 +104,8 @@ def main():
             if s.get("termination_reason") != "infrastructure_error" and s["task_id"] in tasks:
                 sims[s["task_id"]].append(s)
     todo = []
+    if not a.results:  # generation-time gate: review every task without transcripts
+        todo = [(tid, [], []) for tid in tasks]
     for tid, ss in sims.items():
         wins = [s for s in ss if ((s.get("reward_info") or {}).get("reward") or 0) >= 1 - 1e-6]
         fails = [s for s in ss if s not in wins]
@@ -119,9 +123,12 @@ def main():
         body = {
             "task_id": tid, "customer_script": t["user_scenario"]["instructions"],
             "gold_calls": [{"name": x["name"], "arguments": x["arguments"]} for x in t["evaluation_criteria"]["actions"]],
-            "db_records": _records(db, t), "solve_rate": f"{len(wins)}/{len(wins) + len(fails)}",
+            "db_records": _records(db, t),
+            "solve_rate": f"{len(wins)}/{len(wins) + len(fails)}" if (wins or fails) else "not rolled out yet",
         }
-        content = json.dumps(body, indent=1) + "\n\n=== A FAILED conversation ===\n" + _transcript(fails[0])
+        content = json.dumps(body, indent=1)
+        if fails:
+            content += "\n\n=== A FAILED conversation ===\n" + _transcript(fails[0])
         if wins:
             content += "\n\n=== A WINNING conversation ===\n" + _transcript(wins[0])
         r = client.messages.parse(
@@ -148,6 +155,10 @@ def main():
                       "cost_usd": round(usd, 3)}, indent=1))
     for tid, v in out.items():
         print(f"{tid} {v['solve_rate']:>4} {v['verdict']:9s} {v['reason'][:150]}")
+    if a.keep_valid_to:
+        keep = [tasks[t] for t in sorted(out) if out[t]["verdict"] == "valid"]
+        (common.REPO / a.keep_valid_to).write_text(json.dumps(keep, indent=1))
+        print(f"kept {len(keep)}/{len(out)} valid tasks -> {a.keep_valid_to}")
     provenance.record("review", Path(a.out).name, model=a.model, effort=a.effort, tasks=a.tasks, results=a.results,
                       verdicts=dict(Counter(v["verdict"] for v in out.values())), cost_usd={"api": round(usd, 3)})
 

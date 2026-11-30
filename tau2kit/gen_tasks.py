@@ -124,6 +124,10 @@ The evaluator replays the gold calls on a fresh database and compares the final 
 - task_instructions: persona/behaviour (e.g. impatient, detail oriented, only confirms after hearing the price difference, insists before giving up). Keep it short.
 - Write natural, varied customers; do not copy the examples' wording.
 - purpose: one sentence describing what this task tests.
+- Data consistency: never let the script assert something the data contradicts (balance, availability, status, price).
+  Use computed_facts. A refund always goes to the original payment method or an existing gift card.
+- Policy ordering: after modify_pending_order_items on an order, that order cannot be modified or cancelled again, so
+  any address/payment change on the same order must come BEFORE the item modification in the gold list.
 
 <policy>
 {policy}
@@ -171,12 +175,16 @@ def _order_view(db, oid):
     for it in o["items"]:
         p = db["products"][it["product_id"]]
         alts = [
-            {"item_id": v["item_id"], "options": v["options"], "price": v["price"], "available": v["available"]}
+            {"item_id": v["item_id"], "options": v["options"], "price": v["price"], "available": v["available"],
+             "price_difference_vs_current": round(v["price"] - it["price"], 2)}
             for v in p["variants"].values() if v["item_id"] != it["item_id"]
         ]
         random.shuffle(alts)
         items.append({**it, "other_variants_of_same_product": alts[:6]})
-    return {k: o[k] for k in ("order_id", "status", "address", "payment_history")} | {"items": items}
+    paid_with = sorted({ph["payment_method_id"] for ph in o["payment_history"] if ph.get("transaction_type") == "payment"})
+    return {k: o[k] for k in ("order_id", "status", "address", "payment_history")} | {
+        "items": items, "original_payment_method_ids": paid_with,
+        "items_total": round(sum(i["price"] for i in o["items"]), 2)}
 
 
 def sample_hard_seed(db, excluded, rng: random.Random):
@@ -236,6 +244,13 @@ def build_user_prompt(db, scen, user, focus, comps=None, writes=None):
         "scenario_type": scen,
         "scenario_description": desc,
         "user": {k: user[k] for k in ("user_id", "name", "address", "email", "payment_methods")},
+        "computed_facts": {
+            "gift_card_balances": {pid: pm.get("balance") for pid, pm in user["payment_methods"].items()
+                                   if pm.get("source") == "gift_card"},
+            "note": ("These numbers are exact. Every claim in the customer script about prices, price differences, "
+                     "availability or whether a gift card can cover a difference MUST agree with them. To make a gift "
+                     "card 'too small', the computed total difference must really exceed its balance."),
+        },
         "focus_orders": [_order_view(db, o) for o in focus],
         "user_other_orders_status": other_orders,
     }, indent=1) + "\n\nWrite one task for this seed."
@@ -266,6 +281,13 @@ def validate(gt: GenTask) -> tuple[bool, str, list[dict]]:
         return False, "db_change task but DB unchanged", []
     if gt.outcome == "no_db_change" and (changed or writes):
         return False, "refusal task has write actions", []
+    modified = set()
+    for a in writes:  # policy: after modify_pending_order_items the order can't be modified/cancelled again
+        oid = a["arguments"].get("order_id")
+        if oid in modified:
+            return False, f"write on {oid} after its items were modified (policy forbids)", []
+        if a["name"] == "modify_pending_order_items":
+            modified.add(oid)
     if len([a for a in writes if a["name"] in ("exchange_delivered_order_items", "modify_pending_order_items")]) != \
        len({(a["name"], a["arguments"].get("order_id")) for a in writes if a["name"] in ("exchange_delivered_order_items", "modify_pending_order_items")}):
         return False, "multiple exchange/modify calls on one order", []

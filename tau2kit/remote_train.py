@@ -49,6 +49,10 @@ def main():
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--data", default="data/sft")
     ap.add_argument("--image", help="Halo training image (default: hopper; use ...:blackwell-1.3.0rc2 on A100/A6000/4090)")
+    ap.add_argument("--script", default="scripts/remote/train_halo_sft.sh",
+                    help="remote launcher (train_halo_grpo.sh for GRPO on a 2-GPU box)")
+    ap.add_argument("--secrets", default="WANDB_API_KEY,HF_TOKEN",
+                    help="comma-separated env vars sent to the box (GRPO also needs ANTHROPIC_API_KEY for the customer)")
     ap.add_argument("halo_args", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     halo_args = [x for x in a.halo_args if x != "--"]
@@ -59,7 +63,7 @@ def main():
     out_dir = common.RUNS / a.name
     out_dir.mkdir(parents=True, exist_ok=True)
     log_path = common.RUNS / f"train_{a.name}.log"  # dashboard picks up runs/train_*.log
-    base = dict(image=a.image, config=a.config, config_sha256=hashlib.sha256(cfg.read_bytes()).hexdigest()[:16],
+    base = dict(script=a.script, image=a.image, config=a.config, config_sha256=hashlib.sha256(cfg.read_bytes()).hexdigest()[:16],
                 halo_args=halo_args, data=a.data,
                 data_stats=json.loads((common.REPO / a.data / "stats.json").read_text())
                 if (common.REPO / a.data / "stats.json").exists() else None,
@@ -85,7 +89,7 @@ def main():
                 break
             time.sleep(10)
         subprocess.run(lc.ssh_cmd(ip) + ["mkdir -p ~/tau2-retail"], check=True)
-        subprocess.run(["rsync", "-az", "-e", RSYNC_SSH, "--relative", "configs", "scripts/remote", a.data,
+        subprocess.run(["rsync", "-az", "-e", RSYNC_SSH, "--relative", "configs", "scripts/remote", "tau2kit", a.data,
                         f"ubuntu@{ip}:tau2-retail/"], cwd=common.REPO, check=True)
         # rsync has been seen to "succeed" without copying (LOGBOOK 03:30): verify, retry once
         chk = f"test -f ~/tau2-retail/{a.config} && test -d ~/tau2-retail/{a.data} && test -n \"$(ls -A ~/tau2-retail/{a.data})\""
@@ -93,12 +97,12 @@ def main():
             subprocess.run(["rsync", "-az", "-e", RSYNC_SSH, "--relative", "configs", "scripts/remote", a.data,
                             f"ubuntu@{ip}:tau2-retail/"], cwd=common.REPO, check=True)
             subprocess.run(lc.ssh_cmd(ip) + [chk], check=True)
-        secrets = "".join(f"{k}={os.environ[k]}\n" for k in ("WANDB_API_KEY", "HF_TOKEN") if os.environ.get(k))
+        secrets = "".join(f"{k}={os.environ[k]}\n" for k in a.secrets.split(",") if os.environ.get(k))
         subprocess.run(lc.ssh_cmd(ip) + ["umask 077 && cat > ~/tau2-retail/.env.remote"], input=secrets.encode(),
                        check=True)
         # CONFIG is word-split into `halo launch sft <config> <overrides...>` on the box
         img = f"HALO_IMAGE={a.image} " if a.image else ""
-        remote = f"cd ~/tau2-retail && {img}CONFIG='{' '.join([a.config, *halo_args])}' bash scripts/remote/train_halo_sft.sh"
+        remote = f"cd ~/tau2-retail && {img}CONFIG='{' '.join([a.config, *halo_args])}' bash {a.script}"
         with open(log_path, "w") as lf:
             p = subprocess.Popen(lc.ssh_cmd(ip) + [remote], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             for line in p.stdout:

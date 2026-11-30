@@ -1,0 +1,95 @@
+# Halo async GRPO with environments: Gemma 4 26B-A4B-it on the tau2-retail environment (tau2kit/halo_env).
+# 2 GPUs: GPU0 = trainer (LoRA on attention, base frozen), GPU1 = vLLM rollout server (Halo image, gemma4 tool +
+#   reasoning parsers, our thinking-on template on BOTH sides). Adapted from Halo's
+#   examples/grpo/environmental/gemma4/vllm/gemma4-26b-a4b-code-contests-lora-ep1.yaml (v1.3.0rc2).
+# Launch: scripts/remote/train_halo_grpo.sh (starts the server, registers the env in Halo's registry, runs the trainer).
+# STATUS: environment CPU-tested + live-tested with a real customer simulator; trainer integration untested until the
+#   first GPU session (expect config iterations like the SFT path needed).
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+chat_template: /tau2/configs/templates/gemma4-thinking-on.jinja
+force_chat_template: true
+attn_implementation: sdpa
+
+# --- LoRA (attention projections; same targets as SFT v1) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+expert_parallel_size: 1
+
+# --- Environment ---
+environment_type: tau2_retail
+max_turns: 40
+environment_kwargs:
+  user_llm: anthropic/claude-sonnet-5-5   # customer simulator (~$0.025/episode at effort low)
+  user_effort: low
+rewards:
+  - source: environment                  # tau2 DB check, 1 or 0
+
+# --- Dataset: one row per task {prompt: task_id, task: <task JSON>} (tau2kit.build_grpo_data) ---
+dataset:
+- /tau2/data/grpo/hf
+context_fields: [task]
+max_prompt_length: null
+
+# --- Ray workers / rollout server ---
+rollout_actor_budget: 32
+max_concurrent_rollouts: 32
+rollout_server_url: "http://localhost:8000"
+rollout_connection_timeout: 300.0
+request_timeout: 600.0
+max_retries: 1
+episode_timeout: 2400
+enable_prefetch: false
+
+# --- Rollout generation (eval uses T=1.0, top_p 0.95, top_k 64) ---
+rollout_temperature: 1.0
+rollout_top_p: 1.0                       # IS correction expects untruncated sampling (Halo recipe)
+rollout_max_tokens: 8192                 # per turn
+rollout_max_episode_tokens: 65536
+rollout_reasoning_end_token: "<channel|>"
+
+# --- GRPO objective (Halo gemma4 LoRA recipe: KL-free, IS bands as trust region) ---
+num_generations: 8                       # group size: 8 episodes per task
+use_chunked_grpo_logprobs: true          # required for gemma-4 (262k vocab)
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 1.0e-4
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+scale_rewards: batch
+scale_rewards_std_floor: 0.2
+drop_degenerate_groups: true             # all-success / all-fail groups carry no signal
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 32          # 4 tasks x 8 episodes per optimizer step
+max_steps: 40
+learning_rate: 2.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 3
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+
+# --- Output / eval / logging ---
+output_dir: /tau2/checkpoints/grpo-gemma4-26b-a4b-tau2-lora
+save_steps: 10
+save_total_limit: 4
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+report_to: ["wandb"]
+project_name: tau2-retail
+run_name: grpo-gemma4-26b-a4b-tau2-lora
