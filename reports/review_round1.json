@@ -1,0 +1,50 @@
+{
+ "syn_0072": {
+  "solve_rate": "2/4",
+  "verdict": "valid",
+  "reason": "The order is delivered, so the exchange is allowed. Both requested new variants are uniquely identified and available: the Office Chair 1793929609 (fabric, black, no armrest, high-back) and the Mechanical Keyboard 6342039236 (clicky, white, full size). The price difference is a refund of $39.88. The final payment method is clearly the Mastercard (credit_card_5869505), which is a valid payment method. The gold call's items and arguments follow from the script, the data and the policy.",
+  "failure_cause": "Agent mistake. In the failed run, the agent took the customer's first refund-method answer as confirmation and called the exchange tool without restating the final details and asking for explicit confirmation. The refund therefore went to the gift card. When the customer asked to switch to the credit card, the exchange could not be modified again, and the agent transferred to a human. The winning run shows the task is feasible."
+ },
+ "syn_0077": {
+  "solve_rate": "3/4",
+  "verdict": "ambiguous",
+  "reason": "The gold calls are read-only, so the expected final state is no change. That outcome is only reachable if the customer declines the modification. The script says the customer asks for an exchange of a pending order, and policy allows that as a modify-items action (a different available variant of the same product). The script never says to refuse a modification, only 'never agree to anything that would modify the order other than the things stated'. The customer asked for the 31 inch plastic plain skateboard, so a modification to that item arguably falls within the stated request. A policy-following agent can therefore legitimately modify the order and end in a different state from the gold. The winning run only reached the gold state because the simulated customer happened to decline the modification. The failed run's customer accepted it, which matches the script. The gold state therefore depends on the simulator's behavior and is not uniquely determined by script and policy.",
+  "failure_cause": "Task issue: the script is inconsistent with the gold. It asks for the exchange (which the policy allows as a modification of the pending order) yet expects no changes. The simulated customer accepted the modification, and the agent behaved correctly under the policy."
+ },
+ "syn_0102": {
+  "solve_rate": "2/4",
+  "verdict": "valid",
+  "reason": "The gold calls are only authentication and a read of the order (no writes), so the expected final DB state is unchanged. This is correct under policy: exchange can be called only once per order, and the customer refuses to combine items and ends with no change. A policy-following agent must not call the exchange until all items are collected, so the unchanged state is the unique correct outcome. The script is consistent with the data (delivered order, toothbrush target blue/high/AA exists but is unavailable, bookshelf target available).",
+  "failure_cause": "Agent mistake: it asked only whether the bookshelf was the sole item, accepted 'just the bookshelf right now', and called the exchange before surfacing that the exchange can be done only once per order and all items must be handled together. That irreversibly changed the order to 'exchange requested', so the final DB differs from the gold unchanged state."
+ },
+ "syn_0124": {
+  "solve_rate": "3/4",
+  "verdict": "valid",
+  "reason": "The gold final state is uniquely determined: order #W4386313 is pending, belongs to the user, and the customer states the reason 'ordered by mistake', which is an allowed reason. Cancelling with that reason is the single correct write. The authentication steps (find_user_id_by_email, get_order_details) are reads and do not change the DB. The winning run reached the same state even though it authenticated via user id, which is a policy deviation, but the final DB state matches the gold.",
+  "failure_cause": "Simulated-customer mistake: the user emitted ###STOP### after its first message, ending the conversation before authentication or cancellation. The task itself is sound."
+ },
+ "syn_0201": {
+  "solve_rate": "3/4",
+  "verdict": "invalid",
+  "reason": "The gold exchange refunds the $0.19 price difference to the Visa credit card ending in 7777 (credit_card_9631403). That card is not the original payment method (the order was paid with PayPal) and is not a gift card. The policy says a refund must go to the original payment method or an existing gift card, and the user has no gift card, so the gold call violates policy. A policy-following agent would have to deny the Visa refund and use PayPal, so the gold final state is not the correct outcome. The script also builds in a conflict: it insists the user switch to the Visa card, which the agent cannot honor under policy. A task with this conflict cannot be solved consistently. The winning conversation only matched the gold because the agent broke the policy.",
+  "failure_cause": "Task issue: the gold payment method (Visa) is not allowed for the refund under policy. In the failed run the agent also executed the exchange without explicit user confirmation, but the core problem is the task's policy-violating gold."
+ },
+ "syn_0209": {
+  "solve_rate": "3/4",
+  "verdict": "valid",
+  "reason": "The gold exchange follows from the script and data: the backpack 6309044598 goes to 5726859009 (grey, large, nylon, hydration) and the earbuds 3694871183 go to 6452271382 (blue, 4h, IPX4). Both new items are available, and each matches exactly one variant. The order is delivered, so the exchange is allowed. The price difference is 200.48 + 258.84 - 218.59 - 256.67 = -15.94, a refund. The gift card gift_card_7172261 is an existing payment method, and a refund does not need a balance check. The script has the customer end on the gift card, so the final state is unique. The winning conversation reached exactly this state.",
+  "failure_cause": "Agent mistake: it called the exchange tool after the customer's first stated PayPal choice, without presenting a final summary and obtaining an explicit yes as policy requires. The customer's later switch to the gift card then could not be applied, because exchange can only be called once. The task itself is fine."
+ },
+ "syn_0212": {
+  "solve_rate": "3/4",
+  "verdict": "valid",
+  "reason": "The gold exchange is uniquely determined. The order is delivered and belongs to the authenticated user. The keyboard (80%, clicky, RGB) matches only item 2299424241, which is available at $237.48. The lamp (black, medium, USB) matches only item 6805564527, which is available at $158.41. Both new items are the same product as the originals, with different options. The price difference is 395.89 - 365.39 = $30.50. The gift card holds only $14, and the script explicitly says to use the mastercard, so credit_card_9122185 is the only valid payment method. The script also limits the exchange to these two items, so the single exchange call has no open choices.",
+  "failure_cause": "Simulated-customer mistake: in the failed run the user emitted ###STOP### right after the first message, before authenticating or giving item details, so the agent never got to act. The task itself is sound."
+ },
+ "syn_0244": {
+  "solve_rate": "3/4",
+  "verdict": "valid",
+  "reason": "The gold modification is uniquely determined by the script and data. Pet bed 6942241102 (large, memory foam, beige) maps to 7729002517 (large, polyester, brown, available, $193.00). Makeup kit 7736359414 maps to 2882812427 (medium, professional, Brand A, available, $261.11). The price difference is (193.00-180.93)+(261.11-253.08)=12.07+8.03=20.10, which the gift card balance of $78 covers. The user explicitly asked for the gift card, so the payment method is gift_card_8630599. Only one variant matches each description, and the order is pending. The winning conversation reached exactly this state.",
+  "failure_cause": "Simulated-customer mistake: the customer ended the conversation with ###STOP### after the first message without authenticating or giving order details, so no modification happened."
+ }
+}

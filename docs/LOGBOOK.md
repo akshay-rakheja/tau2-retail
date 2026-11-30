@@ -336,3 +336,21 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Billing evidence:** the eval process's own key-usage snapshot = **$1.95** (our tracker $1.54; the gap = partially billed,
   discarded sims). Key usage over the whole watcher window (incl. ~20 min of box setup with no GPT-5.5 calls of ours) was
   higher → the key was also used by another project. **Fix:** dedicated tau2-retail key; balance preflight + stall guard.
+
+### Nov 30 — Hard-29 rollouts complete; answer-key review; SFT v1 dataset built and audited
+- **Hard-29 × 4 (GPT-5.5 customer):** 116/116, 0 infra errors, pass^1 0.422 / pass^4 0.241. 13 tasks 0/4, 9 sometimes, 7 always.
+  Dedicated OpenRouter key: billed $5.00 vs tracker $5.03 for the resumed part → accounting now matches.
+- **Answer-key review** (`tau2kit/review_tasks.py`, Sonnet 5.5, $1.23): hard (22 not-always tasks) → **6 valid, 3 ambiguous,
+  13 invalid**; round-1 (8) → 6 valid, 1 ambiguous, 1 invalid. **12 of 13 "never solved" hard tasks had wrong gold**, mostly
+  the "payment constraint" complication (script claims the gift card can't cover the difference; the data says it can) and
+  address-after-item-modification ordering (policy forbids). 2 "sometimes" tasks (hard_0133 3/4, hard_0100 1/4) were
+  invalid → their "wins" matched wrong gold and are excluded. **Lesson:** the difficulty filter alone surfaces broken tasks
+  as "hard"; review must gate training data. Generator v3 should compute balances in code and run the reviewer on every task.
+- **SFT v1 dataset** (`build_selfdistill`, review-gated): 18 sometimes tasks (wins ×2 = 132 trajectories) + 132 easy
+  (1 per task, capped at 50%), 18 tasks excluded by review → **264 trajectories, 2005 train / 100 valid rows**, split by task.
+  **Audit: 9/9 PASS** (0 official tasks; winners only; reasoning on every target; clean history; render prefix check).
+- **Arrow schema merge bug (found + fixed):** saving/loading rows through `datasets` (which Halo's jsonl loader also uses)
+  unions all tool schemas → every tool rendered with all 19 parameters (prompt 19.4k → 26.5k chars), silently diverging from
+  inference. Fix: store `messages`/`tools` as JSON strings (Halo `json.loads` them); verified 0/21 render mismatches.
+  The two earlier pipeline-validation SFT runs used jsonl and were affected (they were never evaluated).
+- Config: `configs/halo/sft-gemma4-26b-a4b-selfdistill-v1.yaml` (LoRA r64, LR 5e-5, warmup 15, 1 epoch ≈ 250 steps).

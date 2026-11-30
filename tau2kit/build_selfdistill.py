@@ -96,10 +96,19 @@ def main():
     ap.add_argument("--valid-frac", type=float, default=0.1)
     ap.add_argument("--require-reasoning", action="store_true", default=True)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--review", nargs="*", default=[],
+                    help="review_tasks outputs; any reviewed task whose verdict != valid is excluded entirely")
+    ap.add_argument("--easy-frac", type=float, default=0.5,
+                    help="max fraction of trajectories that come from always-solved tasks (sampled down to fit)")
+    ap.add_argument("--upsample-sometimes", type=int, default=2,
+                    help="repeat each winning trajectory of a 'sometimes' task this many times")
     a = ap.parse_args()
     rng = random.Random(a.seed)
     test_ids = {t.id for t in common.load_benchmark_tasks("test")}
 
+    verdicts = {}
+    for f in a.review:
+        verdicts.update({k: v["verdict"] for k, v in json.loads((common.REPO / f).read_text()).items()})
     by_task: dict[str, list] = defaultdict(list)
     for p in a.results:
         d = json.loads(Path(p).read_text())
@@ -120,15 +129,36 @@ def main():
     out = common.REPO / a.out
     out.mkdir(parents=True, exist_ok=True)
     files = {k: open(out / f"{k}.jsonl", "w") for k in ("train", "valid")}
+    stats["excluded_by_review"] = {}
+    sometimes, easy = [], []
     for tid in sorted(by_task):
         sims = by_task[tid]
         wins = [(p, s) for p, s in sims if ((s.get("reward_info") or {}).get("reward") or 0) >= 1 - 1e-6]
         stats["solve_hist"][f"{len(wins)}/{len(sims)}"] += 1
+        if tid in verdicts and verdicts[tid] != "valid":
+            stats["excluded_by_review"][tid] = verdicts[tid]
+            continue
         if not wins:
             stats["dropped_never_solved"].append(tid)
             continue
         if len(wins) == len(sims):
-            wins = wins[: a.cap_easy]
+            easy.append((tid, wins[: a.cap_easy]))
+        else:
+            sometimes.append((tid, wins * a.upsample_sometimes))
+    n_some = sum(len(w) for _, w in sometimes)
+    max_easy = int(n_some * a.easy_frac / (1 - a.easy_frac)) if a.easy_frac < 1 else 10**9
+    rng.shuffle(easy)
+    kept_easy, n_easy = [], 0
+    for tid, w in easy:
+        if n_easy + len(w) > max_easy:
+            break
+        kept_easy.append((tid, w))
+        n_easy += len(w)
+    stats["sometimes_tasks"] = len(sometimes)
+    stats["sometimes_trajectories_after_upsample"] = n_some
+    stats["easy_tasks_available"] = len(easy)
+    stats["easy_tasks_kept"] = len(kept_easy)
+    for tid, wins in sometimes + kept_easy:
         split = "valid" if tid in valid_tasks else "train"
         for p, s in wins:
             msgs, reasons = to_chat(s)

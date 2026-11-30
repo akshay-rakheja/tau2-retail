@@ -16,3 +16,4 @@ data/sft*/valid.jsonl
 # guard: zsh "$IP:t..." mis-expansion once created these
 ubuntu@*/
 wandb/
+data/sft*/hf/
