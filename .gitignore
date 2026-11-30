@@ -19,3 +19,4 @@ wandb/
 data/sft*/hf/
 # model-generated conversation data stays local (not published)
 data_private/
+media/
