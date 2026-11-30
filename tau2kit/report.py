@@ -87,7 +87,7 @@ def summarize(results_path: Path) -> dict:
     agent_cfg = (info.get("agent_info") or {})
     user_cfg = (info.get("user_info") or {})
     return dict(
-        results=str(results_path),
+        results=str(results_path).replace(str(REPO) + "/", ""),
         agent=agent_cfg.get("llm"),
         user=user_cfg.get("llm"),
         num_tasks=len(rows),

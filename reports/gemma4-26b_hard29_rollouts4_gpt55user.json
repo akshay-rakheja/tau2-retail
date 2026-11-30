@@ -1,5 +1,5 @@
 {
-  "results": "/Users/akshayrakheja/orca/workspaces/tau2-retail/tau2-retail-dev/runs/gemma4-26b_hard29_rollouts4_gpt55user/results.json",
+  "results": "runs/gemma4-26b_hard29_rollouts4_gpt55user/results.json",
   "agent": "openai/google/gemma-4-26B-A4B-it",
   "user": "openrouter/openai/gpt-5.5",
   "num_tasks": 25,

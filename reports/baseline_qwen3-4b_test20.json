@@ -1,5 +1,5 @@
 {
-  "results": "/Users/akshayrakheja/orca/workspaces/tau2-retail/tau2-retail-dev/runs/baseline_qwen3-4b_test20/results.json",
+  "results": "runs/baseline_qwen3-4b_test20/results.json",
   "agent": "openai/mlx-community/Qwen3-4B-Instruct-2507-4bit",
   "user": "anthropic/claude-haiku-5-5",
   "num_tasks": 20,

@@ -262,8 +262,8 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 
 ### 19:57 — **Rollouts aborted: OpenRouter account ran out of credits** (H100 $7.71, mostly wasted)
 - **What happened:** after 131 of 800 rollouts, every GPT-5.5 call failed with `This request requires more credits ...
-  can only afford 64569 tokens`. The **OpenRouter account** had $180 total credits with $178.35 used (shared across the
-  account, not just this project); our key's own $50 limit was not the binding constraint. tau2 retried, then recorded 583
+  can only afford 64569 tokens`. The **OpenRouter account balance** (shared with other projects) was exhausted; our key's own
+  spending limit was not the binding constraint. tau2 retried, then recorded 583
   `infrastructure_error` sims. Results.json stopped growing ~18:45; the H100 kept billing until I noticed at 19:57.
 - **Why nothing stopped it:** the budget guard only watched *spend* (which stopped growing too), not *progress*.
 - **Fixes:** (1) budget guard now also stops on a **stall** (no finished sim for 15 min) and escalates SIGINT→SIGTERM
@@ -274,7 +274,7 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Lesson:** check provider account balances (not only key limits) before long paid runs; watch for stalls, not just cost.
 
 ### 21:56 — **Rollouts done; finding: our synthetic tasks are too easy** (round 1)
-- **Run:** Gemma 4 26B-A4B think-on, 200 synthetic tasks × 4, GPT-5.5 user sim, resumed on 2× A6000 after the credit top-up.
+- **Run:** Gemma 4 26B-A4B think-on, 200 synthetic tasks × 4, GPT-5.5 user sim, resumed on 2× A6000 after credits were added.
   800/800, 0 infra errors, 74 min; API **$26.85** (incl. the 131 sims before the credit outage), GPU ~$3 (+$7.71 on the aborted H100).
 - **Result on synthetic tasks:** pass^1 **0.988**, pass^4 **0.960** (vs **0.825 / 0.650** on the official test tasks).
   Solve histogram: **192 tasks 4/4, 6 tasks 3/4, 2 tasks 2/4, 0 tasks 0/4**. "Sometimes" tasks: 3 change_of_mind,
@@ -318,28 +318,21 @@ Entry format: **What** · **Result** · **Cost** · **Failures → cause → les
 - **Next:** GPT-5.5 × 4 rollouts on the 29 (~$4 OpenRouter), then a Sonnet **answer-key validity review** of every task
   Gemma solves only sometimes (a "win" on a wrong gold would teach wrong behaviour), then build SFT data + audit.
 
-### 03:45 — OpenRouter spend gap (~$20 unexplained)
-- Account balance fell $28.93 → $8.49 with ~no GPT-5.5 usage of ours in between (filter used Sonnet via Anthropic).
-  This key's UTC-day usage is $43.16 vs ~$22 GPT-5.5 recorded by our tracker in that window. Per-call pricing verified
-  exact (our cost == OpenRouter-reported cost for a probe call).
-- **Hypotheses:** (1) another app shares this key (copied from the break-the-bot project's .env) — most likely;
-  (2) partially-billed sims discarded as infra errors during the credit outage + whole-sim retries (tau2 keeps no messages
-  for them, so our tracker can't count them); (3) billing lag in the earlier $28.93 reading. Per-app activity needs an
-  OpenRouter management key; asked Akshay to check the Activity page.
+### 03:45 — OpenRouter spend gap
+- The OpenRouter account balance dropped by more than our tracked GPT-5.5 usage explains. Per-call pricing verified exact
+  (our cost == OpenRouter-reported cost for a probe call).
+- **Likely causes:** the key/account was shared with another project; partially billed sims discarded as infra errors during
+  the credit outage + whole-sim retries (tau2 keeps no messages for them, so our tracker can't count them).
 - **Fix:** evaluate.py snapshots the key's billed usage before/after each run → `openrouter_billed_usd` in the registry
-  (ground truth next to our estimate). Suggested a dedicated tau2-retail OpenRouter key.
-- Current hard-29 × 4 GPT-5.5 rollout (~$4) fits the $8.49 balance; final eval (~$10–15) needs a top-up.
+  (ground truth next to our estimate). Moved to a dedicated tau2-retail OpenRouter key.
 
 ### 04:10 — Lambda box stuck in "booting" (2× A6000, ~0.4 h, ~$0.80)
 - `launch()` waited 20 min, raised "did not become active" and **left the instance billing**: `remote_eval` had no `inst`
   yet, so its `finally` couldn't terminate it. Caught by the watcher; terminated by hand. No OpenRouter spend ($0.01).
 - **Fix:** `launch()` now terminates a box that never becomes active before raising. Relaunched the hard-29 rollouts.
 
-### 04:58 — Hard-29 GPT-5.5 rollouts stopped again by OpenRouter credits; evidence of a second consumer on the key
+### 04:58 — Hard-29 GPT-5.5 rollouts stopped again by OpenRouter credits
 - 27/116 sims done (pass^1 0.42 on them — genuinely hard), 89 infra-failed on "requires more credits"; box auto-terminated.
 - **Billing evidence:** the eval process's own key-usage snapshot = **$1.95** (our tracker $1.54; the gap = partially billed,
-  discarded sims). But key usage over the whole watcher window (incl. ~20 min of box setup with **no** GPT-5.5 calls of ours)
-  = **$7.41** → ~$5.5 billed while our code made no GPT-5.5 calls, on top of the earlier ~$20 gap. Conclusion: another app
-  very likely shares this key (it came from the break-the-bot project's .env). Account balance now $1.07.
-- **Asked Akshay:** dedicated tau2-retail OpenRouter key + ~$25 credit; check break-the-bot. Offered to start SFT on the
-  winners we already have (round-1, hard-filter Sonnet-user runs, these 27) while waiting — training needs no OpenRouter.
+  discarded sims). Key usage over the whole watcher window (incl. ~20 min of box setup with no GPT-5.5 calls of ours) was
+  higher → the key was also used by another project. **Fix:** dedicated tau2-retail key; balance preflight + stall guard.

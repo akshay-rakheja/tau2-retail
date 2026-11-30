@@ -1,5 +1,5 @@
 {
-  "results": "/Users/akshayrakheja/orca/workspaces/tau2-retail/tau2-retail-dev/runs/gemma4-26b_smoke2/results.json",
+  "results": "runs/gemma4-26b_smoke2/results.json",
   "agent": "openai/google/gemma-4-26B-A4B-it",
   "user": "anthropic/claude-haiku-5-5",
   "num_tasks": 2,

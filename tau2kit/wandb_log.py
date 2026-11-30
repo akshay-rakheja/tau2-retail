@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 
-from tau2kit import common  # noqa: F401  (loads .env)
+from tau2kit import common  # loads .env
 
 PROJECT = os.environ.get("WANDB_PROJECT", "tau2-retail")
 
@@ -27,7 +27,9 @@ def log_run(summary: dict, *, name: str, job_type: str, config: dict | None = No
     except ImportError:
         print("wandb not installed; skipping W&B logging")
         return None
+    (common.RUNS / "wandb").mkdir(parents=True, exist_ok=True)
     run = wandb.init(
+        dir=str(common.RUNS),  # never write W&B run files (they hold email/paths) into the repo root
         project=PROJECT, entity=os.environ.get("WANDB_ENTITY") or None, name=name, job_type=job_type,
         config={"agent": summary["agent"], "user_sim": summary["user"], "num_tasks": summary["num_tasks"],
                 "num_trials": summary["num_trials"], **(config or {})},
