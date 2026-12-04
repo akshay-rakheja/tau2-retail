@@ -23,7 +23,7 @@ expert_parallel_size: 1
 environment_type: tau2_retail
 max_turns: 40
 environment_kwargs:
-  user_llm: openai/gpt-5.5                # OpenAI direct (OPENAI_TEACHER_KEY); customer = the eval/leaderboard customer (Sonnet scored Gemma 0.24 vs GPT-5.5 0.42 on the same 29 tasks)
+  user_llm: openrouter/openai/gpt-5.5     # via OpenRouter (OpenAI credit is low; same model); customer = the eval/leaderboard customer (Sonnet scored Gemma 0.24 vs GPT-5.5 0.42 on the same 29 tasks)
   user_effort: low
 rewards:
   - source: environment                  # tau2 DB check, 1 or 0
