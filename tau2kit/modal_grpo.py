@@ -132,6 +132,17 @@ def train(name: str = "grpo-smoke", overrides: str = "", config: str = CONFIG):
                 f"--output_dir={run_dir}/checkpoints", f"--run_name={name}", *shlex.split(overrides)]
         env = {**os.environ, "CUDA_VISIBLE_DEVICES": "0"}
         tlog = run_dir / "train.log"
+        # Persist checkpoints + logs every 5 min: a run killed by a spend limit or timeout keeps what it saved.
+        import threading
+
+        def _periodic_commit():
+            while True:
+                time.sleep(300)
+                try:
+                    ckpt.commit()
+                except Exception as e:  # noqa: BLE001
+                    print(f"periodic volume commit failed: {e}", flush=True)
+        threading.Thread(target=_periodic_commit, daemon=True).start()
         with open(tlog, "w") as fh:
             p = subprocess.Popen(args, cwd="/workspace", env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             for line in p.stdout:
