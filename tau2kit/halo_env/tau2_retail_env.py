@@ -89,6 +89,13 @@ class Tau2RetailEnvironment(AsyncNativeToolUseEnvironment):
             return {"thinking": {"type": "adaptive"}, "output_config": {"effort": effort}} if effort else {}
         if model.startswith("openrouter/openai/gpt-5"):
             return {"reasoning_effort": effort or "low"}
+        if model.startswith("openai/gpt-"):
+            # OpenAI direct (Akshay's OpenAI credits). The key is OPENAI_TEACHER_KEY, never OPENAI_API_KEY: tau2kit
+            # treats an unset OPENAI_API_KEY as "openai/* = our own Gemma server" (see tau2kit/common.py).
+            key = os.environ.get("OPENAI_TEACHER_KEY")
+            if not key:
+                raise RuntimeError(f"{model} as customer needs OPENAI_TEACHER_KEY")
+            return {"reasoning_effort": effort or "low", "api_key": key}
         return {"temperature": 0.0}
 
     def _system_prompt(self) -> str:

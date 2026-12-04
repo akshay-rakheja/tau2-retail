@@ -24,3 +24,4 @@ media/
 data/synthetic/*.partial.jsonl
 data/synthetic/*.consumed
 data/grpo/hf/
+data/grpo_learnable/hf/

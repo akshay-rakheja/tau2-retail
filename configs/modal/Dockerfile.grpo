@@ -1,0 +1,36 @@
+# One image for Halo async GRPO on Modal (no Docker-in-Docker there, so the two Halo containers become two
+# processes in one 2-GPU container):
+#   trainer       = halo:hopper-1.3.0rc2 as-is (system python, Halo editable at /workspace)
+#   rollout server= halo:vllm-0.32.0-1.3.0rc2's whole python stack (patched vLLM, its torch/transformers, the pinned
+#                   NCCL wheel) copied into an isolated venv at /opt/vllm-venv, plus Halo's runtime patches under /opt.
+# The two stacks never share a sys.path: the venv has no system site-packages and PYTHONPATH is set per process.
+FROM public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0rc2 AS vllm
+
+FROM public.ecr.aws/whitecircle/halo:hopper-1.3.0rc2
+RUN python3 -m venv --without-pip /opt/vllm-venv \
+    && rm -rf /opt/vllm-venv/lib/python3.12/site-packages
+COPY --from=vllm /usr/local/lib/python3.12/dist-packages /opt/vllm-venv/lib/python3.12/site-packages
+COPY --from=vllm /opt/vllm_patches /opt/vllm_patches
+COPY --from=vllm /opt/nccl_compat /opt/nccl_compat
+COPY --from=vllm /opt/gpt_oss_text_tool_parser.py /opt/gpt_oss_reasoning_parser.py /opt/
+# Fail the build (not the GPU run) if the copied stack does not import under the trainer image's interpreter.
+RUN cd / && PYTHONPATH=/opt/vllm_patches:/opt/nccl_compat /opt/vllm-venv/bin/python -c \
+      "import sys, torch, transformers, vllm; print('vllm', vllm.__version__, 'torch', torch.__version__, 'tf', transformers.__version__, sys.version)" \
+    && test -f /opt/vllm-venv/lib/python3.12/site-packages/nvidia/nccl/lib/libnccl.so.2
+
+# tau2-bench at the pinned commit, for the environment (trainer side only).
+RUN git clone -q https://github.com/sierra-research/tau2-bench /opt/tau2-bench \
+    && git -C /opt/tau2-bench checkout -q 989d3285ae669e49503324bdb9981bf14fccedeb \
+    && pip install -q -e /opt/tau2-bench python-dotenv rapidfuzz "anthropic>=0.70"
+# Register tau2_retail in every process that imports Halo's registry (Ray actors included).
+RUN python3 - <<'PY'
+import pathlib
+p = pathlib.Path('/workspace/halo/environments/registry.py')
+s = p.read_text()
+hook = ('\n# tau2-retail: register the custom environment in every process that imports the registry\n'
+        'try:\n    from tau2kit.halo_env.tau2_retail_env import register as _tau2_register\n    _tau2_register()\n'
+        'except Exception as _e:  # noqa: BLE001\n    print("tau2_retail env not registered:", _e)\n')
+if 'tau2_retail' not in s:
+    p.write_text(s + hook)
+print('registry patched')
+PY

@@ -1,0 +1,130 @@
+{
+ "v3_0009": {
+  "gpt55_passes_of_4": 2.0,
+  "source_run": "step3"
+ },
+ "v3_0045": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0056": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0054": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0075": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0083": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0086": {
+  "gpt55_passes_of_4": 2.0,
+  "source_run": "step3"
+ },
+ "v3_0113": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0117": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0120": {
+  "gpt55_passes_of_4": 1.0,
+  "source_run": "step3"
+ },
+ "v3_0124": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0141": {
+  "gpt55_passes_of_4": 0,
+  "source_run": "step3"
+ },
+ "v3_0162": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0169": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0165": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0186": {
+  "gpt55_passes_of_4": 1.0,
+  "source_run": "step3"
+ },
+ "v3_0193": {
+  "gpt55_passes_of_4": 2.0,
+  "source_run": "step3"
+ },
+ "v3_0199": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0209": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0213": {
+  "gpt55_passes_of_4": 0,
+  "source_run": "step3"
+ },
+ "v3_0234": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0229": {
+  "gpt55_passes_of_4": 1.0,
+  "source_run": "step3"
+ },
+ "v3_0223": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0230": {
+  "gpt55_passes_of_4": 2.0,
+  "source_run": "step3"
+ },
+ "hard_0128_r": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "v3_0076_r": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "step3"
+ },
+ "hard_0009": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "hard29"
+ },
+ "hard_0044": {
+  "gpt55_passes_of_4": 0,
+  "source_run": "hard29"
+ },
+ "hard_0108": {
+  "gpt55_passes_of_4": 2.0,
+  "source_run": "hard29"
+ },
+ "hard_0210": {
+  "gpt55_passes_of_4": 2.0,
+  "source_run": "hard29"
+ },
+ "hard_0057": {
+  "gpt55_passes_of_4": 1.0,
+  "source_run": "hard29"
+ },
+ "hard_0175": {
+  "gpt55_passes_of_4": 3.0,
+  "source_run": "hard29"
+ }
+}

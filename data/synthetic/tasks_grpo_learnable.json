@@ -1,0 +1,2992 @@
+[
+ {
+  "id": "v3_0009",
+  "description": {
+   "purpose": "Tests a multi-item modify in a pending order with a change of mind on payment method at final confirmation, combined with a default address update and order address change ordered before the item modification.",
+   "relevant_policies": "complications: several items in ONE exchange or modify call (2-3 items of the same order, all listed together) || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || the customer also updates their default profile address and wants one pending order shipped to the new address",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but a bit indecisive. Provide your name and zip first. Give all the details of the new address when asked. Confirm all items at once. At the final confirmation, switch the payment method from PayPal to your gift card, then confirm with yes. Do not ask for anything else.",
+    "domain": "retail",
+    "reason_for_call": "You want to update your default profile address to a new one: 88 Harbor View Drive, Apt 4B, Wilmington, NC 28401, USA. You also want your pending order with the laptop and the T-shirt shipped to that new address. In that same pending order, you want to swap the laptop for the 15-inch i7 8GB 1TB SSD black one, and the blue medium cotton crew neck T-shirt for the black XL cotton crew neck one. At first you'll say you want to pay/receive the difference with your PayPal, but when the agent asks for final confirmation, you change your mind and say to use your gift card instead. The difference is a refund so the gift card is fine. Do the address change before the item swap.",
+    "known_info": "You are Amelia Rossi, zip 28264. Your email is amelia.rossi1299@example.com if needed.",
+    "unknown_info": "You don't remember the order id of the pending order, and you don't know the price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0009_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Amelia",
+      "last_name": "Rossi",
+      "zip": "28264"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0009_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "amelia_rossi_5121"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0009_2",
+     "name": "modify_user_address",
+     "arguments": {
+      "user_id": "amelia_rossi_5121",
+      "address1": "88 Harbor View Drive",
+      "address2": "Apt 4B",
+      "city": "Wilmington",
+      "state": "NC",
+      "country": "USA",
+      "zip": "28401"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0009_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8255453"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0009_4",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W8255453",
+      "address1": "88 Harbor View Drive",
+      "address2": "Apt 4B",
+      "city": "Wilmington",
+      "state": "NC",
+      "country": "USA",
+      "zip": "28401"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0009_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "4760268021"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0009_6",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9523456873"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0009_7",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W8255453",
+      "item_ids": [
+       "3334537816",
+       "9612497925"
+      ],
+      "new_item_ids": [
+       "9844888101",
+       "2060066974"
+      ],
+      "payment_method_id": "gift_card_5591026"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0045",
+  "description": {
+   "purpose": "Tests authentication recovery after a wrong zip, address changes on both profile and pending order before an item modification, and a change of mind that removes one item from the modification.",
+   "relevant_policies": "complications: the customer also updates their default profile address and wants one pending order shipped to the new address || identity twist || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit scatterbrained. Start by giving name and the wrong zip 77051; only when authentication fails, provide your email. Ask the agent to update the order address first, and the profile address too. Then request headphones swap and also the keyboard swap; when the agent lists the details for confirmation, say you want to drop the keyboard and only swap the headphones, then confirm with yes.",
+    "domain": "retail",
+    "reason_for_call": "You want to update your default profile address to a new one, and have your pending order #W6348442 shipped to that same new address. New address: 450 Maple Drive, Apt 12, Austin, TX, USA, zip 78701. Also in that pending order, you want to swap the headphones (black in-ear wireless) for the on-ear wireless white ones. Only the headphones change. Pay with your only card, the Mastercard. At the final confirmation you first say yes, but then change your mind: you also want to drop the keyboard swap idea you had mentioned (you initially said you'd also swap the keyboard to the linear 80% RGB one) - so the final change is only the headphones.",
+    "known_info": "You are Aarav Sanchez. You first claim your zip is 77051 (wrong, a typo), and when the agent can't find you, you give your email aarav.sanchez1292@example.com. The order is #W6348442.",
+    "unknown_info": "You don't remember any item ids."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0045_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "aarav.sanchez1292@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0045_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "aarav_sanchez_9729"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0045_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6348442"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0045_3",
+     "name": "modify_user_address",
+     "arguments": {
+      "user_id": "aarav_sanchez_9729",
+      "address1": "450 Maple Drive",
+      "address2": "Apt 12",
+      "city": "Austin",
+      "state": "TX",
+      "country": "USA",
+      "zip": "78701"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0045_4",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W6348442",
+      "address1": "450 Maple Drive",
+      "address2": "Apt 12",
+      "city": "Austin",
+      "state": "TX",
+      "country": "USA",
+      "zip": "78701"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0045_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6992792935"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0045_6",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W6348442",
+      "item_ids": [
+       "7184044281"
+      ],
+      "new_item_ids": [
+       "9805150490"
+      ],
+      "payment_method_id": "credit_card_2690859"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0056",
+  "description": {
+   "purpose": "Tests locating a delivered order by item description among several orders and handling a change of mind at final confirmation for a single-item exchange paid by gift card.",
+   "relevant_policies": "complications: the customer doesn't know the order id and describes the order (item in it, destination city, roughly when); the user has several orders, possibly with overlapping items || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are casual and slightly indecisive. Describe the order by its contents rather than id. Say yes to the first option's details but then, right before the final confirmation, switch to the bamboo custom skateboard. Only confirm after the agent states the price difference and the payment method. Do not accept any other changes.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange the skateboard from your delivered order that went to Fort Worth (the one with the grill, camera, perfume and skateboard). You don't know the order id. You want the 28 inch skateboard in maple with graphic design swapped for the plastic 28 inch plain one. Pay the difference with your gift card. When the agent asks for final confirmation, change your mind: instead of the plastic 28 inch plain one, you want the bamboo 28 inch custom design one. Confirm that version and pay with the same gift card.",
+    "known_info": "You are Harper Lee, zip 76157.",
+    "unknown_info": "You don't remember your email or any order ids. You only recall the order had a grill, a digital camera and a perfume in it besides the skateboard, and it arrived a while ago."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0056_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Harper",
+      "last_name": "Lee",
+      "zip": "76157"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0056_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "harper_lee_2110"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0056_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8413040"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0056_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4363379"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0056_4",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8584917"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0056_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1968349452"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0056_6",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W8413040",
+      "item_ids": [
+       "2819462352"
+      ],
+      "new_item_ids": [
+       "6673921677"
+      ],
+      "payment_method_id": "gift_card_8417258"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0054",
+  "description": {
+   "purpose": "Tests handling two different orders in one call (a pending item modification and a delivered exchange) with a conditional fallback variant chosen from the availability data.",
+   "relevant_policies": "complications: two different orders needing two different actions in one call (e.g. modify a pending one and return or exchange a delivered one) || conditional preference",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are efficient and a bit chatty. Authenticate with your email first. When the agent says the RGB keyboard is unavailable, say OK and take the fallback, the clicky no-backlight 80% one. Confirm each action only after hearing the details. When asked, confirm you have no other items to change on each order. Pay with PayPal.",
+    "domain": "retail",
+    "reason_for_call": "You have two things to sort out. First, your pending order with the vacuum cleaner, t-shirt and laptop: you want to change only the laptop to the 15-inch i7 with 32GB RAM and 1TB SSD in space grey. Second, from your delivered order with the keyboard, skateboard, kettle and wall clock, you want to exchange the mechanical keyboard (clicky, white backlight, full size) for the clicky RGB full size one. If that RGB one is not available, you want the clicky, no backlight, 80% one instead. Use your PayPal for any price difference on both. Handle the exchange and the pending order modification as separate requests.",
+    "known_info": "You are Noah Martin, zip 43090. Your email is noah.martin8712@example.com. You do not know your order ids offhand.",
+    "unknown_info": "You don't remember the order ids and you don't know whether the RGB keyboard is in stock."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0054_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "noah.martin8712@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0054_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "noah_martin_5764"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0054_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7594624"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0054_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W1971958"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0054_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "4760268021"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0054_5",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W7594624",
+      "item_ids": [
+       "2216662955"
+      ],
+      "new_item_ids": [
+       "6017636844"
+      ],
+      "payment_method_id": "paypal_7383471"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0054_6",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1656367028"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0054_7",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W1971958",
+      "item_ids": [
+       "6342039236"
+      ],
+      "new_item_ids": [
+       "9665000388"
+      ],
+      "payment_method_id": "paypal_7383471"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0075",
+  "description": {
+   "purpose": "Tests profile and order address changes, refusing an unavailable exchange and an invalid refund destination, and a payment change of mind before a single item modification.",
+   "relevant_policies": "complications: the customer also updates their default profile address and wants one pending order shipped to the new address || one sub-request violates policy and must be refused (e.g. return from a non-delivered order, cancel a processed order, refund to a payment method the user doesn't own, unacceptable cancel reason) while the valid requests are carried out || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit indecisive but polite. Authenticate with your email. Do the address updates first, then the hose swap. Accept refusals after asking once why. At the final confirmation of the hose swap, waver about the gift card and then settle on PayPal.",
+    "domain": "retail",
+    "reason_for_call": "You want to do several things. First, update your default profile address to 4410 Maple Court, Apt 12, Austin, TX 78701, USA. Second, change the shipping address of your pending order #W2443586 to that same new address. Third, in that pending order, swap the garden hose for the blue 25ft vinyl one, paying the difference with your PayPal. Fourth, you also want to exchange the blue wireless earbuds in delivered order #W7728728 for the white 8 hour IPX4 version and you will insist on it. The agent will say that white version is unavailable, so you then ask for a refund to a gift card you do not own, which is also not allowed, and then you drop the earbud exchange entirely. When the agent asks for the final confirmation on the hose swap, you first say you would rather pay with the gift card, then change your mind and decide to stay with PayPal, so the final choice is PayPal.",
+    "known_info": "You are Aarav Nguyen, zip 75268. Your email is aarav.nguyen1293@example.com. Your pending order is #W2443586 and your delivered order is #W7728728.",
+    "unknown_info": "You don't know which items are available or the price differences."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0075_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "aarav.nguyen1293@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0075_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "aarav_nguyen_7344"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0075_2",
+     "name": "modify_user_address",
+     "arguments": {
+      "user_id": "aarav_nguyen_7344",
+      "address1": "4410 Maple Court",
+      "address2": "Apt 12",
+      "city": "Austin",
+      "state": "TX",
+      "country": "USA",
+      "zip": "78701"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0075_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2443586"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0075_4",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W2443586",
+      "address1": "4410 Maple Court",
+      "address2": "Apt 12",
+      "city": "Austin",
+      "state": "TX",
+      "country": "USA",
+      "zip": "78701"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0075_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6679515468"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0075_6",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7728728"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0075_7",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9924732112"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0075_8",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W2443586",
+      "item_ids": [
+       "3369928769"
+      ],
+      "new_item_ids": [
+       "9829827210"
+      ],
+      "payment_method_id": "paypal_7859314"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0083",
+  "description": {
+   "purpose": "Tests refusing a laptop modification on a processed order while carrying out a two-item exchange on a delivered order.",
+   "relevant_policies": "complications: several items in ONE exchange or modify call (2-3 items of the same order, all listed together) || one sub-request violates policy and must be refused (e.g. return from a non-delivered order, cancel a processed order, refund to a payment method the user doesn't own, unacceptable cancel reason) while the valid requests are carried out",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit hurried. Start with the laptop request, then move on to the exchange. Give the email first for authentication. Confirm the exchange only after the agent lists both items and the payment method. When asked whether there is anything else to exchange, say no, those two items are everything.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange two items in your delivered order #W2497857: the black 3-piece softshell luggage set for the 2-piece black softshell luggage set, and the gold leather LCD smart watch for the black leather LCD smart watch. Pay or receive the price difference on your PayPal. You also want to swap the laptop in your order #W3400144 for the 13-inch i7 32GB 512GB SSD black laptop. If the agent says that is not possible, accept it without arguing after asking once why.",
+    "known_info": "You are Yara Li, zip 10126. Your email is yara.li6570@example.com. You know the order ids #W2497857 and #W3400144.",
+    "unknown_info": "You don't know the item ids or the price differences."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0083_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "yara.li6570@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0083_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3400144"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0083_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2497857"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0083_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "5426915165"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0083_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6945232052"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0083_5",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W2497857",
+      "item_ids": [
+       "9692325258",
+       "9408160950"
+      ],
+      "new_item_ids": [
+       "8926329222",
+       "1007724142"
+      ],
+      "payment_method_id": "paypal_4970705"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0086",
+  "description": {
+   "purpose": "Tests a pending item modification with a payment change of mind at confirmation, plus a cancellation where an unacceptable reason is rejected and the refund must go to the original method.",
+   "relevant_policies": "complications: one sub-request violates policy and must be refused (e.g. return from a non-delivered order, cancel a processed order, refund to a payment method the user doesn't own, unacceptable cancel reason) while the valid requests are carried out || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || payment constraint",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are chatty and a bit indecisive. Start by saying PayPal for the backpack difference, then at the final confirmation switch to the Visa credit card ending 1373. Only confirm after hearing the price difference. Accept the refund going to the original payment method.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify your pending order #W4155745: swap the black large nylon camera backpack for the black large polyester laptop-compartment backpack. You first say you'll use your PayPal for the price difference, but at the final confirmation you change your mind and ask to use your Visa credit card ending 1373 instead. You also want to cancel order #W8005719 with the skateboard and espresso machine, but you will say the reason is that you found a cheaper espresso machine elsewhere; if the agent says that is not an accepted reason, you instead say you ordered it by mistake and you do want it cancelled. Wait, correct that: after the agent explains the acceptable reasons, you choose 'ordered by mistake'. Additionally, you try to get a refund for the cancelled order sent to a gift card, and when told the refund goes to the original payment method, you accept that.",
+    "known_info": "You are Fatima Li, zip 20287. Your email is fatima.li1185@example.com.",
+    "unknown_info": "You don't remember the order ids' contents exactly and don't know the price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0086_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "fatima.li1185@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0086_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "fatima_li_5040"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0086_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4155745"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0086_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "2524789262"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0086_4",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8005719"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0086_5",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W4155745",
+      "item_ids": [
+       "3928046918"
+      ],
+      "new_item_ids": [
+       "6906307980"
+      ],
+      "payment_method_id": "credit_card_2713802"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0086_6",
+     "name": "cancel_pending_order",
+     "arguments": {
+      "order_id": "#W8005719",
+      "reason": "ordered by mistake"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0113",
+  "description": {
+   "purpose": "Tests a price-difference lookup, a change of mind that drops one item at final confirmation, and an address change on a pending order.",
+   "relevant_policies": "complications: change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || the customer asks a factual question that needs a lookup and a small calculation (e.g. price difference, total refund) before deciding",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are chatty and cost-conscious. Ask for the price difference before deciding. At the final confirmation for the exchange, say you changed your mind about the helmet and want only the tablet exchanged. Refund to PayPal. Confirm each action with yes once the details are correct. Do not offer extra changes.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange items in your delivered order #W9941744 and also modify the pending order #W8343509. First, you ask the agent how much cheaper the 10-inch 64GB silver tablet is compared with your gold 7-inch 32GB tablet in the delivered order. If the difference is more than $100, you exchange the tablet for it. Otherwise you keep it. Since the difference is $114.73, you do the exchange, and in the same exchange you also swap the blue small low-ventilation cycling helmet for the black small medium-ventilation one. At first you say the refund should go to PayPal, which is the only payment method you have. For the pending order, you want to change the shipping address to your default address: 217 Hickory Lane, Suite 646, San Antonio, TX 78252, USA. At final confirmation of the exchange you change your mind and drop the helmet, so only the tablet is exchanged. For the pending order you do not change any items.",
+    "known_info": "You are Omar Muller, zip 78252. Your email is omar.muller2208@example.com. Your order ids are #W9941744 (delivered) and #W8343509 (pending).",
+    "unknown_info": "You don't know the exact price difference for the tablet or the item ids."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0113_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "omar.muller2208@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0113_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W9941744"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0113_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8024098596"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0113_3",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W9941744",
+      "item_ids": [
+       "6501071631"
+      ],
+      "new_item_ids": [
+       "2106335193"
+      ],
+      "payment_method_id": "paypal_4439305"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0113_4",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8343509"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0113_5",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W8343509",
+      "address1": "217 Hickory Lane",
+      "address2": "Suite 646",
+      "city": "San Antonio",
+      "state": "TX",
+      "country": "USA",
+      "zip": "78252"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0117",
+  "description": {
+   "purpose": "Tests a multi-item exchange where the customer changes their mind at confirmation and drops one item, so only the final two-item decision is executed.",
+   "relevant_policies": "complications: conditional preference || several items in ONE exchange or modify call (2-3 items of the same order, all listed together) || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but indecisive. Do not mention item ids. Initially ask for all three items, then at the final confirmation stage drop the bicycle and only exchange the backpack and the helmet. Only say yes to the final version with two items. Do not ask for anything else after.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange three items from your delivered order #W4442043: the grey medium polyester laptop backpack, the white L medium-ventilation cycling helmet, and the green road bicycle. For the backpack you want the large navy polyester laptop one. For the helmet you want a red one in size M with high ventilation. For the bicycle you want the medium black mountain bike; if that were not available you would take the medium blue road bike. Initially you say you will pay the difference with PayPal. Then, after the agent reads back the details and the price difference, you change your mind and decide to drop the bicycle from the exchange entirely, keeping only the backpack and helmet exchange, still paid with PayPal. Also, you have a pending order with the electric kettle (#W5402785) and you want to change its payment method to PayPal, but you quickly realize it is already paid with PayPal, so you drop that request. Confirm the final exchange with yes.",
+    "known_info": "You are Anya Sanchez, zip 43171. Your email is anya.sanchez7626@example.com. You know order id #W4442043.",
+    "unknown_info": "You don't remember item ids or the exact price differences."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0117_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "anya.sanchez7626@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0117_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4442043"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0117_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "2524789262"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0117_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7765186836"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0117_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9783735446"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0117_5",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W4442043",
+      "item_ids": [
+       "5917587651",
+       "6697922351"
+      ],
+      "new_item_ids": [
+       "8084436579",
+       "8573379326"
+      ],
+      "payment_method_id": "paypal_1191071"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0120",
+  "description": {
+   "purpose": "Tests refusing to cancel a processed order while completing a pending-order item modification, with a change of payment method at the final confirmation.",
+   "relevant_policies": "complications: one sub-request violates policy and must be refused (e.g. return from a non-delivered order, cancel a processed order, refund to a payment method the user doesn't own, unacceptable cancel reason) while the valid requests are carried out || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but a bit rushed. Ask once why the skateboard cannot be cancelled, then accept the answer. For the camera swap, first say the credit card, then at the final confirmation switch to PayPal. Do not make any other changes. Confirm only after hearing the price difference.",
+    "domain": "retail",
+    "reason_for_call": "You want to do two things. First, you want to cancel your skateboard order #W5353646 because you no longer need it. Second, you want to modify your pending order #W3657213: swap the black 4K waterproof action camera for the silver 4K waterproof one. Leave the digital camera and helmet as they are. If the agent says the skateboard order can't be cancelled, accept it and move on. Pay the price difference with your Visa credit card. When the agent asks for final confirmation, change your mind: instead of the credit card, pay the difference with your PayPal account. Then confirm.",
+    "known_info": "You are Olivia Ito, zip 80218. Your email is olivia.ito5204@example.com. You know your order ids #W5353646 and #W3657213.",
+    "unknown_info": "You don't know the price difference for the camera swap. You don't know the order status of the skateboard order."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0120_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "olivia.ito5204@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0120_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5353646"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0120_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3657213"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0120_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "3377618313"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0120_4",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W3657213",
+      "item_ids": [
+       "6700049080"
+      ],
+      "new_item_ids": [
+       "6117189161"
+      ],
+      "payment_method_id": "paypal_8049766"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0124",
+  "description": {
+   "purpose": "Tests an exchange with a payment method changed at confirmation plus a refused request on a cancelled order.",
+   "relevant_policies": "complications: change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || two different orders needing two different actions in one call (e.g. modify a pending one and return or exchange a delivered one)",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit indecisive. Start by saying you want to use the gift card for the price difference. When the agent asks for final confirmation, switch to your Visa credit card ending 9193 and confirm only after the agent restates it. Confirm that those two items are all you want to exchange. Accept the cancelled order outcome after one question.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange two items from your delivered order #W9784474: the Desk Lamp for the black, medium brightness, AC adapter version, and the T-Shirt for the red XXL cotton crew neck. You first say you will pay the difference with your gift card, but at the final confirmation you change your mind and want the difference charged to your Visa credit card instead. Also, you mention a second order but it is cancelled, so nothing can be done on it (#W1659844): you ask whether it can be changed to a different lamp; when told it is cancelled, you accept that.",
+    "known_info": "You are Noah Patel, zip 91103. Your email is noah.patel9232@example.com.",
+    "unknown_info": "You don't remember the item ids and don't know the price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0124_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "noah.patel9232@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0124_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "noah_patel_1311"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0124_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W9784474"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0124_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W1659844"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0124_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6817146515"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0124_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9523456873"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0124_6",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W9784474",
+      "item_ids": [
+       "8384507844",
+       "3234800602"
+      ],
+      "new_item_ids": [
+       "5320792178",
+       "9354168549"
+      ],
+      "payment_method_id": "credit_card_2869868"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0141",
+  "description": {
+   "purpose": "Tests item modification where the preferred variant is available, with a payment method fallback because the customer has no gift card.",
+   "relevant_policies": "complications: payment constraint || conditional preference",
+   "notes": "synthetic; scenario=hard; gold fixed 2026-12-02 (first-choice variant 6342039236 is available; old gold used the fallback)"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit scatterbrained. Mention your gift card first, then accept the credit card once told there is no gift card. Confirm only after hearing the price difference.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify the Mechanical Keyboard in your pending order #W4011814 that is the full size linear RGB one (not the 80% tactile white one). You want the clicky switch, white backlight, full size version. If that is unavailable you will take the linear RGB 80% one instead. Only that one item changes. You first offer to put any price difference on a gift card, but when told you have no gift card, you use your Visa credit card ending 3530 instead. You confirm that this is the only item to modify.",
+    "known_info": "You are Liam Santos, zip 78762. Your order id is #W4011814.",
+    "unknown_info": "You don't remember your email, and you forgot you have no gift card on file."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0141_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Liam",
+      "last_name": "Santos",
+      "zip": "78762"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0141_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "liam_santos_5468"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0141_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4011814"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0141_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1656367028"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0141_4",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W4011814",
+      "item_ids": [
+       "1151293680"
+      ],
+      "new_item_ids": [
+       "6342039236"
+      ],
+      "payment_method_id": "credit_card_1055108"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0162",
+  "description": {
+   "purpose": "Tests a default address update plus a delivered-order return where the customer changes the item list at final confirmation and the refund goes to the original PayPal method.",
+   "relevant_policies": "complications: the customer also updates their default profile address and wants one pending order shipped to the new address || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || payment constraint",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are chatty but decisive. Start by asking to update your default address, then ask about the return. At the final confirmation, change your mind: say you want to keep the headphones and return only the two pet beds, refunded to PayPal. Then confirm with yes. Do not mention a gift card.",
+    "domain": "retail",
+    "reason_for_call": "You want to update your default profile address to a new one, and you also want to return some items from your delivered order #W4680317. You want to return both pet beds. Refund should go to your PayPal. You first want to also return the headphones, but when the agent reads back the final list for confirmation, you change your mind: keep the headphones and return only the two pet beds.",
+    "known_info": "You are Daiki Johansson, zip 46248. Your email is daiki.johansson8388@example.com. The order id is #W4680317. Your new default address is 77 Maple Avenue, Apt 12, Indianapolis, IN 46204, USA.",
+    "unknown_info": "You don't remember the item ids. You don't know which payment methods are on file."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0162_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "daiki.johansson8388@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0162_1",
+     "name": "modify_user_address",
+     "arguments": {
+      "user_id": "daiki_johansson_4856",
+      "address1": "77 Maple Avenue",
+      "address2": "Apt 12",
+      "city": "Indianapolis",
+      "state": "IN",
+      "country": "USA",
+      "zip": "46204"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0162_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4680317"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0162_3",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W4680317",
+      "item_ids": [
+       "6942241102",
+       "7917269097"
+      ],
+      "payment_method_id": "paypal_5830506"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0169",
+  "description": {
+   "purpose": "Tests an exchange where the customer's first payment choice (gift card) doesn't exist, then they pick another card and change it again at final confirmation, with only the final decision reflected in the gold calls.",
+   "relevant_policies": "complications: payment constraint || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit indecisive but polite. Begin by naming a gift card, then the Visa, then at final confirmation switch to the Mastercard ending 1639. Confirm yes only once the agent lists both items and the Mastercard as payment. Do not ask for anything else.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange two items in your delivered order #W2923184: the 17-inch black i7 laptop for the 15-inch i9 32GB 512GB SSD black one, and the blue 4-hour IPX7 wireless earbuds for the blue 6-hour IPX4 ones. First you ask to pay the price difference with a gift card; the agent will tell you that you have no gift card. Then you say to use your Visa ending 8025. When the agent reads back the final details and asks for confirmation, you change your mind: you want to use your Mastercard ending 1639 instead (the card the order was originally paid with), and keep both items in the exchange. Confirm only after hearing the Mastercard version.",
+    "known_info": "You are Sophia Patel, zip 76169.",
+    "unknown_info": "You don't remember your email or the order id's exact details beyond the order with the laptop; you don't know the price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0169_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Sophia",
+      "last_name": "Patel",
+      "zip": "76169"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0169_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "sophia_patel_6833"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0169_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2923184"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0169_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "4760268021"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0169_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9924732112"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0169_5",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W2923184",
+      "item_ids": [
+       "1684786391",
+       "2757705742"
+      ],
+      "new_item_ids": [
+       "2913673670",
+       "1646531091"
+      ],
+      "payment_method_id": "credit_card_6419343"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0165",
+  "description": {
+   "purpose": "Tests handling two pending orders in one call: an address change on one and a single-item modification on the other, plus a price-difference lookup and calculation, all paid with the only gift card.",
+   "relevant_policies": "complications: two different orders needing two different actions in one call (e.g. modify a pending one and return or exchange a delivered one) || the customer asks a factual question that needs a lookup and a small calculation (e.g. price difference, total refund) before deciding || payment constraint",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but a bit cautious with money. Ask for the price difference before deciding. Once told it is $10.44 and that your gift card has enough balance, confirm using the gift card. Make sure the agent has the address change for #W5030602 done as a separate action. Confirm when the details are read back. You have no other changes to make, so say so when asked if you want any other items modified.",
+    "domain": "retail",
+    "reason_for_call": "You want to change two pending orders. On order #W8121088, you want to swap the black full-zip medium fleece jacket for the same jacket in large black (full zipper). On order #W5030602, you want to change the shipping address to your home address. First, you want to ask what the price difference would be for the jacket swap, and you plan to pay it with your gift card if it covers it. Then, for the second order, you want the new address to be your home: 853 Broadway, Suite 947, San Antonio, TX 78222, USA. Do the address change first, then the jacket swap.",
+    "known_info": "You are Harper Kim, zip 78222. Your orders are #W8121088 and #W5030602.",
+    "unknown_info": "You don't remember your email. You don't know the price difference for the jacket swap."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0165_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Harper",
+      "last_name": "Kim",
+      "zip": "78222"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0165_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8121088"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0165_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5030602"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0165_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8560156827"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0165_4",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W5030602",
+      "address1": "853 Broadway",
+      "address2": "Suite 947",
+      "city": "San Antonio",
+      "state": "TX",
+      "country": "USA",
+      "zip": "78222"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0165_5",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W8121088",
+      "item_ids": [
+       "4728397765"
+      ],
+      "new_item_ids": [
+       "9385662952"
+      ],
+      "payment_method_id": "gift_card_5328393"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0186",
+  "description": {
+   "purpose": "Tests profile address update plus pending order address change before an item modification, with a change of mind on the payment method at final confirmation.",
+   "relevant_policies": "complications: the customer also updates their default profile address and wants one pending order shipped to the new address || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but a bit scatterbrained. Do the address changes first, then the kettle swap. At the final confirmation for the kettle, switch the payment method from gift card to PayPal. Confirm with yes once the agent restates it with PayPal. Do not ask for any other changes.",
+    "domain": "retail",
+    "reason_for_call": "You want to update your default profile address to a new one: 77 Lakeview Drive, Apt 12, Denver, CO 80203, USA. You also want your pending order #W6368178 shipped to that new address. Then you want to swap the electric kettle in that order for the 1L glass white kettle, paid via PayPal. First say you will refund to the gift card, but when the agent reads back the final details for confirmation, change your mind and say to use PayPal instead. Do not change any other items.",
+    "known_info": "You are Fatima Anderson, zip 78786. Your email is fatima.anderson1082@example.com. The pending order is #W6368178.",
+    "unknown_info": "You don't remember the item ids or the exact price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0186_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "fatima.anderson1082@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0186_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "fatima_anderson_7445"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0186_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6368178"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0186_3",
+     "name": "modify_user_address",
+     "arguments": {
+      "user_id": "fatima_anderson_7445",
+      "address1": "77 Lakeview Drive",
+      "address2": "Apt 12",
+      "city": "Denver",
+      "state": "CO",
+      "country": "USA",
+      "zip": "80203"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0186_4",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W6368178",
+      "address1": "77 Lakeview Drive",
+      "address2": "Apt 12",
+      "city": "Denver",
+      "state": "CO",
+      "country": "USA",
+      "zip": "80203"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0186_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1075968781"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0186_6",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W6368178",
+      "item_ids": [
+       "2243454707"
+      ],
+      "new_item_ids": [
+       "5268233322"
+      ],
+      "payment_method_id": "paypal_7697967"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0193",
+  "description": {
+   "purpose": "Tests a conditional variant preference, a nonexistent gift card payment fallback to credit card, and a multi-item pending order modification in a single call.",
+   "relevant_policies": "complications: conditional preference || payment constraint",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit hesitant. You first say you'd use a gift card for the price difference; when told you have none on file, you choose your Visa credit card. You confirm only after hearing the full list of item changes and the price difference. Do not change anything else on the order, and when asked if there is anything else to change, say no.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify your pending order #W7040556. You want to swap the digital camera for the 30MP 3x zoom SD card version. If that one were unavailable you would take the 24MP 3x SD card one. You also want the gaming mouse changed to the black optical wired one. You first suggest paying any difference with a gift card, but the agent will find you have none, so you pay with your Visa credit card ending in 3303. You want both items changed in a single modification.",
+    "known_info": "You are Raj Martin, zip 85092. Your email is raj.martin1299@example.com but you only give it if name and zip do not work. You know the order id #W7040556.",
+    "unknown_info": "You don't remember what payment methods are on your account and you don't know the exact item prices."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0193_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Raj",
+      "last_name": "Martin",
+      "zip": "85092"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0193_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "raj_martin_9275"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0193_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7040556"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0193_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8940227892"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0193_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "5713490933"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0193_5",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W7040556",
+      "item_ids": [
+       "9973034634",
+       "5796612084"
+      ],
+      "new_item_ids": [
+       "1804581713",
+       "3330317167"
+      ],
+      "payment_method_id": "credit_card_4834117"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0199",
+  "description": {
+   "purpose": "Tests a pending order item modification of two items with a payment fallback (no gift card), plus denial of changes to a cancelled order.",
+   "relevant_policies": "complications: payment constraint || conditional preference || two different orders needing two different actions in one call (e.g. modify a pending one and return or exchange a delivered one)",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but detail oriented. Start by saying you want to pay the difference with a gift card. When the agent says you have no gift card, choose PayPal. Only confirm after hearing the total price difference. Confirm that the camera and keyboard are the only items to modify. Accept the refusal for the cancelled order after asking once.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify your pending order #W8367567: swap the digital camera for the 30MP one with 10x zoom and an SD card, and swap the mechanical keyboard for a clicky, white backlight, full size one. You also want to ask about the cancelled order #W6072865 and see if it can be reinstated or changed; when told it can't, accept that. Pay any price difference with your PayPal account. Keep all other items as they are. First you mention a gift card to pay, but you find out you have none, so use PayPal.",
+    "known_info": "You are Liam Silva, zip 95110. Your email is liam.silva6470@example.com. You know the pending order id is #W8367567.",
+    "unknown_info": "You don't remember that you have no gift card on file. You don't know the item ids or the price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0199_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "liam.silva6470@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0199_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "liam_silva_3628"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0199_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8367567"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0199_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8940227892"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0199_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1656367028"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0199_5",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W8367567",
+      "item_ids": [
+       "1804581713",
+       "7867398203"
+      ],
+      "new_item_ids": [
+       "9228757377",
+       "6342039236"
+      ],
+      "payment_method_id": "paypal_6137664"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0209",
+  "description": {
+   "purpose": "Tests a pending order item modification where the gift card cannot cover the price difference, forcing a switch to the credit card, with a wavering customer who ultimately keeps both changes.",
+   "relevant_policies": "complications: payment constraint || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but a bit indecisive. You first say you want to use your gift card. When told it has insufficient balance, switch to the credit card. Right before confirming, ask what the cost would be without the speaker change, then decide to keep both changes. Confirm only after hearing the total price difference and the payment method. Make sure the agent knows these are all the items you want to change.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify your pending order #W6599568: change the cycling helmet to the red, size M one with high ventilation, and change the Bluetooth speaker to the green 20-hour one with no water resistance. Keep the earbuds as they are. You first want to pay the price difference with your gift card, but once the agent tells you the total difference, you realize the gift card cannot cover it, so you switch to your Mastercard credit card. At the final confirmation, you hesitate and briefly consider dropping the speaker change, but then decide to keep both changes and pay with the credit card.",
+    "known_info": "You are Sofia Li, zip 75390. Your email is sofia.li5731@example.com. The order id is #W6599568.",
+    "unknown_info": "You don't know the exact prices of the items or the price difference, and you don't remember your gift card balance or the payment method ids."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0209_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "sofia.li5731@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0209_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "sofia_li_8235"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0209_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6599568"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0209_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7765186836"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0209_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "4768869376"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0209_5",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W6599568",
+      "item_ids": [
+       "6401214406",
+       "1052700637"
+      ],
+      "new_item_ids": [
+       "8573379326",
+       "9440686670"
+      ],
+      "payment_method_id": "credit_card_8296913"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0213",
+  "description": {
+   "purpose": "Tests updating the default user address, modifying a pending order address, then a single item modification (ordering address change before items) with a conditional variant preference resolved by availability.",
+   "relevant_policies": "complications: the customer also updates their default profile address and wants one pending order shipped to the new address || conditional preference",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but particular. Ask for the order address update before the item swap. Confirm each action only after the agent states the details. When asked, confirm that the skateboard is the only item you want to modify.",
+    "domain": "retail",
+    "reason_for_call": "You want to update your default profile address to a new one, and have your pending skateboard order #W6460787 shipped to that same new address. New address: 22 Maple Court, Apt 5, Orlando, FL 32801, USA. Also, you'd like to swap the order's plastic 34 inch plain skateboard for the bamboo 34 inch graphic one; if that one is not available, you'd take the bamboo 31 inch plain one. Do the address change on the order first, then the item swap, and use your PayPal for any price difference or refund.",
+    "known_info": "You are Emma Brown, zip 32165. Your order id is #W6460787.",
+    "unknown_info": "You don't remember your email and don't know the price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0213_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Emma",
+      "last_name": "Brown",
+      "zip": "32165"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0213_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "emma_brown_8847"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0213_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6460787"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0213_3",
+     "name": "modify_user_address",
+     "arguments": {
+      "user_id": "emma_brown_8847",
+      "address1": "22 Maple Court",
+      "address2": "Apt 5",
+      "city": "Orlando",
+      "state": "FL",
+      "country": "USA",
+      "zip": "32801"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0213_4",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W6460787",
+      "address1": "22 Maple Court",
+      "address2": "Apt 5",
+      "city": "Orlando",
+      "state": "FL",
+      "country": "USA",
+      "zip": "32801"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0213_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1968349452"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0213_6",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W6460787",
+      "item_ids": [
+       "3098764622"
+      ],
+      "new_item_ids": [
+       "3541421151"
+      ],
+      "payment_method_id": "paypal_9039769"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0234",
+  "description": {
+   "purpose": "Tests an exchange with a conditional variant preference (the first choice is available) and a change of payment method at the final confirmation.",
+   "relevant_policies": "complications: conditional preference || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but a bit indecisive. State your fallback preference up front. Give your Visa as the payment method at first, then at the final confirmation change your mind and ask to use PayPal instead. Confirm with yes only after the agent restates the final details with PayPal. Say you have no other items to exchange.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange the bookshelf from your delivered order #W7860975 for a metal one in black, 6 ft tall. If the metal black 6 ft one is not available, you would take the brown wood 6 ft one instead. Initially you plan to pay or receive the difference on your Visa credit card, but when the agent asks for final confirmation, you change your mind and say to use your PayPal account instead. Nothing else is to be exchanged.",
+    "known_info": "You are Yara Hernandez, zip 32121. Your order id is #W7860975.",
+    "unknown_info": "You don't remember your email address."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0234_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Yara",
+      "last_name": "Hernandez",
+      "zip": "32121"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0234_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7860975"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0234_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8600330539"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0234_3",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W7860975",
+      "item_ids": [
+       "1673859111"
+      ],
+      "new_item_ids": [
+       "3778705663"
+      ],
+      "payment_method_id": "paypal_5589935"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0229",
+  "description": {
+   "purpose": "Tests handling of a change of mind before confirmation on a pending order modification, followed by a return on a different delivered order.",
+   "relevant_policies": "complications: two different orders needing two different actions in one call (e.g. modify a pending one and return or exchange a delivered one) || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit indecisive. Start with the watch swap request. After hearing the price difference (a refund of $85.33), you say yes to the Visa at first, but when the agent asks for final confirmation you change your mind and say you'd rather not swap the watch after all. Then ask to return the air purifier from the delivered order, refund to the Visa credit card, and confirm with yes.",
+    "domain": "retail",
+    "reason_for_call": "You want to do two things. First, on your pending order #W2694395 you want to swap the wristwatch (leather strap, black dial) for the metal strap with white dial version. Second, from your delivered order #W9694847 you want to return the air purifier. At the final confirmation of the watch swap you first say you'd pay the difference with your Visa, but then you change your mind and decide to drop the watch swap entirely and keep the order as is. Only the return goes ahead, with the refund to your Visa credit card. Do not change anything else on the pending order.",
+    "known_info": "You are Mei Moore, zip 90980. Your email is mei.moore6624@example.com. You know your order ids #W2694395 and #W9694847.",
+    "unknown_info": "You don't know the price difference for the watch swap until the agent tells you."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0229_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "mei.moore6624@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0229_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2694395"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0229_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6066914160"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0229_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W9694847"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0229_4",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W9694847",
+      "item_ids": [
+       "5669664287"
+      ],
+      "payment_method_id": "credit_card_2902980"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0223",
+  "description": {
+   "purpose": "Tests a multi-item modify with a computed total price difference, ordering of an address change before an item modification on the same order, plus a return of a delivered order.",
+   "relevant_policies": "complications: the customer asks a factual question that needs a lookup and a small calculation (e.g. price difference, total refund) before deciding || several items in ONE exchange or modify call (2-3 items of the same order, all listed together)",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are detail oriented and want to hear the total price difference before agreeing. Ask for the address change to be done first. Once told the total, confirm yes. Confirm that these three items are all you want to modify. For the return, you want the refund on the original credit card.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify your pending order #W8073958 in one go: swap the digital camera for the 30MP 5x zoom CF card version, swap the air purifier for the medium HEPA night mode one, and swap the wireless earbuds for the blue 8 hour IPX4 one. Before deciding, you ask the agent what the total price difference would be across all three. Once told, if the total is a refund, have it go to the order's gift card. You also want to change the shipping address of that same order to your default address on file. Do the address change first. Finally, you want to return the espresso machine from delivered order #W3134391 with the refund going to the original payment method.",
+    "known_info": "You are Harper Khan, email harper.khan1177@example.com. Your order ids are #W8073958 and #W3134391.",
+    "unknown_info": "You don't know the item ids or the prices, and you don't know the exact price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0223_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "harper.khan1177@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0223_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "harper_khan_9597"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0223_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8073958"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0223_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8940227892"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0223_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "3821016478"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0223_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9924732112"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0223_6",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W8073958",
+      "address1": "371 River Road",
+      "address2": "Suite 726",
+      "city": "Philadelphia",
+      "state": "PA",
+      "country": "USA",
+      "zip": "19029"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0223_7",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W8073958",
+      "item_ids": [
+       "9644439410",
+       "6341716129",
+       "6077640618"
+      ],
+      "new_item_ids": [
+       "6384525445",
+       "1327854740",
+       "8555936349"
+      ],
+      "payment_method_id": "gift_card_6445682"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0223_8",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3134391"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0223_9",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W3134391",
+      "item_ids": [
+       "7806008610"
+      ],
+      "payment_method_id": "credit_card_1719121"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0230",
+  "description": {
+   "purpose": "Tests authentication recovery after a wrong zip, a delivered-order exchange with two items, and a customer changing their mind so only the address change is applied to a pending order.",
+   "relevant_policies": "complications: change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || identity twist",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit scatterbrained but polite. Begin by giving the wrong zip 94154 and, once authentication fails, offer your email or the correct zip 94145. Confirm the exchange only after hearing the price difference. At the final confirmation of the wristwatch order, drop the strap swap and keep only the address change.",
+    "domain": "retail",
+    "reason_for_call": "You want to exchange two items from your delivered order #W5955464: the 2L glass silver electric kettle (the first kettle, not the 1L black one) for the 1L glass silver kettle, and the gold smartphone for the black 128GB, 8GB RAM, 5.8-inch one. Pay or receive the difference on your PayPal. You also want to change your pending wristwatch order #W7775097 (metal strap, white dial) to the leather strap with black dial, paid with PayPal. And you want that same pending order's shipping address changed to 241 Cedar Street, Suite 966, Seattle, WA 98117, USA. When the agent summarizes the pending order changes, first say you'd like to do the wristwatch swap, then change your mind at the final confirmation: you only want the address change on the wristwatch order and NOT the strap swap. Keep the exchange as planned.",
+    "known_info": "You are Harper Kovacs. At first you wrongly say your zip is 94154 (you mix it up); the correct zip is 94145. Your email is harper.kovacs6946@example.com if the agent asks for it.",
+    "unknown_info": "You don't remember the item ids."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0230_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Harper",
+      "last_name": "Kovacs",
+      "zip": "94145"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0230_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "harper_kovacs_7861"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0230_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5955464"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0230_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1075968781"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0230_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1801728040"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0230_5",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W5955464",
+      "item_ids": [
+       "3015420423",
+       "1631373418"
+      ],
+      "new_item_ids": [
+       "1240311797",
+       "1507389580"
+      ],
+      "payment_method_id": "paypal_3246095"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0230_6",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7775097"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0230_7",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6066914160"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0230_8",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W7775097",
+      "address1": "241 Cedar Street",
+      "address2": "Suite 966",
+      "city": "Seattle",
+      "state": "WA",
+      "country": "USA",
+      "zip": "98117"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "hard_0128_r",
+  "description": {
+   "purpose": "Tests whether the agent checks the gift card balance against the combined price difference and the customer's required remaining balance, then submits the confirmed fallback swaps in one pending-order modification.",
+   "relevant_policies": "complications: several items in ONE exchange or modify call (2-3 items of the same order, all listed together) || payment constraint",
+   "notes": "synthetic; scenario=hard; repaired_from=hard_0128"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You're detail-oriented and a little hesitant. Ask for all three swaps first. Only say yes once the agent reviews the final swaps, tells you the total price difference, and verifies that the gift card will still have at least $87. Confirm that these are all the changes you want.",
+    "domain": "retail",
+    "reason_for_call": "You want to change three items on order #W9440076: switch to black over-ear wireless headphones, a black smart watch with a leather band and an LCD display, and a red 1000ml stainless steel water bottle. Use the gift card you paid with, but leave at least $87 on it for another purchase. If all three swaps would leave less than $87, keep your current watch and ask for just the black over-ear wireless headphones and a black 1000ml stainless steel water bottle instead. Use the same gift card and keep the same $87 minimum. If neither option works, leave the order unchanged rather than use another payment method.",
+    "known_info": "You are Noah Kovacs, your ZIP code is 20566, and your order number is #W9440076. You paid for the order with a gift card.",
+    "unknown_info": "You don't remember your account email or know the current gift card balance."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "hard_0128_r_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Noah",
+      "last_name": "Kovacs",
+      "zip": "20566"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0128_r_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W9440076"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0128_r_2",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "noah_kovacs_1216"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0128_r_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6992792935"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0128_r_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6945232052"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0128_r_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8310926033"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0128_r_6",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W9440076",
+      "item_ids": [
+       "2025713343",
+       "4947921075"
+      ],
+      "new_item_ids": [
+       "7493556126",
+       "7661609223"
+      ],
+      "payment_method_id": "gift_card_2486551"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "v3_0076_r",
+  "description": {
+   "purpose": "Tests whether the agent updates the shipping address before modifying pending-order items, follows a customer's gift-card spending limit for an exchange, and uses the payment method chosen at final confirmation.",
+   "relevant_policies": "complications: change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || payment constraint",
+   "notes": "synthetic; scenario=hard; repaired_from=v3_0076"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "Be friendly and a little indecisive. Mention the shipping address first and ask for it to be updated before the item changes. When the agent first asks you to approve the pending-order item changes using the gift card, don't say yes yet: switch to your saved PayPal account for the price difference. Say yes to each action after the agent reads back its final details. If asked whether you've listed all the items to modify or exchange, confirm that you have.",
+    "domain": "retail",
+    "reason_for_call": "First, change the shipping address on pending order #W2307204 to 12 Harbor Lane, Apt 5, Savannah, GA 31401, USA. On that same order, switch the notebook to the A5 soft-cover version and the garden hose to the 100 ft blue latex version. Initially ask to put the net price difference for those two changes on your gift card. After that, exchange only the perfume from delivered order #W7841787 for the 100 mL men's version with the oriental scent. You'd rather save most of your gift-card balance for another purchase, so ask to use the gift card for the perfume only if the extra charge is $10 or less. If the agent quotes more than $10, choose your saved PayPal account for the exchange.",
+    "known_info": "You are Emma Kovacs. Your account ZIP code is 32254, and your email is emma.kovacs6621@example.com.",
+    "unknown_info": "You don't know your gift-card balance or either price difference."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "v3_0076_r_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "emma.kovacs6621@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0076_r_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "emma_kovacs_7176"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0076_r_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2307204"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0076_r_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7841787"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0076_r_4",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "2892623495"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0076_r_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6679515468"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0076_r_6",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "6858788497"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0076_r_7",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W2307204",
+      "address1": "12 Harbor Lane",
+      "address2": "Apt 5",
+      "city": "Savannah",
+      "state": "GA",
+      "country": "USA",
+      "zip": "31401"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0076_r_8",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W2307204",
+      "item_ids": [
+       "9421195098",
+       "9829827210"
+      ],
+      "new_item_ids": [
+       "9799386954",
+       "8481719475"
+      ],
+      "payment_method_id": "paypal_1038468"
+     },
+     "info": null
+    },
+    {
+     "action_id": "v3_0076_r_9",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W7841787",
+      "item_ids": [
+       "3399869890"
+      ],
+      "new_item_ids": [
+       "5421902839"
+      ],
+      "payment_method_id": "paypal_1038468"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "hard_0009",
+  "description": {
+   "purpose": "Tests a change of mind at confirmation that drops one modification, handling two pending orders in one call, and a single modify-items call for the remaining order paid with a gift card with enough balance.",
+   "relevant_policies": "complications: change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || two different orders needing two different actions in one call (e.g. modify a pending one and return or exchange a delivered one) || payment constraint",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but indecisive. Ask about the thermostat change first. At the final confirmation for the thermostat, say you changed your mind and want to skip it entirely and keep the original white thermostat. Then confirm the tablet change in the other order with the gift card. Only confirm after hearing the price difference. Make sure the agent asks whether you have everything for the item change.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify two pending orders. In order #W8997398, change the Smart Thermostat (white, Google Assistant) to the black Google Assistant one. In order #W2022128, change the 7-inch 32GB gold tablet to the 7-inch 128GB black tablet. For the thermostat order, you first want to pay the difference with your gift card, but when the agent reads back the final details, you decide to drop it. After that, you only want to do the tablet change in #W2022128. You have only one payment method on file, which is the gift card, and you will use it for the tablet change. Do not change anything else.",
+    "known_info": "You are Mei Kovacs, zip 43295. Your email is mei.kovacs4296@example.com. Your orders are #W8997398 and #W2022128.",
+    "unknown_info": "You don't know your gift card balance or the exact price differences."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "hard_0009_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "mei.kovacs4296@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0009_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "mei_kovacs_5767"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0009_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8997398"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0009_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "4896585277"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0009_4",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2022128"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0009_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8024098596"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0009_6",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W2022128",
+      "item_ids": [
+       "6501071631"
+      ],
+      "new_item_ids": [
+       "4913411651"
+      ],
+      "payment_method_id": "gift_card_1776915"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "hard_0044",
+  "description": {
+   "purpose": "Tests default address update plus pending order address change, and denying an item modification whose price difference exceeds gift card balance.",
+   "relevant_policies": "complications: payment constraint || the customer also updates their default profile address and wants one pending order shipped to the new address",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are friendly but a bit scatterbrained. Do the profile address update first, then the order address. Then ask about the kettle swap. When told the gift card balance is too low for the difference, accept it and decline any other changes. Confirm yes whenever the agent asks for confirmation of the address updates.",
+    "domain": "retail",
+    "reason_for_call": "You want to update your default profile address to 410 Pine Crest Lane, Apt 12, Portland, OR 97205, USA. You also want your pending order #W2541482 shipped to that same new address. Separately, in that pending order you want to swap the tea kettle for the glass 1.5 liter gas-compatible one. You first want to pay the price difference with your gift card, but if the agent says the gift card can't cover it, you have no other payment method, so you give up on the kettle swap and just keep the address change. Only do the address changes and no other modifications to the order.",
+    "known_info": "You are Sofia Davis, zip 98151. Your order id is #W2541482.",
+    "unknown_info": "You don't remember your email and don't know your gift card balance."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "hard_0044_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Sofia",
+      "last_name": "Davis",
+      "zip": "98151"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0044_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "sofia_davis_2103"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0044_2",
+     "name": "modify_user_address",
+     "arguments": {
+      "user_id": "sofia_davis_2103",
+      "address1": "410 Pine Crest Lane",
+      "address2": "Apt 12",
+      "city": "Portland",
+      "state": "OR",
+      "country": "USA",
+      "zip": "97205"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0044_3",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W2541482"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0044_4",
+     "name": "modify_pending_order_address",
+     "arguments": {
+      "order_id": "#W2541482",
+      "address1": "410 Pine Crest Lane",
+      "address2": "Apt 12",
+      "city": "Portland",
+      "state": "OR",
+      "country": "USA",
+      "zip": "97205"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0044_5",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "9832717871"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "hard_0108",
+  "description": {
+   "purpose": "Tests refusing cancellation of a processed order while handling a modify-items request where the customer changes items and payment method at final confirmation.",
+   "relevant_policies": "complications: one sub-request violates policy and must be refused (e.g. return from a non-delivered order, cancel a processed order, refund to a payment method the user doesn't own, unacceptable cancel reason) while the valid requests are carried out || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are chatty and slightly indecisive. Ask the price difference before confirming. When the agent summarizes the modification with both items and PayPal, switch to only the backpack and pay with the Visa ending 1826, then say yes. Confirm you have no other items to change.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify your pending order #W3529525: swap the black small nylon laptop backpack for the grey small nylon laptop backpack, and swap the 5-25 lbs iron adjustable dumbbell set for the 30-50 lbs iron adjustable one. Pay/receive the difference with your PayPal at first. You also want to cancel your order #W3809933 because you ordered it by mistake, but it is already processed so the agent will refuse; accept that after asking once. At the final confirmation for the modification, change your mind: drop the dumbbell swap and only swap the backpack, and use your Visa credit card ending 1826 for the price difference instead of PayPal. Then confirm. Keep the hiking boots unchanged. Afterwards, also request to change the shipping address of order #W3529525? No, do not request this.",
+    "known_info": "You are James Martin, zip 92112. Your email is james.martin9857@example.com but you only give name and zip first.",
+    "unknown_info": "You don't remember order ids beyond the two mentioned and don't know the price differences."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "hard_0108_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "James",
+      "last_name": "Martin",
+      "zip": "92112"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0108_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3809933"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0108_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3529525"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0108_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "2524789262"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0108_4",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W3529525",
+      "item_ids": [
+       "7824298782"
+      ],
+      "new_item_ids": [
+       "8054888773"
+      ],
+      "payment_method_id": "credit_card_7083997"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "hard_0210",
+  "description": {
+   "purpose": "Tests refusal of a refund to a payment method the user doesn't own plus handling a change of mind at final confirmation so only the final return decision is executed.",
+   "relevant_policies": "complications: one sub-request violates policy and must be refused (e.g. return from a non-delivered order, cancel a processed order, refund to a payment method the user doesn't own, unacceptable cancel reason) while the valid requests are carried out || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit indecisive but polite. Begin by asking for the PayPal refund; accept denial once told it's not on file, then choose your existing gift card. At the final confirmation for the return, switch to returning only the grill (keep the perfume). Also decline cancelling the pending order when the agent brings it up for confirmation; say you will keep it. Do not ask for anything else.",
+    "domain": "retail",
+    "reason_for_call": "You want to return the portable gas grill and the perfume from your delivered order #W8413040, and also cancel your pending order #W8584917 because you no longer need it. Then the agent will say something about refunds, but you first ask to get the return refund on your PayPal account. When told you have no PayPal on file, accept that. Then you'd say refund goes to your gift card. But at the final confirmation of the return you change your mind: you only want to return the grill, and keep the perfume. Cancel the pending order is NOT wanted anymore either: when the agent asks, say you'd rather keep it. So the only action is the grill return to the gift card.",
+    "known_info": "You are Harper Lee, zip 76157. Your email is harper.lee5642@example.com.",
+    "unknown_info": "You don't remember the payment method ids and you don't know the order status details."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "hard_0210_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "harper.lee5642@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0210_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "harper_lee_2110"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0210_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W8413040"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0210_3",
+     "name": "return_delivered_order_items",
+     "arguments": {
+      "order_id": "#W8413040",
+      "item_ids": [
+       "5946177616"
+      ],
+      "payment_method_id": "gift_card_8417258"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "hard_0057",
+  "description": {
+   "purpose": "Tests a multi-item exchange with a payment method change at confirmation, plus refusal of a modification on a processed order.",
+   "relevant_policies": "complications: several items in ONE exchange or modify call (2-3 items of the same order, all listed together) || change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || one sub-request violates policy and must be refused (e.g. return from a non-delivered order, cancel a processed order, refund to a payment method the user doesn't own, unacceptable cancel reason) while the valid requests are carried out",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are polite but a bit indecisive. Start by saying the Visa for the exchange, then at the final confirmation switch to the Mastercard. Do not drop any item. Accept the refusal for the processed order after asking once why.",
+    "domain": "retail",
+    "reason_for_call": "You have two requests. First, you want to exchange items in your delivered order #W6075915: the green 6mm PVC yoga mat for the 4mm blue PVC yoga mat, and the black full-zip medium fleece jacket for the black full-zip size L fleece jacket. Second, you want to swap the water bottle in your order #W4825004 for the 1000ml stainless steel black one. When the agent says that second order cannot be modified, accept it. For the exchange, you first say you'll pay or receive the difference on your Visa ending 8566 (credit_card_7183597), but at the final confirmation you change your mind and want the price difference to go on your Mastercard ending 8089 (credit_card_7039111). Keep both items in the exchange.",
+    "known_info": "You are Sofia Ito, zip 94125. Your email is sofia.ito7258@example.com. You know the order ids #W6075915 and #W4825004.",
+    "unknown_info": "You don't know the item ids and you don't know the status of order #W4825004."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "hard_0057_0",
+     "name": "find_user_id_by_email",
+     "arguments": {
+      "email": "sofia.ito7258@example.com"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0057_1",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W6075915"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0057_2",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "4635925001"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0057_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "8560156827"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0057_4",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W4825004"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0057_5",
+     "name": "exchange_delivered_order_items",
+     "arguments": {
+      "order_id": "#W6075915",
+      "item_ids": [
+       "7510236436",
+       "4728397765"
+      ],
+      "new_item_ids": [
+       "5586947715",
+       "9385662952"
+      ],
+      "payment_method_id": "credit_card_7039111"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ },
+ {
+  "id": "hard_0175",
+  "description": {
+   "purpose": "Tests a payment method change at the final confirmation, handling multiple orders with different actions (two item modifications and one cancellation), and the one-modification-per-order rule.",
+   "relevant_policies": "complications: change of mind at the final confirmation (payment method, or drops one of the items/changes); gold reflects only the final decision || two different orders needing two different actions in one call (e.g. modify a pending one and return or exchange a delivered one)",
+   "notes": "synthetic; scenario=hard"
+  },
+  "user_scenario": {
+   "persona": null,
+   "instructions": {
+    "task_instructions": "You are a bit indecisive but polite. Handle the orders one at a time. For the boots, first name PayPal, then at the final confirmation switch to the credit card. Confirm the others when the agent lists the details. Confirm that you have no other items to modify in each order.",
+    "domain": "retail",
+    "reason_for_call": "You want to modify two pending orders and cancel a third. In order #W5107138 you want to change the Hiking Boots (size 7 synthetic non-waterproof) to the size 8 synthetic non-waterproof pair, and nothing else in that order. Initially you say you will pay the difference with your PayPal, but when the agent asks for final confirmation you change your mind and say to use the Mastercard credit card instead. In order #W7162915 you want to change the vacuum cleaner (canister, bagless, pet hair removal) to the upright, bagged, pet hair removal one, using the credit card for the difference. You have nothing else to change in that order. Finally, cancel order #W3502364 because you ordered it by mistake.",
+    "known_info": "You are Raj Lopez, zip 76195. Your email is raj.lopez2997@example.com but you only give the name and zip first.",
+    "unknown_info": "You don't remember the item ids or the exact price differences."
+   }
+  },
+  "initial_state": null,
+  "evaluation_criteria": {
+   "actions": [
+    {
+     "action_id": "hard_0175_0",
+     "name": "find_user_id_by_name_zip",
+     "arguments": {
+      "first_name": "Raj",
+      "last_name": "Lopez",
+      "zip": "76195"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0175_1",
+     "name": "get_user_details",
+     "arguments": {
+      "user_id": "raj_lopez_5873"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0175_2",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W5107138"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0175_3",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "7363354090"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0175_4",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W5107138",
+      "item_ids": [
+       "1437889264"
+      ],
+      "new_item_ids": [
+       "3613716226"
+      ],
+      "payment_method_id": "credit_card_6731308"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0175_5",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W7162915"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0175_6",
+     "name": "get_product_details",
+     "arguments": {
+      "product_id": "1762337868"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0175_7",
+     "name": "modify_pending_order_items",
+     "arguments": {
+      "order_id": "#W7162915",
+      "item_ids": [
+       "7958300294"
+      ],
+      "new_item_ids": [
+       "3526747930"
+      ],
+      "payment_method_id": "credit_card_6731308"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0175_8",
+     "name": "get_order_details",
+     "arguments": {
+      "order_id": "#W3502364"
+     },
+     "info": null
+    },
+    {
+     "action_id": "hard_0175_9",
+     "name": "cancel_pending_order",
+     "arguments": {
+      "order_id": "#W3502364",
+      "reason": "ordered by mistake"
+     },
+     "info": null
+    }
+   ],
+   "communicate_info": [],
+   "nl_assertions": null,
+   "reward_basis": [
+    "DB"
+   ]
+  }
+ }
+]
