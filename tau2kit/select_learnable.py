@@ -17,7 +17,8 @@
        grader    the agent's writes are equivalent to the key but were scored 0
 4. Keep rule: no `task` or `grader` failure; at least half of the failures are `agent`. Never-passed tasks are kept
    only if EVERY failure is `agent` with high confidence (at most --max-zero of them).
-Transcripts go to the LLM reviewer only; the report stores labels and short evidence, not conversations.
+Transcripts go to the LLM reviewer only. The report holds labels plus short evidence quotes; strip the quotes (or
+keep the report under data_private/) before committing, since model-generated conversation text is not published.
 """
 
 from __future__ import annotations

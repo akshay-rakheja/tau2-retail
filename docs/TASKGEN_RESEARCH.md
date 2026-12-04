@@ -89,13 +89,18 @@ From the policy, the tools (`third_party/tau2-bench`, v2.0.0), our 42 labelled s
 5. **Gold replays** on a fresh database without error and changes it.
 6. **The script never assumes an agent style.** No "at the final confirmation" or "after the summary" (v3_0229 and
    v3_0230 needed two confirmation turns). Triggers are things the customer can observe in any agent: "when the
-   agent repeats that payment method back to you", "before you approve anything".
-7. **The customer never approves something they don't finally want,** and never approves before hearing the complete
-   action. Then any wrong write was made without the customer's yes, which the policy forbids, so the failure is
-   the agent's.
+   agent repeats that payment method back to you", "before you give your final approval".
+7. **The customer gives final approval ("yes", "go ahead") only to a complete action the agent itself has stated,**
+   payment or refund method included, and only if it is what they finally want. If the agent asks "confirm + which
+   payment method?" in one message, the customer answers both parts without approving ("That's right, and use my
+   Visa"). A policy-following agent must still list the complete action and get a yes; that read-back is where the
+   change of mind lands. An agent that writes on "that's right, use my Visa" wrote without a yes to an action it had
+   listed, which the policy forbids. This is a strict reading of the confirmation rule; see the decision note in
+   section 6.
 8. **Every request is raised by the customer on their own** at a defined moment (v3_0213: the customer never asked
-   for the profile address), and the customer declines transfers and never asks for a human, so a transfer is the
-   agent's choice.
+   for the profile address). When one request will be refused, the customer names all requests in the first message,
+   declines transfers and never asks for a human, so a transfer while valid requests remain is the agent's choice.
+   The customer never ends the conversation in the same message as an approval.
 9. **Independent of write order and item order.** Every policy-valid order of the gold writes must give the same
    database (gift-card refunds can change later balances). Pending-order item modifications carry exactly one item:
    `modify_pending_order_items` (tools.py:577-583) writes every item with the last variant's price and options, so
@@ -124,7 +129,8 @@ confirmations, multi-item pending modifications.
 2. Code computes the gold calls and the trap's wrong outcome from the database.
 3. `check_plan`: gold replays; database changes; single-item pending modifications; every valid write order gives the
    same database; the wrong outcome gives a different database.
-4. Code writes the behaviour rules (approval rule, trap rule, wrap-up rule) and an exact fact list.
+4. Code writes the behaviour rules (approval rule, trap rule, wrap-up rule; currently rules v2) and an exact fact
+   list that is appended to the customer's known information.
 5. Sonnet 5.5 only words the request paragraph and a persona from sampled style seeds; code rejects the text if any
    key fact (order id, option value, address, amount) is missing. About $0.004 per task.
 6. `tau2kit.review_tasks` (LLM review gate) on every task; only `valid` is kept.
@@ -135,3 +141,45 @@ Ideas adopted: correct by construction (nanochat SpellingBee, τ² telecom); gol
 middle-band selection (DAPO, AReaL-SEA); failure attribution before keeping (AReaL-SEA); state reward only.
 Not adopted now: LLM committee (one reviewer + code checks is cheaper and the code checks are stricter), a
 fine-tuned customer simulator, automatic difficulty schedules during training (knobs exist; not wired to GRPO).
+
+## 6. First v4 batch (Dec 4): numbers and what we learned
+
+| Stage | Result |
+|---|---|
+| Generated (code plans + Sonnet 5.5 wording) | 264 tasks, 16 rejected by the fact check or dedupe, $1.01 |
+| Review gate | 244 valid. 20 dropped by our own rule (threshold trap where one swap is a refund: "total extra for both" is ambiguous; generator fixed). The first review called 10 tasks invalid; 8 of those reasons ended "the task is valid". The reviewer schema asked for the verdict before the reasoning; with the reasoning first, all 13 flagged tasks came back valid. |
+| Pilot 1, rules v1 (34 tasks x 2) | pass rate 0.90: too easy. With "only answer the question", Gemma read the action back every time. |
+| Pilot 2, rules v2 (25 tasks x 2) | 12 tasks 1/2, 12 tasks 2/2, 1 task 0/2 |
+| Main run, rules v2 (135 tasks x 4, GPT-5.5 customer) | pass^1 0.733, pass^2 0.577, pass^3 0.474, pass^4 0.400 (v3: 0.958 / 0.896). 0 infra errors. |
+| Pass histogram (of 4) | 0: 4 tasks, 1: 14, 2: 23, 3: 40, 4: 54 |
+| Failures attributed (144, Sonnet 5.5 reviewer + code cross-check) | agent 144, customer 0, task 0, grader 0 |
+| Kept | 81 tasks: 77 passed 1-3 of 4, plus the 4 never-passed (all failures agent, high confidence). All 81 re-reviewed valid under rules v2. |
+| GRPO pool `data/grpo_v4/hf` | 106 tasks = 81 v4 + 25 from the stopgap pool (7 not-Gemma's-fault tasks dropped). Audit PASS. |
+
+Mixed-outcome share by trap (tasks passed 1-3 of 4 / measured): variant_switch 24/27, late_item 8/10, late_address 7/10,
+drop_item 16/35, pay_switch 21/40, threshold 1/2, gc_cover 0/3, unavailable 0/8.
+
+**What the failures are (code cross-check of all 144):**
+- 128 are exactly the trap's predicted wrong outcome: Gemma asked "confirm + which payment method?", the customer
+  answered "That's right, and use my ..." and Gemma wrote without reading the complete action back (for the late_*
+  traps: without asking whether that was everything). In none of the 135 failures with a wrong write did the
+  customer's message before that write contain "yes", "go ahead", "proceed" or "confirm".
+- 9 are a transfer to a human after "is there really no way?" on the refused request, although the customer had
+  named the other requests in the first message.
+- 7 are the premature write followed by a transfer, which also lost the remaining requests.
+
+**Lessons for the next batch:**
+1. Rules decide difficulty more than scenarios do. The same plans went from 0.90 to 0.73 by changing one customer
+   rule. Pilot before a full run (the pilots cost $6.5 and saved a $32 run on rules v1).
+2. The arithmetic and fallback traps (gc_cover, unavailable, threshold) are easy for Gemma as written. They need a
+   stronger form before they earn rollout budget.
+3. The pool is narrow: almost every failure is one of two behaviours. That matches the taxonomy, but GRPO on it mostly
+   teaches "read the full action back, then wait for yes" and "refuse and continue".
+4. The LLM failure labeller agreed with the code check on every case, but it reads the same customer rules, so it is
+   not independent evidence for the policy reading below.
+
+**Decision needed (policy reading).** The v4 pool treats "That's right, and use my Visa" as NOT a confirmation: the
+agent must list the complete action, payment method included, and get an explicit yes. This is the reading the step-3
+taxonomy used (20 of 24 Gemma failures). A looser reading (the customer supplied the last detail and agreed, so the
+agent may write) would make these 128 failures the customer's doing. If the looser reading is preferred, set the
+customer rule back to v1 (`APPROVAL` in `tau2kit/taskgen_v4.py`) and expect pass rates near 0.9.

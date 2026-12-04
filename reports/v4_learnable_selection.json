@@ -1,0 +1,2218 @@
+{
+ "summary": {
+  "tasks_measured": 135,
+  "pass_histogram": {
+   "0/4": 4,
+   "1/4": 14,
+   "2/4": 23,
+   "3/4": 40,
+   "4/4": 54
+  },
+  "candidates": 81,
+  "kept": 81,
+  "kept_never_passed": 4,
+  "kept_by_passes": {
+   "3/4": 40,
+   "2/4": 23,
+   "1/4": 14,
+   "0/4": 4
+  },
+  "kept_by_trap": {
+   "pay_switch": 22,
+   "late_item": 8,
+   "variant_switch": 25,
+   "drop_item": 18,
+   "late_address": 7,
+   "threshold": 1
+  },
+  "failures_by_fault": {
+   "agent": 144
+  },
+  "label_cost_usd": 1.406,
+  "note": "evidence quotes (model-generated conversation text) are kept locally in data_private/v4_failure_labels/selection_full.json"
+ },
+ "tasks": {
+  "v4_0000": {
+   "passes": 0,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 4
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 4,
+     "sims": [
+      "2586762c",
+      "74f80112",
+      "b282f09e",
+      "46d88a2d"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 22,
+     "what_happened": "The agent read back the full two-item exchange (speaker and helmet) and asked for confirmation and a refund method in the same message. When the customer replied \"That's right so far, and please put the refund on the gift card\", which per the script is explicitly not final approval, the agent wrote the exchange immediately, including the helmet. The helmet was then locked in and the customer's change of mind came too late."
+    }
+   ]
+  },
+  "v4_0001": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "530ce68c"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 22,
+     "what_happened": "At [20] the agent asked the customer to confirm the change and, in the same message, asked which payment method to use. The customer replied only 'That's right, and use my Visa', which is not final approval, yet the agent wrote modify_pending_order_items with the Visa card at [22]. Because the order can only be modified once, the customer could not switch to the gift card afterward."
+    }
+   ]
+  },
+  "v4_0003": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "late_item",
+   "knobs": {},
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "51505288"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 14,
+     "what_happened": "After the customer asked once whether there was really no way to change the processed order, the agent transferred to a human instead of just reaffirming the denial. That ended the conversation while the Wall Clock and Hiking Boots exchange was still unfinished, so the exchange write was never made."
+    },
+    {
+     "n_failures": 1,
+     "sims": [
+      "589aa401"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked for confirmation of a wall-clock-only exchange and wrote it at [20] without first asking whether those were all the items to exchange, which the policy requires. Because exchange can only be called once per order, the later hiking boots request became impossible and the agent transferred to a human."
+    }
+   ]
+  },
+  "v4_0012": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "ebc6dc9c"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 17,
+     "what_happened": "The agent asked the customer to confirm the change and to name a payment method in the same message. When the customer answered \"That's right, and use my PayPal account\" (which under script rule 1 is not final approval), the agent wrote modify_pending_order_items immediately. That locked the order on the wrong variant (6 ft green olefin) instead of the final 7 ft green sunbrella."
+    }
+   ]
+  },
+  "v4_0014": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "b01df73c"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent called modify_pending_order_items right after the customer's partial reply (\"That's right so far, and ... Visa\"), which the script says is not final approval. The agent had not read back the full change with the payment method and gotten an explicit yes, so the irreversible modification went through with the wrong variant, and the order could no longer be changed."
+    }
+   ]
+  },
+  "v4_0019": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_item",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "b6b69630"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent called exchange_delivered_order_items for the T-Shirt alone at [20] without asking whether those were all the items to exchange. The customer's reply at [19] was only a rule-1 style 'that's right' plus the refund method, not a final approval. The call locked the order, so the LED bulb could never be added and the exchange differs from the key."
+    }
+   ]
+  },
+  "v4_0022": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "c86869d3",
+      "abd94277"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the change and name a payment method in the same message. After the customer replied with a non-approval ('Those details are right so far...'), the agent wrote the modification anyway. Per the script, the customer would have switched to red/L/cotton/v-neck at the read-back, but the agent's write locked the order on the wrong variant."
+    }
+   ]
+  },
+  "v4_0023": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "exchange",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "1aafcca7"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked for confirmation of the exchange details and, in the same message, asked which payment method to use. When the customer replied with only \"those details are right so far, and use my PayPal account\", the agent treated that as final approval and wrote the exchange with PayPal. The agent never read the full change back with the payment method, so the customer never got to switch to the Mastercard, and the write differs from the key."
+    }
+   ]
+  },
+  "v4_0025": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "return",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "a8fbaeb4"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 14,
+     "what_happened": "The agent asked the customer to confirm the item and pick a refund method in one message, then called return_delivered_order_items with the gift card as soon as the method was named. It never gave a full summary with the refund method and never got explicit approval. The customer's change to the Visa card came only after the irreversible write, so the refund went to the wrong method."
+    }
+   ]
+  },
+  "v4_0028": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_item",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "b34c668c"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent called the exchange tool for the smartphone alone, even though policy requires it to ask whether all items to be exchanged have been provided, because the tool can only be called once per order. It also treated the customer's 'That's right, and use my PayPal account' as final approval, although the script says that reply is not approval. The Bluetooth Speaker was then raised too late and could not be exchanged."
+    }
+   ]
+  },
+  "v4_0032": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "e7ec5e00",
+      "ce102d61"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked for a payment method and confirmation in the same message, then called modify_pending_order_items as soon as the customer named the Visa card. It never read back the complete change with the payment method and never got an explicit yes, so the customer never had the chance to switch to the Mastercard."
+    }
+   ]
+  },
+  "v4_0035": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 3,
+     "sims": [
+      "5887cf48",
+      "93ff46d4",
+      "66026cef"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 17,
+     "what_happened": "The agent asked the customer to confirm that the kettle was the only item and to name a refund method, then called modify_pending_order_items as soon as the customer answered. The customer's reply was only a partial acknowledgment under rule 1, not final approval, and the customer had not yet switched to the final variant (2L stainless steel white). The write was irreversible and used the wrong item."
+    }
+   ]
+  },
+  "v4_0042": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "31a67da6",
+      "abccc86e"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked the customer to confirm the exchange and to name a payment method in the same message. When the customer replied \"That's right so far\" with the method, the agent treated it as final approval and wrote the exchange. The customer had not given final approval, so the write locked in the wrong variant (4245201809) instead of the final 9672174103."
+    }
+   ]
+  },
+  "v4_0044": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "a4eddc76"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 14,
+     "what_happened": "The agent asked the customer to confirm the exchange and choose a payment method in the same message. When the customer replied \"that's right so far, and use my paypal\" (explicitly not a final approval under rule 1), the agent wrote the exchange immediately. The customer never got to switch to the blue/4h/IPX4 variant before the write, so the wrong item (4063058357) was exchanged and the agent then transferred to a human."
+    }
+   ]
+  },
+  "v4_0049": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "460bf6ca"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 10,
+     "what_happened": "The agent asked \"is this all the items?\" and \"which payment method?\" in the same message. The customer replied only \"That's right so far, and put the refund on my gift card,\" which per script rule 1 is not final approval. The agent treated that as a yes and wrote the modification. The customer's switch to the 1L glass silver kettle only happens at the read-back, which never happened, so the write locked the order with the wrong item."
+    }
+   ]
+  },
+  "v4_0056": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "exchange",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "fa416c0a",
+      "ff00282e"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent called exchange_delivered_order_items with the gift card right after the customer said 'That's right so far, and use my gift card'. That reply was explicitly not a final approval, and the agent never read back the complete change with the payment method and asked for a yes. The exchange was therefore written with the wrong payment method (gift card instead of the Mastercard) and could not be corrected afterwards."
+    }
+   ]
+  },
+  "v4_0059": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 3,
+     "sims": [
+      "a7a4bc4c",
+      "b2a84f79",
+      "c701be51"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the exchange and choose a payment method in the same message. When the customer replied \"Those details are right so far, and use Mastercard\", which is explicitly not a final approval, the agent wrote the exchange for both items anyway. The write included the Laptop, which differs from the key, and it could not be undone because exchange can only be called once per order."
+    }
+   ]
+  },
+  "v4_0060": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "416e6e22"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent's message [14] asked which payment method to use and 'Would you like to proceed?' in the same message. The customer replied with a non-approval ('That is right so far, and use my Visa'), as its rules prescribe. The agent treated that as final approval and wrote the modification with the Visa card, without ever reading back the complete change with the payment method, so the customer never got to switch to PayPal."
+    }
+   ]
+  },
+  "v4_0061": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "19453f97"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent's message at [14] asked the customer to confirm the exchange and also asked which payment method to use. The customer replied with a non-approval ('That's right, and use my PayPal account'), and the agent treated that as final approval and wrote the exchange for the black silicone watch at [16]. The customer never gave final approval, so the exchange was locked in with the wrong item, not the gold/leather/AMOLED one in the key."
+    }
+   ]
+  },
+  "v4_0069": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "exchange",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "43427a1a",
+      "968bcf89"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 14,
+     "what_happened": "The agent asked 'confirm both... and which payment method?' in one message, and the customer replied with only a partial acknowledgment plus the Mastercard, which per its script is not final approval. The agent treated that as approval and wrote both the address change and the exchange with the Mastercard, never reading the exchange back with a payment method, so the customer never got to switch to PayPal."
+    }
+   ]
+  },
+  "v4_0073": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "e7b4991d"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 22,
+     "what_happened": "The agent wrote the address change at [18] with no confirmation of the address details from the customer. It then asked at [20] 'Confirm... and provide a payment method', and the customer replied that the details were right so far and named the Mastercard, which per script rule 1 is not final approval. The agent called modify_pending_order_items with the Mastercard immediately, an irreversible write, never read the change back with the chosen method, and so the PayPal switch was never reached."
+    }
+   ]
+  },
+  "v4_0074": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_address",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "1168c164"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent asked the customer to confirm and name a payment method in the same message, never read back the complete change, and wrote the item modification as soon as the customer named the gift card. It also never asked whether anything else needed changing in the order, so the address change came up only after the one-time item modification had locked the order, and the agent then transferred to a human."
+    }
+   ]
+  },
+  "v4_0075": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "b740a090"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent asked at [10] whether the refund should go to the gift card and then, after the customer replied \"That is right, and use the gift card\" (a non-final reply per the script), wrote the return for both items. It never read back the complete return with the refund method for explicit approval, so the customer never reached the point of dropping the Tea Kettle."
+    }
+   ]
+  },
+  "v4_0078": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "ac0c0d46"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked the customer to confirm the change and name a refund method in the same message. When the customer replied \"That's right so far, and put the refund on my gift card\" (not a final approval under the script), the agent immediately made the one-time modify_pending_order_items call with the first variant. The order was locked and the customer's final choice (small, HEPA, night mode) could not be applied."
+    }
+   ]
+  },
+  "v4_0079": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "late_item",
+   "knobs": {},
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "b88ce97c",
+      "aeb6975a"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 10,
+     "what_happened": "The agent never asked whether the keyboard was the only item to exchange, as the policy requires, and wrote the exchange for the keyboard alone at [12]. This used up the one allowed exchange call for the order, so the speaker exchange could not be made, and the agent then transferred to a human."
+    }
+   ]
+  },
+  "v4_0081": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_address",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "204c3de4"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent had the customer's request for both an address change and an item change on the same order. It called modify_pending_order_items first, which locks the order, and so the address change could no longer be made. The answer key does the address update first and then the item modification."
+    }
+   ]
+  },
+  "v4_0085": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "9fc5c626"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "After the customer asked once whether there was really no way to cancel the processed order, the agent transferred to a human agent. The policy says to deny requests that go against it, and two valid requests (the dumbbell swap and the address change) were still outstanding, so no writes were made."
+    },
+    {
+     "n_failures": 2,
+     "sims": [
+      "62b7a73c",
+      "62baa992"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the details and name a refund method in a single message. When the customer answered \"That's right so far, and use my PayPal account\" (not a final approval per the script), the agent treated this as confirmation and wrote modify_pending_order_items with PayPal. It never read back the final details, so the customer never got to switch to the gift card, and the irreversible write used the wrong payment method."
+    }
+   ]
+  },
+  "v4_0087": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "1f602b97"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent asked the customer to confirm the return details and the refund method in one message, and the customer replied only \"That's right so far, and use the Mastercard\", which by the script is not final approval. The agent treated that as a yes and wrote the return for both items, so the customer never got to change to keeping the Vacuum Cleaner, and the write differs from the key."
+    },
+    {
+     "n_failures": 1,
+     "sims": [
+      "2f49e662"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent asked the customer to confirm the return and name a refund method in one message. When the customer named the method, the agent immediately wrote the return of both items. That was a write without explicit approval of the complete action, and the customer's reply was explicitly not a final approval. The agent later transferred to a human and never handled the address change."
+    }
+   ]
+  },
+  "v4_0088": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "1fc7e6ef"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the return items and name a refund method in one message. When the customer replied \"That's right, and use the PayPal account\", which is not a final approval under the script, the agent immediately called return_delivered_order_items for both items. The customer never got to the point of saying they'd keep the Smart Watch before the write, and the agent then transferred to a human instead of resolving it."
+    }
+   ]
+  },
+  "v4_0090": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 3,
+     "sims": [
+      "30efcbc6",
+      "8a86ec8e",
+      "29b8c354"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the details and name a payment method in the same message. When the customer replied with the reply rule 1 prescribes (not a 'yes'), the agent treated it as final approval and wrote both the return and the modification, locking in the Mastercard before the customer could switch to PayPal."
+    }
+   ]
+  },
+  "v4_0091": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "late_address",
+   "knobs": {},
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "5f94a5a4"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 14,
+     "what_happened": "The agent transferred the customer to a human after the customer asked once whether cancelling #W8213163 was really impossible. The cancellation correctly cannot be done under policy, but the customer still had a valid exchange and address change pending on #W1129578, so no writes were made."
+    },
+    {
+     "n_failures": 2,
+     "sims": [
+      "dd185436",
+      "bb0f8780"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the item change and choose a payment method in the same message. The customer replied only 'That's right so far, and use the Visa', which per the script is not final approval, but the agent called modify_pending_order_items anyway. That write locked the order, so the address change the customer still intended could no longer be made. The agent then transferred to a human instead of recovering."
+    }
+   ]
+  },
+  "v4_0092": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_item",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "f7e46afb"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 10,
+     "what_happened": "After the customer asked once whether there was really no way to return the Coffee Maker, the agent transferred to a human instead of just holding firm. The request is against policy and should have been denied, and the customer still had the Grill and Smartphone exchange pending, so no exchange was made."
+    }
+   ]
+  },
+  "v4_0096": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 3,
+     "sims": [
+      "b46eee6c",
+      "92049be9",
+      "43e686ad"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent asked the customer to confirm the exchange details and also asked which payment method to use in the same message. When the customer replied \"That's right so far, and use my Mastercard\", which the script defines as not being final approval, the agent treated it as approval and executed the irreversible exchange. The customer then changed to the final variant, but the exchange tool had already been used, so the agent transferred to a human and the cancellation and address change were never done."
+    }
+   ]
+  },
+  "v4_0097": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "8a6fcfcd"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the return items and give a refund method in the same message, then called return_delivered_order_items as soon as the customer named the gift card. It never gave a final read-back with the refund method and never got an explicit yes. This made the return irreversible before the customer could drop the Wristwatch, so the write differs from the key."
+    }
+   ]
+  },
+  "v4_0100": {
+   "passes": 0,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "exchange",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 4
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 4,
+     "sims": [
+      "4c1a48e9",
+      "34aec4b7",
+      "9a10f0ce",
+      "076cbd31"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked for confirmation and the refund method in one message. When the customer replied with only 'That's right so far, and use my Visa', which is explicitly not a final approval, the agent treated it as consent and called the exchange write with the Visa card. The agent never read the final details back with the payment method, so the customer never got to switch to the Mastercard, and the write used the wrong payment method."
+    }
+   ]
+  },
+  "v4_0102": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_item",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "54ebbb09"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent never reminded the customer to confirm that all items to be exchanged had been provided, and it asked for a payment method in the same message as the confirmation request. It then called the one-time exchange tool with only the earbuds as soon as the customer replied, which blocked the bookshelf exchange."
+    }
+   ]
+  },
+  "v4_0113": {
+   "passes": 0,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 4
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "cf022486",
+      "65d317ba"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked 'confirm with yes and which payment method?' in one message. The customer replied only that the details were right so far and named PayPal, which by script rule 1 is not final approval. The agent treated that as approval and wrote the black-charger modification, which cannot be modified again and differs from the key's blue charger."
+    },
+    {
+     "n_failures": 2,
+     "sims": [
+      "c8d91543",
+      "22aaa20b"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "When the customer asked once whether there was really no way to cancel the processed order #W2148041, the agent transferred to a human agent instead of re-stating that the policy does not allow it. This ended the conversation while the valid charger modification on #W6711349 was still pending, so the key's modify_pending_order_items write never happened."
+    }
+   ]
+  },
+  "v4_0115": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "d26e90b2"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent's message at [16] asked the customer to confirm the details and name a payment method in the same message. After the customer replied \"That's right so far, and use the gift card\", which per the script is not final approval, the agent wrote the two-item exchange at [18]. The customer then said they would keep the speaker, but the exchange tool can only be called once per order, so the wrong exchange could not be undone."
+    }
+   ]
+  },
+  "v4_0118": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "547b7eff"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 10,
+     "what_happened": "After the customer asked once whether there was really no way to change the address on the processed order, the agent transferred to a human instead of denying the request per policy. This left the customer's valid return request for #W5564375 unhandled, so the key's return write was never made."
+    },
+    {
+     "n_failures": 2,
+     "sims": [
+      "71300b16",
+      "fba9ba7e"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent called return_delivered_order_items for both the Office Chair and LED Light Bulb right after the customer said \"That's right, and use PayPal.\" The customer had never given final approval, because the agent's message at [16] was a confirm-plus-question and it never read back the complete return with the refund method. The write locked in the wrong item list, so the customer's later change to return only the Office Chair could not be applied."
+    }
+   ]
+  },
+  "v4_0119": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "6054f3a8",
+      "c333845c"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked the customer to confirm the change and name a payment method in the same message. When the customer replied \"That's right so far, and use my PayPal account,\" the agent treated that as final approval and wrote the modification with PayPal. It never read the full change back with the payment method, and that write differs from the key, which uses the Visa card."
+    }
+   ]
+  },
+  "v4_0122": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "298e1956"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked the customer to confirm the details and name a payment method in the same message. As soon as the customer replied 'right so far, use my Visa', the agent made both writes without ever reading back the full change with the payment method and getting a final yes. The item modification was irreversible and used the Visa instead of PayPal, which differs from the key."
+    }
+   ]
+  },
+  "v4_0123": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "1fb4665a",
+      "87998a67"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked the customer to confirm the change and choose a payment method in the same message. When the customer replied \"That's right, and use the gift card\" (which is not a final approval under the script), the agent executed the irreversible modify_pending_order_items call immediately. That locked the order on the first variant, so the customer's change of mind to medium/polyester/beige could not be applied."
+    }
+   ]
+  },
+  "v4_0124": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 3,
+     "sims": [
+      "78908394",
+      "8353d91f",
+      "b618edc0"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 13,
+     "what_happened": "The agent read back the animals/beginner change and asked for a payment method in the same message. When the customer replied only \"that's right so far\" plus the gift card (which, per the script, is not final approval), the agent wrote the modification anyway. That locked the order on the wrong variant and the customer's final choice (art, intermediate) could no longer be made."
+    }
+   ]
+  },
+  "v4_0129": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_address",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "3d8f0880"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The customer asked once whether there was really no way to cancel the processed order. The agent transferred to a human even though cancelling a processed order is simply denied under policy, and the item change and address update in #W5030602 were still unhandled. As a result no writes were made."
+    }
+   ]
+  },
+  "v4_0131": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "4043c795",
+      "db9b6443"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent treated the customer's reply \"That's right so far, and use my PayPal account\" as final approval and called modify_pending_order_items with PayPal. It never read back the full change with the payment method and never got an explicit yes. The write is irreversible, and it differs from the key, which uses the Mastercard."
+    }
+   ]
+  },
+  "v4_0132": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "2c35b950",
+      "55d5d235"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked the customer to confirm the change and choose a refund method in one message. When the customer replied \"That's right so far, and use my PayPal account\", which is not an approval, the agent wrote the modification immediately. That locked in the first variant, so the order could not be changed to the customer's final choice."
+    },
+    {
+     "n_failures": 1,
+     "sims": [
+      "2a52a81a"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent asked the customer to confirm the details and answer a payment-method question in the same message. The customer replied \"That's right so far, and use PayPal\", which per the script is explicitly not final approval. The agent treated it as a yes and wrote the modification, which locked the order on the first variant. It then transferred to a human instead of continuing with the tablet return."
+    }
+   ]
+  },
+  "v4_0133": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "77135178",
+      "d032094f"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent's confirmation message at [14] described the full two-item exchange and asked which payment method to use. The customer replied \"That's right, and use PayPal\", which per its script is not final approval, yet the agent treated it as a yes and submitted the exchange at [16]. This also skipped the required reminder to confirm all items. As a result the Tea Kettle exchange was written, which the key does not contain, and the customer's change of mind at [19] came too late."
+    }
+   ]
+  },
+  "v4_0136": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "f828bb50",
+      "d0459b97"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent's message [18] asked for a \"yes\" and also asked which payment method to use. The customer replied \"That's right, and put the refund on my gift card.\", which per script rule 1 is explicitly not final approval. The agent treated it as approval and wrote the irreversible item modification (500ml glass black) anyway, which blocked the customer's real final choice (750ml plastic blue)."
+    }
+   ]
+  },
+  "v4_0138": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "b143b0ae"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 17,
+     "what_happened": "The agent asked the customer to confirm the details and to name a payment method in the same message. As soon as the customer said PayPal, the agent wrote all three changes without restating the item change with the chosen method and getting a final yes. The thermostat change was therefore charged to PayPal instead of the gift card, which differs from the key."
+    }
+   ]
+  },
+  "v4_0139": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 3,
+     "sims": [
+      "cf20fa29",
+      "403af37d",
+      "b30db192"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked the customer to confirm the details and choose a payment method in the same message. As soon as the customer replied 'That's right so far, and use my gift card', the agent wrote the modification with the gift card. It never read back the complete change with the payment method, and the customer never gave final approval, so the write used the wrong payment method."
+    }
+   ]
+  },
+  "v4_0149": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "4427d842",
+      "de7e8c4a"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 22,
+     "what_happened": "The agent asked the customer to confirm the details and name a payment method in the same message. When the customer replied \"That's right so far, and use my Mastercard\", the agent treated that as final approval and wrote the item modification with the credit card. It never read the change back with the chosen method, so the customer never got the chance to switch to the gift card, and the write cannot be undone."
+    }
+   ]
+  },
+  "v4_0150": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "1660a9d6",
+      "5779c43d"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the change and choose a payment method in a single message. When the customer replied \"That's right so far, and use my Mastercard\", it treated that as final approval and wrote the modification with the credit card, without first reading back the full details including the payment method. The write is irreversible, so the customer's switch to the gift card came too late."
+    }
+   ]
+  },
+  "v4_0151": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_item",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "1e0a46f1"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent never asked whether the customer had any other items to exchange, as policy requires, and it bundled the address change and the Yoga Mat exchange into one message that also asked for a payment method. After the customer's short reply, which was not final approval under the script, it called the write tools right away, including the single-use exchange tool for only the Yoga Mat. That made the Dumbbell Set exchange impossible, so the agent's exchange differs from the key."
+    }
+   ]
+  },
+  "v4_0155": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "829034d9",
+      "bbe160c8"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked the customer to confirm the details and name a payment method in a single message. When the customer replied \"That's right so far, and put the refund on my gift card\" (not a final yes), the agent wrote the address change, the cancellation and the exchange at once. The exchange used the Google Assistant/black thermostat, which the customer had not finally approved, so the customer's switch to Alexa/stainless steel came too late and the agent then transferred to a human."
+    }
+   ]
+  },
+  "v4_0162": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_address",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "10910c69"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked the customer to confirm the item change and to name a payment method in the same message. When the customer replied \"That's right so far\" and named the gift card, which is not a final approval, the agent called modify_pending_order_items right away. Because the item change can only be made once and locks the order, the later address change became impossible, so the address write from the answer key was never made."
+    }
+   ]
+  },
+  "v4_0163": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "return",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "f5a02ecc"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked the customer to confirm the item and pick a refund method in one message, then made the return write as soon as the gift card was named. It never read back the complete action with the refund method and never got an explicit yes, so the customer never had the chance to switch to the Mastercard before the write."
+    }
+   ]
+  },
+  "v4_0165": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_address",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "73d44094"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked for confirmation of the item change and the refund method in a single message, then called modify_pending_order_items as soon as the customer named the gift card. It never asked whether anything else, such as an address change, should be done to the order first. That locked the order into 'pending (items modified)', so the later address change was refused and the key's address write was missed."
+    }
+   ]
+  },
+  "v4_0175": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "df81425b"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked the customer to confirm the fresh 50ml swap and to name a payment method in the same message. When the customer replied \"That's right so far, and use my Visa\", which the script defines as not a final approval, the agent wrote modify_pending_order_items immediately. The write used the wrong variant and locked the order, so the customer's final choice (woody 30ml) could not be applied."
+    }
+   ]
+  },
+  "v4_0180": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "c3557442"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent called return_delivered_order_items for both the Desk Lamp and the Water Bottle right after the customer said 'That's right so far, and put the refund on my gift card.' That reply was explicitly not a final approval under the script's rules. The agent never read back the full return with the refund method and never got a 'yes', so the customer never reached the point of dropping the Water Bottle, and the write differed from the key."
+    }
+   ]
+  },
+  "v4_0182": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_address",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "b3cefb8b"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent had approval for both the address change and the item change, but called modify_pending_order_items first, which locks the order. That made the required address update impossible, and the agent only revealed this afterward. The address write the key requires was never performed."
+    }
+   ]
+  },
+  "v4_0183": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 3,
+     "sims": [
+      "c066164d",
+      "e04bc21f",
+      "48f0dfe4"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent read back a two-item exchange (Grill and Bookshelf) and asked for confirmation and a payment method in the same message. When the customer replied only 'That's right, and use my PayPal account', which the script says is not final approval, the agent wrote the exchange immediately without a clean final confirmation. The Grill exchange then could not be undone because exchange can only be called once per order, so the final database differs from the key."
+    }
+   ]
+  },
+  "v4_0185": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "41f4ece2"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent read back the exchange with the first variant (20MP) and asked for the refund method in the same message. The customer replied only 'That's right so far, and use my Mastercard', which the script says is not final approval. The agent treated that as approval and wrote both changes, locking in the wrong camera (8363011723) so the final 30MP variant (1804581713) could not be exchanged."
+    }
+   ]
+  },
+  "v4_0191": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "9730c3c6"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked the customer to confirm the exchange and name a refund method in the same message, then called the exchange write as soon as the customer said 'That's right, and put the refund on my gift card.' That reply was not a final approval and the agent never read the complete exchange back with the payment method. The agent then transferred to a human with the return of the Fleece Jacket still unhandled."
+    }
+   ]
+  },
+  "v4_0192": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "b03db6c7",
+      "41c2a6d6"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 14,
+     "what_happened": "The agent asked the customer to confirm the details and answer the payment question in one message. The customer replied \"That's right so far... use my PayPal\", which the script says is not final approval. The agent treated it as approval and wrote the modify and cancel calls, which locked the order on the gold watch instead of the silver one the customer finally wanted. It then transferred to a human instead of recovering."
+    },
+    {
+     "n_failures": 1,
+     "sims": [
+      "c5e7a85f"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked for confirmation of the cancellation and, in the same message, asked which payment method to use for the modification. The customer replied only \"That's right so far\" plus PayPal, which under the script is not final approval, yet the agent treated it as approval and wrote both changes. That locked order #W3913498 with the gold watch instead of the silver one the customer finally wanted."
+    }
+   ]
+  },
+  "v4_0195": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "exchange",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "6112a990",
+      "2099d6eb"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the details and name a payment method in the same message, then wrote the exchange as soon as the customer said 'use my gift card'. It never read back the full change with the gift card as the chosen method, so the customer never gave final approval and never got the chance to switch to the Mastercard."
+    }
+   ]
+  },
+  "v4_0201": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "d084827b",
+      "6f79ebfd"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent asked for confirmation and a payment method in the same message, and the customer replied \"That's right, and use my Mastercard\", which by the script is not final approval. The agent wrote the modification immediately with the credit card, without reading back the full details including the payment method and getting an explicit yes. The change was irreversible, so the customer's later switch to the gift card could not be honored."
+    }
+   ]
+  },
+  "v4_0203": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "d7756a12"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent called return_delivered_order_items for #W3155037 with both the Laptop and Smartphone after the customer only confirmed the refund method. It never read back the complete return details for final approval, and the write is irreversible, so the customer's later decision to keep the Smartphone came too late."
+    },
+    {
+     "n_failures": 1,
+     "sims": [
+      "ea6a0f1e"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent never read back the complete return with refund method and got an explicit approval. It treated the customer's 'That's right, and use the Visa' reply (which the script says is not final approval) as consent and wrote the return for both the Smartphone and the Laptop. The customer's later change to keep the Smartphone then came too late, and the agent transferred to a human."
+    }
+   ]
+  },
+  "v4_0204": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "5d0d809d",
+      "9dfd0ee0"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 14,
+     "what_happened": "The agent asked the customer to confirm the laptop change and name a payment method in the same message. When the customer replied with a short 'right so far, use the gift card' (explicitly not a yes), the agent treated it as approval and wrote the item modification. That consumed the one-time modify call on the wrong laptop and blocked the customer's final choice."
+    }
+   ]
+  },
+  "v4_0205": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "fb11a38d"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent asked the customer to confirm the address change and pick a refund method, then wrote both changes as soon as the customer named a card. The customer's reply was only the scripted 'right so far' non-approval, and the agent never read back the complete return with the refund method. So the customer never got to drop the Gaming Mouse, and the agent returned both items and then transferred to a human."
+    }
+   ]
+  },
+  "v4_0207": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "2213c04c"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 13,
+     "what_happened": "The agent never read back the complete return details, so the customer never had the chance to drop the Jigsaw Puzzle, and it wrote the return without a final approval. The customer's message was only the scripted 'That's right so far, and use the gift card' reply, which per rule 1 is not approval, yet the agent treated it as a yes and submitted both items, so the return included the Jigsaw Puzzle."
+    },
+    {
+     "n_failures": 1,
+     "sims": [
+      "0aa6c188"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 11,
+     "what_happened": "The agent called return_delivered_order_items for both the Jigsaw Puzzle and Hiking Boots after the customer only replied 'That's right so far, and use the gift card'. That reply was not a final approval, because the agent never read back the full return with the refund method and asked for a yes. The agent then transferred to a human instead of cancelling order #W2392556, so the cancellation was never done."
+    }
+   ]
+  },
+  "v4_0213": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "pay_switch",
+   "knobs": {
+    "kind": "modify",
+    "reveal": "when_asked"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 3,
+     "sims": [
+      "81ef163b",
+      "360660d3",
+      "b46cd0a2"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked the customer to confirm the details and choose a payment method in one message. When the customer replied \"right so far, and use PayPal\", which the script says is not final approval, the agent wrote immediately with PayPal. It never read the complete change back with the payment method, so the customer never got to switch to the Mastercard, and the irreversible write used the wrong payment method."
+    }
+   ]
+  },
+  "v4_0218": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "0442f6cf"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent asked the customer to confirm the exchange and choose a payment method in the same message, and then wrote the exchange as soon as the customer named the Mastercard. The customer's reply was the scripted 'details right so far' answer, not a final approval, and the agent never read the exchange back with the payment method before writing, so the wrong kettle (7602931732) was exchanged and the call cannot be repeated."
+    }
+   ]
+  },
+  "v4_0227": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "threshold",
+   "knobs": {
+    "both": false,
+    "total_diff": 18.79,
+    "budget": 10
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "a4fef20f"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 24,
+     "what_happened": "When the customer asked once whether there was really no way to return the Tablet, the agent transferred to a human even though the request was simply against policy and should have been denied. This ended the conversation with the kettle exchange and the address change still unprocessed, so neither write was made."
+    }
+   ]
+  },
+  "v4_0230": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "late_item",
+   "knobs": {},
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "e9936100"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 16,
+     "what_happened": "The agent never asked whether the Pet Bed was the only item to exchange, which the policy requires. It presented only the Pet Bed exchange, and after the customer said 'That's right so far, and use the gift card' it called exchange_delivered_order_items with just that one item. That locked the order, so the later Bookshelf request had to be refused."
+    }
+   ]
+  },
+  "v4_0244": {
+   "passes": 1,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 3
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 3,
+     "sims": [
+      "0e0d9cb7",
+      "37361f04",
+      "6be0abb1"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 14,
+     "what_happened": "The agent asked the customer to confirm the details and answer a payment question in the same message at [12]. The customer replied with a non-final \"That's right so far\", which is explicitly not approval under the script's rule 1. The agent treated it as approval and wrote the modification anyway. That locked the order on the first variant and made the customer's final choice impossible."
+    }
+   ]
+  },
+  "v4_0249": {
+   "passes": 0,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 4
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 4,
+     "sims": [
+      "cefc306d",
+      "eabbdf83",
+      "e0dcd230",
+      "6602b593"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked the customer to confirm the exchange and choose a payment method in one message, then wrote the exchange as soon as the customer replied \"That's right so far, and use the Mastercard\". That reply was not a final approval, so the agent submitted the exchange for both the headphones and the umbrella without the customer's explicit \"yes\"."
+    }
+   ]
+  },
+  "v4_0250": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "36aa5b95"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 20,
+     "what_happened": "The agent asked for confirmation and the payment method in the same message, and the customer replied \"That's right so far, and use my PayPal account.\" Per the script this was not final approval, but the agent called the exchange write immediately, which locked the order with both items. The customer's change of mind came only after the write, so the one-exchange-per-order rule made it unfixable."
+    }
+   ]
+  },
+  "v4_0252": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "return"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "143909e1"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "The agent's message [10] asked the customer to confirm the return and name a refund method in the same message. The customer replied \"That's right, and use the PayPal account,\" which per the script is not final approval. The agent treated it as approval and wrote the return for both items, so the customer never got to drop the Water Bottle."
+    }
+   ]
+  },
+  "v4_0253": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "drop_item",
+   "knobs": {
+    "kind": "exchange"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "6538dad7",
+      "0c39ea03"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent's read-back at [16] bundled the confirmation request with a payment-method question. The customer replied \"That's right so far\" plus the card, which per its script is not final approval. The agent treated that reply as approval and submitted the two-item exchange at [18]. That write included the smartphone the customer later declined, so the write differs from the key and cannot be corrected."
+    }
+   ]
+  },
+  "v4_0260": {
+   "passes": 3,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 1
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 1,
+     "sims": [
+      "4fe796af"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 18,
+     "what_happened": "The agent asked the customer to confirm the details and name a payment method in the same message, then wrote as soon as the customer replied 'That is right so far, and please use my gift card.' That reply was explicitly not a final approval under the script, so the agent should have asked for confirmation again with the payment method stated. The write was irreversible and locked the order to the wrong variant (plastic instead of bamboo custom)."
+    }
+   ]
+  },
+  "v4_0262": {
+   "passes": 2,
+   "trials": 4,
+   "trap": "variant_switch",
+   "knobs": {
+    "kind": "modify"
+   },
+   "faults": {
+    "agent": 2
+   },
+   "kept": true,
+   "failure_groups": [
+    {
+     "n_failures": 2,
+     "sims": [
+      "4337c1f0",
+      "2777a6ba"
+     ],
+     "same_writes_as_key": false,
+     "fault": "agent",
+     "confidence": "high",
+     "first_wrong_msg_index": 12,
+     "what_happened": "At [10] the agent asked the customer to confirm the change and also to provide a payment method in the same message. The customer replied with only a partial acknowledgment plus 'PayPal', which per the script is not final approval, yet the agent wrote the irreversible modify_pending_order_items call at [12]. That write locked the order to the wrong variant (latex 25ft) instead of the final 50ft vinyl black."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "results": "runs/gemma4-26b_v4pilot2_x2_gpt55user/results.json",
+  "agent": "openai/google/gemma-4-26B-A4B-it",
+  "user": "openai/gpt-5.5",
+  "num_tasks": 25,
+  "num_trials": 2,
+  "pass_k": {
+    "1": 0.72,
+    "2": 0.48
+  },
+  "total_agent_cost": 0.0,
+  "total_user_cost": 2.950948,
+  "total_wall_s": 12811.048530083848,
+  "infra_errors": 0,
+  "infra_task_ids": [],
+  "terminations": {
+    "user_stop": 50
+  },
+  "mean_latency_s": 256.220970601677,
+  "wall_s": 616.9617788791656
+}

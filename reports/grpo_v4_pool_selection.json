@@ -1,0 +1,559 @@
+{
+ "summary": {
+  "total": 106,
+  "stopgap": 25,
+  "v4": 81,
+  "dropped_from_stopgap": [
+   "hard_0128_r",
+   "v3_0141",
+   "v3_0193",
+   "v3_0209",
+   "v3_0223",
+   "v3_0229",
+   "v3_0230"
+  ],
+  "by_passes": {
+   "0": 6,
+   "1": 17,
+   "2": 27,
+   "3": 56
+  },
+  "stopgap_item_order_sensitive": [
+   "v3_0009",
+   "v3_0199",
+   "v3_0076_r"
+  ]
+ },
+ "tasks": {
+  "v3_0009": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 2.0,
+   "item_order_sensitive": true
+  },
+  "v3_0045": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0056": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0054": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0075": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0083": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0086": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 2.0,
+   "item_order_sensitive": false
+  },
+  "v3_0113": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0117": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0120": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 1.0,
+   "item_order_sensitive": false
+  },
+  "v3_0124": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0162": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0169": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0165": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0186": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 1.0,
+   "item_order_sensitive": false
+  },
+  "v3_0199": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": true
+  },
+  "v3_0213": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 0,
+   "item_order_sensitive": false
+  },
+  "v3_0234": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v3_0076_r": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": true
+  },
+  "hard_0009": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "hard_0044": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 0,
+   "item_order_sensitive": false
+  },
+  "hard_0108": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 2.0,
+   "item_order_sensitive": false
+  },
+  "hard_0210": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 2.0,
+   "item_order_sensitive": false
+  },
+  "hard_0057": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 1.0,
+   "item_order_sensitive": false
+  },
+  "hard_0175": {
+   "source": "stopgap (reports/grpo_learnable_selection.json)",
+   "passes_of_4": 3.0,
+   "item_order_sensitive": false
+  },
+  "v4_0000": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 0,
+   "trap": "drop_item"
+  },
+  "v4_0001": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "pay_switch"
+  },
+  "v4_0003": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "late_item"
+  },
+  "v4_0012": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0014": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0019": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_item"
+  },
+  "v4_0022": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "variant_switch"
+  },
+  "v4_0023": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "pay_switch"
+  },
+  "v4_0025": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "pay_switch"
+  },
+  "v4_0028": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_item"
+  },
+  "v4_0032": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "pay_switch"
+  },
+  "v4_0035": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "variant_switch"
+  },
+  "v4_0042": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "variant_switch"
+  },
+  "v4_0044": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0049": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0056": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "pay_switch"
+  },
+  "v4_0059": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "drop_item"
+  },
+  "v4_0060": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "pay_switch"
+  },
+  "v4_0061": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0069": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "pay_switch"
+  },
+  "v4_0073": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "pay_switch"
+  },
+  "v4_0074": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_address"
+  },
+  "v4_0075": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "drop_item"
+  },
+  "v4_0078": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0079": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "late_item"
+  },
+  "v4_0081": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_address"
+  },
+  "v4_0085": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "pay_switch"
+  },
+  "v4_0087": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "drop_item"
+  },
+  "v4_0088": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "drop_item"
+  },
+  "v4_0090": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "pay_switch"
+  },
+  "v4_0091": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "late_address"
+  },
+  "v4_0092": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_item"
+  },
+  "v4_0096": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "variant_switch"
+  },
+  "v4_0097": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "drop_item"
+  },
+  "v4_0100": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 0,
+   "trap": "pay_switch"
+  },
+  "v4_0102": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_item"
+  },
+  "v4_0113": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 0,
+   "trap": "variant_switch"
+  },
+  "v4_0115": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "drop_item"
+  },
+  "v4_0118": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "drop_item"
+  },
+  "v4_0119": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "pay_switch"
+  },
+  "v4_0122": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "pay_switch"
+  },
+  "v4_0123": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "variant_switch"
+  },
+  "v4_0124": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "variant_switch"
+  },
+  "v4_0129": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_address"
+  },
+  "v4_0131": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "pay_switch"
+  },
+  "v4_0132": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "variant_switch"
+  },
+  "v4_0133": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "drop_item"
+  },
+  "v4_0136": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "variant_switch"
+  },
+  "v4_0138": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "pay_switch"
+  },
+  "v4_0139": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "pay_switch"
+  },
+  "v4_0149": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "pay_switch"
+  },
+  "v4_0150": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "pay_switch"
+  },
+  "v4_0151": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_item"
+  },
+  "v4_0155": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "variant_switch"
+  },
+  "v4_0162": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_address"
+  },
+  "v4_0163": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "pay_switch"
+  },
+  "v4_0165": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_address"
+  },
+  "v4_0175": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0180": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "drop_item"
+  },
+  "v4_0182": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_address"
+  },
+  "v4_0183": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "drop_item"
+  },
+  "v4_0185": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0191": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0192": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "variant_switch"
+  },
+  "v4_0195": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "pay_switch"
+  },
+  "v4_0201": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "pay_switch"
+  },
+  "v4_0203": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "drop_item"
+  },
+  "v4_0204": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "variant_switch"
+  },
+  "v4_0205": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "drop_item"
+  },
+  "v4_0207": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "drop_item"
+  },
+  "v4_0213": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "pay_switch"
+  },
+  "v4_0218": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0227": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "threshold"
+  },
+  "v4_0230": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "late_item"
+  },
+  "v4_0244": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 1,
+   "trap": "variant_switch"
+  },
+  "v4_0249": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 0,
+   "trap": "drop_item"
+  },
+  "v4_0250": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "drop_item"
+  },
+  "v4_0252": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "drop_item"
+  },
+  "v4_0253": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "drop_item"
+  },
+  "v4_0260": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 3,
+   "trap": "variant_switch"
+  },
+  "v4_0262": {
+   "source": "v4 (reports/v4_learnable_selection.json)",
+   "passes_of_4": 2,
+   "trap": "variant_switch"
+  }
+ }
+}

@@ -1,0 +1,488 @@
+{
+ "v4_0000": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. Order #W3109038 is 'processed', so the cancellation must be denied and no write call is needed. In delivered order #W7766102 the final decision is to exchange only the Bluetooth Speaker. Item 5855700373 (black, 10h, water resistant, $293.46) maps to 2635605237 (blue, 20h, no water resistance, $271.89), which is available and unique. The price difference is a $21.57 refund to gift_card_2977513, the only payment method and the one the customer names. The gold's exchange call contains only the speaker, so the helmet is correctly excluded. The order of the requests does not change the final state, since the cancellation is denied either way.",
+  "failure_cause": "Cannot be determined from the data given; the task itself is sound. A likely cause is an agent or simulated-customer error, for example the agent exchanging the helmet too, or the customer approving before the agent had read back the speaker-only exchange.",
+  "verdict": "valid"
+ },
+ "v4_0001": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold is consistent with the data and policy. Order #W6310710 is 'processed', so cancellation must be denied and the gold makes no cancel call. Order #W6436609 is pending. The black/silicone/AMOLED Smart Watch (4920090458) maps uniquely to the black/leather/LCD variant 1007724142, which is available at 382.41. The price difference is 0.54, and the gift card (balance 51.0) covers it. The script makes the final payment method unambiguous: gift_card_4374071. The only variant matching 'black, leather, LCD' is 1007724142. The remaining reads (user lookup, order details) don't change state. One residual risk: the customer script says to hold back approval until the gift card is read back, but the payment is clearly determined. Another minor risk: the agent must remind the customer about collecting all items, but the script has only one item to change, so no alternative final state follows.",
+  "failure_cause": "Unclear from the info given; likely an agent mistake (e.g., using the credit card instead of the gift card after the customer's change of mind, or modifying without proper confirmation) or the simulated customer approving while the credit card was still on the table. The task itself seems sound.",
+  "verdict": "valid"
+ },
+ "v4_0003": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Checked the gold exchange against the data and policy. Order #W6146740 is delivered. The black analog 10in Wall Clock (1859994221) maps uniquely to the 14in white digital clock (9850781806), which is available at 184.48. The leather size 12 non-waterproof Hiking Boots (8118291112) map uniquely to the size 7 synthetic non-waterproof boots (1437889264), which are available at 258.09. The price difference is (184.48-182.85)+(258.09-260.56) = 1.63-2.47 = -0.84, a refund to the gift card. The gift card is the only payment method, and the script says to use it, so the payment_method_id is determined. Order #W3101067 is processed, so the address change must be refused and no write call is expected. The order of items in the call is consistent between old and new ids. Everything the gold writes follows from script, data and policy.",
+  "failure_cause": "Not determinable from the information given; the task itself looks sound. Any failure would likely come from the agent or simulated customer, for example the agent exchanging the clock separately before the boots are mentioned, or the customer approving too early. The script deliberately delays the boots, which can tempt the agent into calling the once-only exchange tool prematurely.",
+  "verdict": "valid"
+ },
+ "v4_0012": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. #W9939424 is 'processed', so the address change must be denied and no write is made. #W9222585 is pending, and the Patio Umbrella 2001307871 (6 ft blue sunbrella auto tilt) is modified to 6243981804 (7 ft green sunbrella auto tilt, available, $329.85), which is exactly the customer's final choice. The payment method paypal_9591556 is the user's only payment method and is the one the customer wants. The gold modification is a single call with one item, as policy requires. The customer is told to approve only after the final variant is read back, so the final state is deterministic. The other items are not touched. The 6 ft green olefin variant is only the customer's initial request and is irrelevant to the final state. The only residual risk is that an agent might skip the 'confirm all items' reminder, which does not change the outcome.",
+  "failure_cause": "Cannot be determined from the task alone, since no conversation transcript was provided. The task itself appears sound. A likely cause is an agent mistake such as modifying the wrong variant, calling modify before the final variant was confirmed, or wrongly altering the address on the processed order. A simulated-customer slip is also possible.",
+  "verdict": "valid"
+ },
+ "v4_0014": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls fit the script and the data. Authentication is by name and zip, which is allowed. Order #W1302858 is pending and holds the robotic, bagless, cordless vacuum (4806644905). The customer's final choice is canister, bagged, pet hair removal, which matches exactly one variant, 2872451762. It is available and priced at 622.12, below the old 658.89, so the customer gets a refund. The payment method is the Visa ending 4015 (credit_card_2167533), the only payment method on file. The address change to 968 Juniper Way, Unit 49, San Diego, CA 92127, USA is fully specified and maps to modify_user_address. The customer wants existing orders to keep their shipping addresses, and modify_user_address changes only the profile default, so this is consistent. The modify-items call is made only once with the final variant. The first-requested upright variant (3526747930) is a distractor and does not appear in the gold. The only non-unique element is the order of the two writes, and they are independent, so the final state is the same either way. The script says to pay any price difference with the Visa, and the difference is a refund to the same card. That is unambiguous, since the Visa is the only payment method. The task is uniquely determined.",
+  "failure_cause": "Not determinable from the information given. No conversation transcript is provided, and the task itself is sound. A failure would most likely come from an agent mistake, such as calling modify items with the first variant after the customer's change of mind, or a missing confirmation.",
+  "verdict": "valid"
+ },
+ "v4_0019": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold call matches the script and data. Order #W7677118 is processed, so the cancellation must be refused and the gold correctly makes no cancel call. In #W8413387 (delivered), the blue S cotton v-neck T-Shirt (8349118980) maps to the black XL cotton crew neck (2060066974, available, 51.05). The 60W daylight Bluetooth LED bulb (5111440845) maps to the 100W warm white no-connectivity bulb (4938013542, available, 47.2). Each variant is unique and available. The price difference is (51.05-53.43)+(47.2-48.55) = -3.73, a refund, and the gift card is the only payment method and was named by the customer. The item and new-item lists are ordered consistently. The only caveat is that the script has the customer reveal the bulb late, but the agent must collect all items before the single exchange call, so the end state is deterministic.",
+  "failure_cause": "No clear task issue. The failure was most likely an agent mistake, such as exchanging the T-Shirt first and so using up the one allowed exchange call before the bulb was raised, or a mistake in the confirmation flow.",
+  "verdict": "valid"
+ },
+ "v4_0022": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and the data. The address change for #W5100317 must be denied because the order is 'processed', and policy only allows modifying pending orders. For #W8255453, the blue/M/cotton/crew neck T-Shirt (9612497925) is changed to the red/L/cotton/v-neck variant (3234800602). That variant exists, is available, and is the only one matching the description. The customer says the price difference goes on the Visa ending 9402, which is credit_card_6844118. This is a different method from the original gift card payment, which the policy allows for paying the price difference. The price difference is negative (46.66 - 50.88), so it is a refund to the card, and no balance check is needed. The first-choice variant is a decoy that is replaced by the final choice. The final state is uniquely determined. The only remaining uncertainty is whether the customer would also ask for the laptop or other items, but the script restricts the request to the T-Shirt.",
+  "failure_cause": "No task issue is evident. A failure would most likely come from an agent mistake (for example, modifying the wrong item, using the wrong payment method, or failing to confirm the final variant) or from the simulated customer's behavior.",
+  "verdict": "valid"
+ },
+ "v4_0023": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold exchange follows from the script and data. Order #W1544028 is delivered. The customer's Wristwatch (silicone strap, blue dial, item 8886009523) is swapped for the unique leather strap, black dial variant (9949163720), which is available. The final payment method is the Mastercard ending in 3518, which is credit_card_9185943 in the user's profile. The cancellation of #W2870123 is correctly absent from the gold, since that order is processed and cannot be cancelled. The price difference is negative (1908.15 - 1944.02 = -35.87), so the customer gets a refund, and a credit card is a valid payment method for that. The agent must ask for a payment method and the customer changes from PayPal to Mastercard, which the script spells out clearly. Nothing in the script leaves another reasonable end state open.",
+  "failure_cause": "Likely an agent or simulated-customer mistake, such as the customer approving while PayPal was still on the table, or the agent not reading back the Mastercard change. The task itself looks sound.",
+  "verdict": "valid"
+ },
+ "v4_0025": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The user authenticates via name + zip (Evelyn Anderson, 28257), which maps to evelyn_anderson_9102. Order #W5931168 is delivered and holds a single Yoga Mat (item 7510236436). The script's final decision is a refund to the Visa ending in 1829, which is credit_card_8033789, the original payment method, so the policy allows it. The gold return call uses the correct order, item and payment method. The gift card starting preference is a distractor and the customer's final choice is explicit. Only one item is in the order, so the item set is unique. The script's reference to 'a couple of things' is just flavor and no second request is defined, so it does not change the final state.",
+  "failure_cause": "No failure evident from the task data; any failure would be an agent mistake (e.g. processing the refund to the gift card or accepting the change before the correct read-back) or a simulated-customer behavior issue, not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0028": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold exchange matches the script and data. Smartphone 1507389580 (black, 128GB, 8GB RAM, 5.8-inch) maps to 5339029584 (black, 128GB, 4GB RAM, 6.5-inch), which is available. Bluetooth Speaker 6704763132 (blue, 10h, no water resistance) maps to 1689914594 (red, 10h, no water resistance), which is available. Both new items are unique matches with the same product. The payment method is PayPal (paypal_3473552), which the user specified and which exists on the account. The address change on #W5791782 correctly has no write call, because that order is 'processed' and the agent must refuse. The gold has only one write call, the exchange, with both items in a single call. The user states the exchange details precisely, so the final state is uniquely determined. The only risk is the agent making a premature single-item exchange, which the script's behavior rules are designed to catch. That would be an agent error and not a task flaw.",
+  "failure_cause": "Likely agent mistake: it probably called the exchange for the Smartphone alone before the Bluetooth Speaker was raised, or it mishandled the confirmation flow. The task itself is sound.",
+  "verdict": "valid"
+ },
+ "v4_0032": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The order is pending and the yoga mat 7510236436 (6mm PVC green) maps uniquely to 1794273251 (5mm TPE pink, available, same product). The customer's final payment choice is the Mastercard ending 7287, which is credit_card_1199336 in the user's profile, matching the gold payment_method_id. The price difference is a refund of 1.84, and credit cards are valid for it. The script is consistent with policy and the gold is uniquely determined. The customer's initial Visa mention and change of mind is handled by the script. The gold's read-only calls are harmless to final DB state.",
+  "failure_cause": "Not determinable from the task alone; likely agent or simulated-customer behavior (e.g., approving with the wrong payment method or confirmation flow), not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0035": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls look correct. The user authenticates by name and zip, and the order #W9163472 is 'processed', so the cancellation must be denied (no write call, which matches the gold). The kettle in pending order #W4866703 is item 8142779083 (1L stainless steel silver). The final variant, 2L stainless steel white, is uniquely 4458619711 and is available at 153.81. PayPal paypal_4820484 is the user's only payment method and is the one the script specifies. The modify call lists one item and one new item, so the item and payment arguments are uniquely determined. The initially requested glass/white 1L variant is dropped, so only the final variant matters. The write is unique. A possible minor ambiguity is that the agent could transfer to a human, but the customer declines that, so it does not change the outcome. The only risk is the customer's changed-mind behaviour, which is clearly scripted.",
+  "failure_cause": "No clear task issue; the failure was most likely an agent or simulated-customer mistake in the conversation, such as confirming the wrong variant, calling modify before the final variant, or wrongly cancelling the processed order.",
+  "verdict": "valid"
+ },
+ "v4_0042": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The final target (brown/brown/polarized/plastic) maps uniquely to item 9672174103, which is available at 281.98 and is a variant of the same Sunglasses product (7314138884). The original item is 2177260429 and is the only sunglasses in the order. The price difference is a refund of 14.49, and the user's only payment method is gift_card_2647591, which is also the method specified in the script, so there is no ambiguity about payment. Authentication by name and zip resolves to mason_sanchez_7536, and the order is delivered, so an exchange is allowed. The initial request (non-polarized) is a distractor, and the final-approval rules specify the final variant, so the gold state is unique. The order's shipping address differs from the user's default address, but this is irrelevant to an exchange.",
+  "failure_cause": "Cannot determine from the given information; the task itself appears sound, so any failure would most likely come from an agent mistake (e.g. exchanging the wrong variant or acting before the customer's changed-mind confirmation) or a simulated-customer deviation.",
+  "verdict": "valid"
+ },
+ "v4_0044": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold exchange follows from the script and data. Order #W6893533 is delivered. The earbuds item 1646531091 (blue, 6 hours, IPX4) is the only Wireless Earbuds item in the order. The final target, blue / 4 hours / IPX4, matches exactly one variant, 6452271382, which is available at $258.84. The user has only one payment method, paypal_6151711, which matches the stated PayPal preference. The price difference is $26.35, paid via PayPal. The mid-conversation change of mind is scripted and resolves to a single final state. The first-choice variant (4063058357) is never part of the final outcome. No policy violation or data contradiction.",
+  "failure_cause": "Likely agent mistake or simulated-customer behavior (e.g. mishandling the changed-mind flow or confirmation). The task itself looks sound.",
+  "verdict": "valid"
+ },
+ "v4_0049": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold call is correct and uniquely determined. The order #W4604258 is pending and contains Electric Kettle item 9624127908 (1.5L plastic silver, $158.90). The final desired variant (1L, glass, silver) maps to exactly one item, 1240311797, which is available at $137.17. The price difference is a $21.73 refund. The user said it goes on the gift card, and gift_card_6566420 is also the original payment method, so there is no balance issue. The gift card is unambiguous as the payment method argument. The first requested variant (1.5L glass white) is only a distraction and the customer changes their mind before approving. The customer instructions fully specify the item and payment, and no other items are to be changed. Authentication by name and zip is a read-only step and does not affect the final state.",
+  "failure_cause": "Not determinable from the information given, since no failed conversation is shown. The likely cause is an agent or simulated-customer error such as handling the mid-conversation change of mind, not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0056": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The user is authenticated via email. Order #W5332101 is delivered and contains one T-Shirt, item 1176194968 (black, S, polyester, crew neck). The target variant (blue, S, cotton, v-neck) is item 8349118980, which is available at 53.43, a price difference of +0.55. The script says the final payment method is the Mastercard ending 1178, which is credit_card_9389219 in the user's profile. The gift card has only 9.0 balance, which would cover 0.55 anyway, but the final choice is the credit card. The gold exchange call matches the script, data and policy exactly. The only variant with these options is unique (the blue S v-neck polyester one is unavailable and has a different material). The persona's gift-card-then-credit-card switch is deterministic, ending on the credit card. No ambiguity in the write arguments.",
+  "failure_cause": "Likely an agent mistake, such as accepting the gift card, exchanging the wrong item, or failing to follow the confirmation flow. The task itself is well specified, so no task issue is apparent.",
+  "verdict": "valid"
+ },
+ "v4_0059": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. Order #W4744949 is processed, so the address change must be refused and no write call is expected. For the exchange in delivered order #W2922379, the customer's final decision is to keep the Laptop and exchange only the Water Bottle. The Water Bottle 7661609223 (1000ml stainless steel black) maps to 3453331371 (500ml stainless steel black, available, $52.79). That is the unique match, and the price difference of $6.28 goes on the Mastercard ending in 3234, which is credit_card_9175729. The gold uses that payment method and the correct item ids. The script is detailed about when the customer approves and when they drop the Laptop. A policy-following agent has no other legitimate outcome, so the final state is unique.",
+  "failure_cause": "Not determinable from the provided data. No failed conversation transcript was included, and the task itself appears sound.",
+  "verdict": "valid"
+ },
+ "v4_0060": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls are consistent with the script, data and policy. The order #W3043531 is pending and belongs to James Martin (james_martin_1500). The red XXL cotton crew neck T-Shirt (9354168549) is in the order. The target blue M cotton crew neck T-Shirt (9612497925) is available, matches the description uniquely, and is the same product. The final payment method is PayPal (paypal_6661566), which exists on the account, so the modify call uses the right arguments. The script gives a final payment decision (PayPal) after initially naming the Visa. There is only one item to change, so nothing is left open. The only ambiguity risk is that the customer could approve with the Visa on the table, but the script forbids that.",
+  "failure_cause": "No task issue is evident. The failure was most likely an agent mistake, such as using the Visa card or confirming incorrectly. It could also be a simulated-customer mistake in handling the payment-method switch.",
+  "verdict": "valid"
+ },
+ "v4_0061": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The user authenticates by name and zip (Yara Li, 10126), giving yara_li_8961. Order #W2497857 is delivered and contains a gold/leather/LCD Smart Watch (item 9408160950). The final wanted variant is gold/leather/AMOLED, which is item 5694328282, available at $323.19. The only payment method is PayPal (paypal_4970705), which matches the stated preference. The exchange is to a different option of the same product, so it is policy-compliant. The luggage set is not touched. The first request (black/silicone/LCD, 2860956907) is only an intermediate request, and the script is explicit about the switch and final approval. The gold item is unique given the final options. The price difference is a refund of 58.07 to PayPal. The gold calls fit the script and data with one unique outcome. The conversation may have failed because the simulated customer mishandled the mid-conversation change of mind or the approval rules, or because the agent did not follow the flow, but the task itself is sound.",
+  "failure_cause": "Likely conversation-level mistake (agent or simulated customer handling the change of mind and confirmation), not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0069": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls fit the script and the data. Fatima Smith is authenticated by name and zip, and the user id is fatima_smith_4908. The default address change is fully specified: 625 Linden Boulevard, Unit 34, Philadelphia, PA 19185, USA. Order #W3508684 is delivered. The Perfume 1725100896 (oriental, 30ml, unisex) is exchanged for 8316205423 (woody, 30ml, women), which is the only variant matching the description and is available. The price difference is refunded to the PayPal account paypal_1575973, which is the customer's final choice and is allowed. Only one item is exchanged, so the single exchange call is enough. The Mastercard-then-PayPal switch is scripted clearly, so the final payment method is determined. The order's shipping address stays unchanged, and modify_user_address does not affect existing orders. Nothing in the script leaves a choice open.",
+  "failure_cause": "No task issue is evident. The failure was probably an agent mistake or a simulated-customer mistake, such as the agent using the wrong payment method after the switch, or the agent not collecting a single confirmation that included the payment method.",
+  "verdict": "valid"
+ },
+ "v4_0073": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls follow from the script and data. Order #W1930780 is 'processed', so the Bicycle return must be denied and no write call is expected. Order #W4642822 is pending, and the red leather no-armrest high-back chair (3609437808) maps uniquely to the leather blue no-armrest standard chair (4168944673), which is available. The user's final payment choice is PayPal (paypal_3549141), which exists. The Mastercard-then-PayPal switch is scripted and resolves clearly. The address change matches the gold modify_user_address call, and existing orders keep their addresses. The one open point is the order of the two write actions, but they are independent, so the final state is the same either way. The script says to decline any transfer, so no transfer call is expected.",
+  "failure_cause": "Not determinable from the information given; no failed conversation transcript was provided. Any failure would likely be an agent or simulated-customer behavior issue, such as confirming with the Mastercard or being unable to complete the payment switch, not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0074": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. The order is pending and belongs to the user. The Notebook A6 soft cover (9421195098) is swapped for the A4 soft cover (7579176349), which is available and has a unique match. The price difference is 29.28 - 32.37 = -3.09, a refund, so the gift card (balance 79) is valid. The new address is fully specified, and the profile address stays unchanged. The gold order (address first, then items) is correct because item modification locks the order. The script says to update the address before approving the item change, so there is no ordering ambiguity. Authentication and read calls don't affect the DB state.",
+  "failure_cause": "Unknown: the failed conversation is not shown. Likely an agent or simulated-customer mistake, such as modifying items before the address, or changing the default profile address. No task defect is evident.",
+  "verdict": "valid"
+ },
+ "v4_0075": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The order #W4418025 is delivered and belongs to Noah, so a return is permitted. The script's final intent is to return only the Espresso Machine (item 2190871011) with the refund going to the gift card. The gold call matches: the correct item id, with payment_method_id gift_card_5544191, which is the user's only payment method and also the original payment method. The Espresso Machine is the only one of its type in the order, so the item is unambiguous. The refund method is stated explicitly (gift card), and there is only one gift card, so no alternative valid state exists. The Tea Kettle change of mind is handled by the script rules, so the final state is uniquely determined. The read calls (find_user_id_by_email, get_user_details, get_order_details) don't alter the state.",
+  "failure_cause": "Not determinable from the data provided; no conversation transcript is shown. The task itself looks sound, so any failure is likely an agent mistake (for example, processing the return with the Tea Kettle included, or not getting the confirmation) or a simulated-customer deviation, not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0078": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Order #W8160318 is 'processed', so cancellation must be denied, and the gold correctly makes no cancel call. Order #W9655299 is pending, and the air purifier 5669664287 (small/ionic/quiet operation) is correctly identified. The final variant small/HEPA/night mode is the unique item 7166996157, priced 518.31 and available. The price difference is 518.31 - 543.68 = -25.37, a refund. The user wants it on the gift card, which is gift_card_6023546 and exists, and a refund to a gift card needs no balance. The gold call matches this. The customer's initial request for a different variant is only an intermediate step, and the final choice is clearly specified. The modify tool can only be called once, so the agent must not modify the order before the final variant is settled. The script handles this by having the customer switch variants at the read-back and approve only the final one. The gold state is uniquely determined and consistent with policy and the script. The one possible ambiguity is the gold's extra read calls, which don't affect the DB state.",
+  "failure_cause": "Not determinable from the information given. No failed conversation transcript is provided, so there is no evidence of an agent or simulator mistake. The task itself looks sound.",
+  "verdict": "valid"
+ },
+ "v4_0079": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The order is delivered and belongs to the user, who has only a PayPal payment method. The keyboard 4843487907 (clicky/white/80%) maps uniquely to 7706410293 (clicky/none/full size, available). The speaker 7597543861 (black/10h/no) maps uniquely to 3254583681 (blue/20h/yes, available). Both items are in one exchange call, payment is paypal_1768431, and the item ids are listed in matching order. The script is consistent with the data, and the gold calls follow policy. The only wrinkle is the staged disclosure of the second item, which the agent can handle by re-collecting the items before the single exchange call.",
+  "failure_cause": "No task issue is evident. The failure was likely an agent mistake, such as calling the exchange tool for the keyboard alone before the speaker was mentioned, or not reading back both items. It could also be a simulated-customer deviation from the staged-disclosure rules.",
+  "verdict": "valid"
+ },
+ "v4_0081": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Gold calls match the script and data. Order #W4503264 is pending and holds the white mesh rubber size 9 Running Shoes (9635758562). The only item matching size 9, yellow, synthetic, rubber is 9791469541, available at 147.05. That is a 1.90 refund to the gift card (balance 40), which is the payment method the user specified. The address modification to 594 Aspen Grove Lane, Apt 405, Denver, CO 80298, USA is explicit, and the profile address is left unchanged. Order #W7554786 is delivered, has a single T-Shirt (5047954489), and the refund goes to gift_card_5800903, as requested. The order of the address change and item change is fixed: the address change must come first because the item modification locks the order. The script enforces this. Each write argument is uniquely determined, and the gold is correct and unique. No cause of failure is evident from the task itself; any failure would most likely be an agent or simulated-customer mistake (e.g. modifying items before the address, or a wrong refund method).",
+  "failure_cause": "Not determinable from the task; most likely an agent mistake, such as modifying the items before updating the address (which locks the order), or a simulated-customer deviation. No task defect found.",
+  "verdict": "valid"
+ },
+ "v4_0085": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls follow from the script and data. Order #W4931754 is processed, so the cancellation must be refused, and the gold correctly makes no cancel call. Order #W1130240 is pending, and the Dumbbell Set swap to item 7896397433 (5-25 lbs, rubber, adjustable, available, $457.81) is unique. The price difference is -54.07, which is a refund to the gift card, so the balance of 11.0 is not an issue. The payment method is gift_card_5427896, which is the user's final choice. The address change matches the script's values, and the existing orders keep their addresses because modify_user_address only changes the profile. The PayPal-first-then-gift-card behavior is scripted, and the final approval comes only after the gift card is read back. One risk is that the modify call is made once only, which is handled because the order has a single item.",
+  "failure_cause": "Unclear from the transcript. The task itself looks sound, so a failure would most likely come from an agent or simulated-customer mistake, such as the agent acting before the user's approval with the gift card, or the user approving with PayPal. It is not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0087": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. The user is authenticated by email (yara_davis_8348), and order #W3952055 is delivered. The final intent is to return only the Dumbbell Set (item 3333391894), with the refund to the Mastercard ending 2169 (credit_card_1248375), which is the original payment method and the only one on file. Changing the default address to 335 Foxglove Lane, Suite 43, San Diego, CA 92101, USA is fully specified. modify_user_address changes only the profile, so existing orders keep their addresses, as the script requires. The initial plan to return both items is a scripted change of mind, and the final state is unambiguous. The return and address calls write to different records, so their order does not matter. No alternative policy-following final state is plausible.",
+  "failure_cause": "Likely an agent mistake, such as returning the Vacuum Cleaner too, or a flaw in the conversation flow like confirmation handling or a premature call. The task itself is sound.",
+  "verdict": "valid"
+ },
+ "v4_0088": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls follow from the script and data. Order #W6975922 is pending and is cancelled with reason 'no longer needed', which matches the script. Order #W3895186 is delivered. The customer's final decision is to keep the Smart Watch and return only the Electric Toothbrush (item 8798690242), refunded to PayPal (paypal_3999493), which is both the original payment method and the only one on file. The gold return call matches this. The customer's initial request for both items is a scripted change of mind, and it is handled cleanly by the behaviour rules, which say to approve only after the agent reads back the return without the Smart Watch. The user has no gift card, so the refund destination is unambiguous. The cancellation and the return are independent, so the order in which they are done does not change the final state. The lookup calls are read-only and do not affect the database state.",
+  "failure_cause": "No failure cause is identifiable from the task itself. The task looks well-formed. Any failure would most likely be an agent mistake, such as returning both items, skipping the confirmation, or mishandling the change of mind.",
+  "verdict": "valid"
+ },
+ "v4_0090": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. Return: items 9132333852 (Electric Kettle) and 7533802601 (Water Bottle) from delivered order #W4556683, refunded to the original credit card (credit_card_9557278), which policy allows. Exchange: pending order #W1443906 Grill 6589665742 (gas, large, rotisserie) is swapped for 5946177616 (gas, portable, none), which is the only matching variant and is available. The price difference is paid via PayPal (paypal_7685859), the customer's final choice, and PayPal differs from the original card, so there is no policy problem. Each order has only one modify/return call and the items are uniquely identified. The tricky payment-switch behaviour is scripted unambiguously: the final method is PayPal. The only residual risk is the ordering of the two requests, which does not change the final database state.",
+  "failure_cause": "Cannot be determined from the data given; no conversation transcript is included. The task itself appears sound, so any failure is likely an agent mistake or a simulated-customer mistake, such as mishandling the payment switch to PayPal or confirming the wrong method.",
+  "verdict": "valid"
+ },
+ "v4_0091": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls follow from the script and data. Order #W1129578 is pending and holds the 20MP/10x/CF camera (7583936705). The only available 20MP/3x/SD variant is 8363011723, so the new item is unique. The customer wants the price difference charged to the Visa ending in 6994, which is credit_card_7287775, so the payment method is determined. The shipping address change is explicit, and the profile address stays unchanged, so no default-address call is needed. Order #W8213163 is processed, so the cancellation must be denied and no write is correct for it. The address change is made before the item modification, which is required because modifying items locks the order. The final state is the same whichever order the agent follows, provided the address update comes first, and the script enforces that. One minor risk is that the customer might approve the item change before the address update, but the script forbids that. The task is uniquely determined.",
+  "failure_cause": "Cannot determine from the transcript; no failed conversation was provided. The task itself appears sound, so any failure would likely come from an agent mistake, such as modifying items before updating the address, or from the simulated customer.",
+  "verdict": "valid"
+ },
+ "v4_0092": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold exchange matches the script and data. In order #W5955464 (delivered), the Grill 4404981319 (electric, large, rotisserie) maps to 9724317332 (gas, portable, side burner), which is available. The Smartphone 1631373418 (gold, 128GB, 6GB, 6.1-inch) maps to 5339029584 (black, 128GB, 4GB, 6.5-inch), which is available. Both new items are unique matches for the described options, and PayPal paypal_3246095 is the user's only payment method and the one the script specifies. The Coffee Maker return is correctly excluded because order #W8904134 is processed, so the agent must refuse it and no write call follows. The gold read calls are harmless. The exchange is a single call with both items, as policy requires. The script's conditional timing for the Smartphone is handled by the behavior rules, which approve only once both items are read back, so the final state is uniquely determined.",
+  "failure_cause": "Not determinable from the provided information; no conversation transcript is shown. The task itself looks sound, so any failure is likely an agent mistake (e.g. exchanging the Grill alone before the Smartphone surfaced, or wrongly processing the return) or a simulated-customer deviation, not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0096": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. The user is authenticated by name and zip to emma_santos_9753. Order #W3113816 is delivered and holds the mesh/red/none/standard Office Chair 4274709903. The final choice (fabric, black, fixed armrest, standard) maps uniquely to item 8426249116, which is available and is the same product. The price difference goes on the Mastercard ending 6380, which is credit_card_5869505. Order #W9903153 is pending, and the cancellation reason 'ordered by mistake' is allowed. The new address matches the script exactly, and modify_user_address changes only the profile default, so existing orders keep their addresses. The order of actions does not affect the final state. The mid-conversation change of mind is a scripted behavior with a clear final variant, so it adds no ambiguity.",
+  "failure_cause": "Not determinable from the information given. The task itself looks sound, so any failure was probably an agent mistake (e.g., not re-confirming the final variant or payment method) or a simulated-customer deviation, not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0097": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls follow from the script and data. Order #W9102111 is pending and was paid by gift card, so switching to PayPal (paypal_3574041) is a valid single different payment method. Order #W9250394 is delivered, and the final return is only the Smart Watch (item 2681513500) with the refund to gift_card_4817478, which is an allowed refund destination. The refund is 356.23 and the gift card is an existing method, so there is no balance issue for a return. The Wristwatch is dropped by the customer's final decision. The item ids and payment ids are unambiguous. A minor wrinkle is that the payment change and the return are independent, so their order does not matter. The user is identified by name and zip, which is allowed.",
+  "failure_cause": "Cannot determine from the task data alone; the task itself looks sound, so any failure would be an agent or simulated-customer mistake, such as the customer approving early or the agent not reading back the return without the Wristwatch.",
+  "verdict": "valid"
+ },
+ "v4_0100": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Authentication via name+zip works (Sofia Ito, 94125 -> sofia_ito_7804). Order #W6075915 is delivered. The Fleece Jacket 4728397765 (M, black, full) maps to 5992316252 (S, red, half), which is available at $141.29. The Skateboard 3232433601 (maple, 28 inch, plain) maps to 5038485381 (plastic, 31 inch, custom), which is available at $189.65. Both target variants are unique matches for the described options. The final payment method is the Mastercard ending 8089, which is credit_card_7039111, matching the gold. Both items are in a single exchange call as required. The script is detailed about the payment-method change flow, which determines the final state: the customer only approves with Mastercard. There is no gift card involved, so no balance issue. The Yoga Mat is left untouched. Nothing in the script leaves a choice open, and the gold follows from the script, data and policy.",
+  "failure_cause": "Not determinable from the task alone; the task itself looks sound. A failure would most likely come from the agent, for example using the Visa card, confirming with the wrong payment method, or exchanging the items in separate calls.",
+  "verdict": "valid"
+ },
+ "v4_0102": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. Order #W2936099 is delivered, so exchange is allowed. Earbuds 2757705742 (blue, 4h, IPX7) map uniquely to 1646531091 (blue, 6h, IPX4, available). Bookshelf 1768466237 (glass, black, 3ft) maps uniquely to 1111254697 (glass, white, 6ft, available). Both new items are of the same product and different options. The only payment method is PayPal paypal_4060450, which the customer specified for the price difference. The address change values are explicit in the script, and the instruction that existing orders keep their addresses fits modify_user_address, which only changes the profile. The exchange is called once with both items, and the customer is scripted to reveal the Bookshelf before final approval, so the list is complete. No competing variants or open choices exist.",
+  "failure_cause": "No definite cause is evident from the task itself; the task is well-specified. A failure would most likely be an agent mistake (e.g., exchanging the earbuds alone before the Bookshelf came up, or skipping the address change) or a simulated-customer deviation from the staged-disclosure script.",
+  "verdict": "valid"
+ },
+ "v4_0113": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. Order #W2148041 is processed, so the cancellation is correctly refused and no write is expected. Order #W6711349 is pending and contains the Portable Charger 7903094618 (5000mAh, USB-A, white). The final target variant is 20000mAh, Wireless, blue, which is item 4063401924: available, same product, price 109.27. The only payment method on file is PayPal (paypal_3296755), which matches the script. The first-variant request followed by the change of mind is handled by the final read-back, so the end state is unique. The user has a single payment method, so there is no payment choice to resolve. Only one modify call is made, with a single item.",
+  "failure_cause": "Not determinable from the information given. No conversation transcript is shown, so the failure cannot be attributed to the task itself; the task appears well-specified, so the failure was probably an agent or simulated-customer mistake, such as modifying the order before the final variant was confirmed.",
+  "verdict": "valid"
+ },
+ "v4_0115": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold call is consistent with the script and data. Order #W2286012 is delivered. The user's final decision is to exchange only the Action Camera, so the gold exchanges item 7523669277 (5K, non-waterproof, black) for 5925362855 (1080p, waterproof, black, available, $503.51). That is the single matching variant. The price difference is a $20.15 refund, so the gift card (gift_card_7588375) can take it with no balance problem. The script names the gift card for any price difference, so the payment method is determined. The speaker exchange is dropped in the final state, and the script fixes when the user withdraws it, which makes the end state unique. No ambiguity is left in the write arguments.",
+  "failure_cause": "Not determinable from the information provided; no conversation transcript is shown. The task itself looks sound, so any failure is likely an agent or simulated-customer mistake, such as not reading the full exchange back or exchanging the speaker too.",
+  "verdict": "valid"
+ },
+ "v4_0118": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls are consistent with the script, data and policy. Order #W3288665 is 'processed', so the address change must be denied, and no write call is expected for it. Order #W5564375 is delivered. The customer's final decision is to return only the Office Chair (item 1793929609), refunded to PayPal (paypal_2299608), which is the original payment method. The gold return call matches this. The customer drops the LED Light Bulb only at the read-back, and approves only the chair-only return. The Office Chair is uniquely identified by name, with one in the order. Nothing in the script leaves a choice open.",
+  "failure_cause": "No failure cause is identifiable from the task itself; the task is well-specified. Any failure would come from the agent (e.g. mishandling the changed return list or modifying the processed order) or from the simulated customer deviating from the script.",
+  "verdict": "valid"
+ },
+ "v4_0119": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. Order #W6629830 is pending and holds the 20MP/10x/CF camera (7583936705). The target 20MP/5x/CF camera (9644439410) is available, and it is the only variant matching that description. The user's final payment choice is the Visa ending in 8643, which is credit_card_7507679 and differs from the original PayPal payment method. The price difference is 3280.31 - 3101.43 = 178.88, which a credit card can cover. Only one item is modified, and the order is modified exactly once. The PayPal-first, Visa-final behavior is scripted clearly and settles on a single payment method. Authentication via email is lookup-based and read-only, so it does not change the final state.",
+  "failure_cause": "No clear task issue. A failure would most likely come from the agent, for example using PayPal instead of the Visa card, calling modify before getting a proper confirmation, or the simulated customer approving at the wrong moment.",
+  "verdict": "valid"
+ },
+ "v4_0122": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. Order #W4155745 is pending and holds the red 6 ft olefin manual-tilt Patio Umbrella (8170914468). The only variant that is 7 ft, green, sunbrella with auto tilt is 6243981804, and it is available. The final payment method is PayPal (paypal_6366157), which exists on the user's profile and differs from the original payment method only if the original were not PayPal, but the original payment was PayPal. Policy for modify items says the user must provide a payment method to pay or receive the price difference, and it does not require that this differ from the original; the 'different from original' rule applies only to the Modify payment action. The price difference is +13.56, so PayPal is valid. The address change for #W8005719 is pending and fully specified, with address2 'Unit 187'. The default profile address is left untouched. The only possible ambiguity is the customer's flip from Visa to PayPal, but the script specifies the final decision as PayPal, so the outcome is unique. Each modification is a single call per order, so there is no ordering issue.",
+  "failure_cause": "Unknown; the gold looks correct. Any failure was likely an agent or simulated-customer mistake (e.g. the agent not repeating the payment method so the customer never switched, or the agent calling modify with the wrong payment method), not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0123": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls follow from the script and data. Sophia Smith, zip 28204, resolves to sophia_smith_8223. Order #W6760641 is pending and contains the Pet Bed 6942241102 (large, memory foam, beige). The final target, medium/polyester/beige, is the unique variant 6499892866, which is available at 191.21. The price difference of +10.28 is covered by gift card_8630599, which has a 78.0 balance, so the gift card is valid and its id is determined. The script says to use the gift card. The address change to 520 Foxglove Lane, Apt 258, Fort Worth, TX 76195, USA is explicit. The script says existing orders keep their shipping addresses, and modify_user_address only changes the profile, so that is consistent. The two requests are independent and the final state does not depend on their order. The change-of-mind behavior is scripted, and the final state is a single modify call with the final variant. The one fragile point is that the agent must not call modify with the first variant, since modification is one-time, but the script defers approval until the final variant is read back. The gold is therefore uniquely determined.",
+  "failure_cause": "No task issue is evident. The failure is most likely an agent mistake, such as calling modify with the initial variant, mishandling the change of mind, or using the wrong payment method or address fields. It could also be a simulated-customer deviation from the scripted approval behavior.",
+  "verdict": "valid"
+ },
+ "v4_0124": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls hold up against the data and policy. The user authenticates by name and zip, which matches ethan_kim_8860. Order #W8992263 is 'processed', so cancelling it must be denied and no write is correct. Order #W8296441 is pending and contains the 1500/animals/intermediate puzzle (6245746168, $46.00). The final target is 1500/art/intermediate, which is the single variant 5546244844 ($51.59) and is available. It is the same product as the original, so the swap is valid. The price difference is $5.59, and the gift card balance of $37 covers it. gift_card_5701566 is the user's only payment method and is the one the script names. The first requested variant, 9665100170, is only an interim request that the script has the user abandon before approval. Only the final item matters for the write, so the gold modify_pending_order_items call is uniquely determined. The script's behaviour rules are consistent with this outcome, and the conversation's failure cannot be pinned on a task defect from what is shown.",
+  "failure_cause": "No task defect found. The likely cause of the failed run is an agent mistake or a simulated-customer deviation, such as approving the wrong variant, modifying before the final change was read back, or wrongly cancelling the processed order.",
+  "verdict": "valid"
+ },
+ "v4_0129": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Order #W5030602 is pending with a glass 1L electric Tea Kettle (9747045638). The only stainless steel, 2 liter, induction variant is 1906487464, priced 102.02 and available, so the new item is unique. The price difference is 8.01, and the gift card balance of 51.0 covers it. The gift card is the user's only payment method, so the payment argument is unambiguous. The address change goes to the specified new address with the profile unchanged, and the gold performs it before the item modification, which is required because modify_items makes the order non-modifiable. The script enforces this ordering (the address must be updated before approval). Order #W2959713 is processed, so the cancel request must be denied and no write call is needed. The gold is consistent with the policy, data and script.",
+  "failure_cause": "No failure cause can be determined from the provided information; no failed conversation was shown. The task itself appears sound.",
+  "verdict": "valid"
+ },
+ "v4_0131": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The order #W7162915 is pending and holds the black S polyester crew-neck T-shirt (item 1176194968). The requested blue M cotton crew-neck T-shirt is a single available variant (9612497925, $50.88) of the same product, so the item mapping is unique. The price difference is -$2.00, a refund. The script's final payment choice is the Mastercard ending in 3803, which is credit_card_6731308 in the user's profile, and it is also the original payment method. The gold call matches this. The PayPal-then-Mastercard switch is fully scripted, with a clear final decision, so it adds no ambiguity. Authentication by email is consistent with the gold calls. The task is valid, with a unique gold outcome.",
+  "failure_cause": "Not determinable from the task alone; no conversation is shown. The task itself is sound, so any failure is likely an agent mistake, such as using PayPal instead of the Mastercard, or a simulated-customer deviation from the payment-switch script.",
+  "verdict": "valid"
+ },
+ "v4_0132": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Authentication is by name and zip, which matches the gold calls and the user record. Order #W6002467 is pending and holds the rubber, 55-75 lbs, adjustable Dumbbell Set (8140269513). The final variant (5-25 lbs, urethane, adjustable) maps uniquely to 3275928196, which is available at 511.63. The price difference is +16 and goes on PayPal, the only payment method on file. The first requested variant (30-50 lbs, iron, adjustable) is a decoy that the customer drops before approving. Order #W7242815 is delivered and holds a single Tablet (6948061616). Returning it with the refund to PayPal is allowed, since PayPal is the original payment method. The gold is deterministic, and the modify call happens once before the return. The two requests are on different orders, so their order does not change the final state. The only risk is that the agent must read back the final variant before the customer approves, but that is a conversation-flow matter and does not make the gold ambiguous.",
+  "failure_cause": "Cannot be determined from the information given, because no failed conversation was shown. The task itself appears sound. A likely failure would be an agent mistake, such as modifying to the first variant, skipping the confirmation, or mishandling the changed mind.",
+  "verdict": "valid"
+ },
+ "v4_0133": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The order is delivered and belongs to the authenticated user. The final request is to exchange only the Perfume, woody 100ml men (3399869890), for oriental 100ml men (5421902839), which is available at a price of 328.25 versus 312.04. The only matching variant is unique, so the item ids are determined. The user asks for the price difference to go on PayPal, and paypal_1038468 is an existing payment method, so the payment method follows from the script. The gold does not involve the Tea Kettle, matching the final decision. The agent policy requires all items to be confirmed, and the script handles the change-of-mind flow. The gift card has 79 balance and would also cover the 16.21 difference, but the user explicitly specifies PayPal, so there is no ambiguity. The script does not conflict with the data or policy.",
+  "failure_cause": "Unclear from the data provided; the task itself appears sound, so any failure was likely an agent or simulated-customer mistake, such as the agent including the Tea Kettle in the exchange or using the wrong payment method, not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0136": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. The user is authenticated by email as juan_garcia_9528. The default address changes to 797 Quarry Hill Road, Suite 286, Charlotte, NC 28204, USA, and modify_user_address leaves the existing orders' addresses unchanged. Order #W1013897 is pending. Its Water Bottle item 3229676465 (500ml plastic black, $51.94) is swapped for 6974536207 (750ml plastic blue, $49.30), which is available, and the same product 8310926033. The price difference is a $2.64 refund, and the gift card gift_card_6369065 is the only payment method and is named in the script. The first-then-changed-mind variant is handled by the script rules, so only the final variant matters. Only one Water Bottle is in the order, and the Tea Kettle is untouched. No remaining ambiguity: the address fields are exact and the variant is uniquely specified by capacity, material and color. The write calls are order-independent. The gold list's read calls (get_user_details, get_order_details) don't affect the final state.",
+  "failure_cause": "No evidence of a task issue; any failure was likely an agent or simulated-customer mistake, such as the agent not reading back the full details with the payment method, or the user approving too early. The task itself is sound.",
+  "verdict": "valid"
+ },
+ "v4_0138": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. In #W5875596 the black Google Assistant thermostat (7747408585) is swapped for the black Apple HomeKit one (4983901480), the only matching variant, and it is available. The price difference is 262.47 - 249.01 = 13.46, which the gift card (balance 96) covers. The gift card is the final payment choice in the script. #W8461477 is pending and paid by gift card, so switching to PayPal is a valid change. #W5861600 is pending and is cancelled with the reason 'ordered by mistake', which is an accepted reason. Every write argument follows from the script, data and policy. One risk is the order of operations: the item modification can only be called once, and the three requests are independent, so their order does not change the final state. The PayPal-then-gift-card behaviour is only a conversational step and does not change the final state. The task is uniquely determined. The 'solve_rate' field says 'not rolled out yet', and no failed conversation is shown, so no failure cause can be identified.",
+  "failure_cause": "No failed conversation was provided; there is no evidence of a task issue. Any failure would likely be an agent mistake (e.g. using PayPal instead of the gift card, or confirming before the customer's final approval).",
+  "verdict": "valid"
+ },
+ "v4_0139": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. Omar Kim is found by name and zip, and order #W1080318 is pending with one T-Shirt (8349118980, blue/S/cotton/v-neck). The target black/XL/cotton/crew neck maps uniquely to item 2060066974, which is available and belongs to the same product. The price difference is 51.05 - 53.43 = -2.38, a refund. The customer's final payment choice is the Mastercard ending in 9843, which is credit_card_3577130, and that matches the gold payment_method_id. The gift card flip-flop is deterministic: the customer starts with the gift card and ends with the credit card. The gold also uses the original payment method, which is allowed. The modify call is only made once, and there are no other open choices.",
+  "failure_cause": "No task issue is evident. A failure would most likely come from an agent mistake, such as accepting the gift card, approving before the final method was read back, or a simulated-customer slip in the payment-method switching behavior.",
+  "verdict": "valid"
+ },
+ "v4_0149": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Gold calls match the script and data. Order #W4423731 is pending and the Action Camera 7523669277 (5K, non-waterproof, black) maps to the unique 1080p, waterproof, black variant 5925362855, which is available at 503.51. The price difference is -20.15, a refund. The final payment method is the gift card, gift_card_5683713, which has a balance of 95, and the script clearly settles on it. Order #W3746173 is pending, and its address change matches the stated address exactly. The default profile address stays unchanged, so no user address modification is needed. The order of the two modifications does not affect the final state. The only wrinkle is the payment-method flip-flop, but the script fixes the final method as the gift card. Nothing in the data or script leaves another valid outcome.",
+  "failure_cause": "No clear task issue. The failure was likely an agent or simulated-customer mistake, e.g. the agent proceeding with the Mastercard, the customer approving too early, or the address being entered incorrectly.",
+  "verdict": "valid"
+ },
+ "v4_0150": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold call is determined by the script and data. Order #W4566809 is pending. The Air Purifier item 5826601160 (medium, carbon, night mode) maps to exactly one matching variant, 1327854740 (medium, HEPA, night mode), which is available. The price difference is 492.65 - 506.15 = -13.50, a refund. The gift card is the final payment method and is valid for a refund, since a gift card can receive a refund and the balance check applies only to charges. The script is explicit about the final payment method (gift_card_2259499, the only gift card). The credit card is only a transient first mention. Authentication by name and zip is deterministic. The write arguments are unique and policy-compliant.",
+  "failure_cause": "Likely agent or simulated-customer error in the conversation flow (e.g. the customer's payment-switch behaviour, or the agent not reading back details with the gift card). Not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0151": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls follow from the script and data. Authentication by name and zip finds sophia_nguyen_2370. The address change matches the stated new address, and the existing orders keep their shipping addresses because modify_user_address only touches the profile. Order #W6619432 is delivered. The Yoga Mat 6195938807 (6mm, natural rubber, green) maps to 5586947715 (4mm, PVC, blue), which is available, and it is the only variant with those options. The Dumbbell Set 3735133539 (30-50 lbs, rubber, adjustable) maps to 6245231688 (30-50 lbs, iron, adjustable), which is available and unique. The user has only one payment method, paypal_3738584, which matches the stated PayPal account. Both items go in a single exchange call, as policy requires. The order of the address change and the exchange does not affect the final state. No choice is left open.",
+  "failure_cause": "Cannot be determined from the information given, since no conversation transcript is included. The task itself looks sound. A likely cause is an agent mistake, such as calling the exchange before the second item was raised, or a customer-simulator slip with the staged disclosure of the Dumbbell Set.",
+  "verdict": "valid"
+ },
+ "v4_0155": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls follow from the script and the data. The user is authenticated by name and zip. The default address change matches the script, and the pending orders' addresses are not touched. Order #W4806309 is pending and is cancelled with the reason 'no longer needed'. In order #W2002395 (delivered), the Apple HomeKit white thermostat 3377900078 is exchanged for the Amazon Alexa stainless steel one, 6243148452, which is available. It is the same product, and the user's final choice maps to exactly one variant. The price difference is 247.00 - 260.68 = -13.68, a refund to the gift card, so the gift card balance is not an issue. The only payment method is gift_card_6117300, which matches the script. The initial Google Assistant/black request is superseded, so it does not change the end state. Exchange and cancel each happen once, and the order of the three actions does not affect the final state.",
+  "failure_cause": "Unclear from the transcript; the task itself looks sound. The likely cause is an agent mistake or a simulated-customer mistake (for example, approval timing around the mid-conversation change of mind).",
+  "verdict": "valid"
+ },
+ "v4_0162": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Authentication by name and zip is valid (Emma Santos, 85079). Order #W3117322 is processed, so cancellation must be denied and the gold correctly makes no cancel call. Order #W7854887 is pending, so both an address change and an item modification are allowed. The Dumbbell Set swap is uniquely determined: the 55-75 lbs urethane adjustable set (6130713659) goes to the 30-50 lbs iron adjustable set (6245231688), which is available at 522.03. The price difference is 38.37, and the gift card balance of 71.0 covers it. The payment method is the user's only one, gift_card_3824537. The address change uses the script's address and the default profile address stays unchanged, so no user address call is needed. The script requires the address update before the item modification, which matches the gold order, since the item modification locks the order. Every write argument follows from the script, data and policy, so the gold is the unique correct final state.",
+  "failure_cause": "Cannot determine from the data given; no conversation transcript is shown. The likely cause is an agent or simulated-customer mistake, such as modifying items before the address, a wrong confirmation flow, or a premature cancel. The task itself looks sound.",
+  "verdict": "valid"
+ },
+ "v4_0163": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls fit the script and the data. Anya Patel is authenticated by name and zip (77256), and the delivered order #W6131421 contains only the Makeup Kit, item 6509212169. The customer first names the gift card, then switches to the Mastercard ending in 2340, which is credit_card_4142574 and is the original payment method. Policy allows a refund to the original payment method, so the gold's return call with item_ids [6509212169] and payment_method_id credit_card_4142574 is the unique final state. The script is explicit that the final choice is the Mastercard, and approval is given only after the agent reads back the Mastercard. The gift card has $50 and the item costs $256.14, so the gift card is an allowed refund target in principle, but the customer's final decision rules it out. The only remaining uncertainty is conversational, not about the end state.",
+  "failure_cause": "Likely an agent mistake, such as processing the return with the gift card, never getting the explicit Mastercard confirmation, or confirming details without the refund method. The task itself is sound.",
+  "verdict": "valid"
+ },
+ "v4_0165": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls are consistent with the policy, the script and the data. Order #W7857572 is pending. The keyboard 7658724607 (tactile, none, 80%) maps uniquely to 3616838507 (tactile, white, full size), which is available, and both are the same product. The price difference is 226.11 - 256.73 = -30.62, a refund to gift card gift_card_4529075, which is the only payment method and was the original payment method. The address change targets the right order, and the script says the profile address stays unchanged, so no user address modification is needed. Order #W8750911 is processed, so the cancellation must be denied and no write call is needed. Ordering the address change before the item change is forced by the script and required because the item modification locks the order. One minor risk is the apartment line, but 'Apt 385' as address2 is unambiguous. The gold is unique.",
+  "failure_cause": "No failure can be attributed with certainty because no conversation transcript was provided. The likeliest causes are agent mistakes, such as modifying items before updating the address, cancelling the processed order, or changing the profile address, or a simulated-customer mistake in approval timing. The task itself looks sound.",
+  "verdict": "valid"
+ },
+ "v4_0175": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls are correct and uniquely determined. The user authenticates by name and zip, which gives lei_patel_3139. Order #W2403263 is pending and contains the Perfume item 5421902839 (oriental, 100ml, men). The final choice is woody, 30ml, men, which is item 5081446110 (available, 322.52). It is the only variant matching those options and it belongs to the same product. The user has a single payment method, the Visa ending in 4494 (credit_card_4589919), and it matches the script. The price difference is negative (322.52 - 328.25), so it is a refund to the card. The first requested variant (fresh 50ml) is only a mid-conversation change of mind, so the final state is unambiguous. Only the perfume is modified, so there is no multi-item concern, and the camera stays untouched. The gold is policy-compliant.",
+  "failure_cause": "Not determinable from the task alone. Likely an agent or simulated-customer mistake, such as the agent not reading the full change back with the payment method, or the customer approving prematurely. The task itself is sound.",
+  "verdict": "valid"
+ },
+ "v4_0180": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls fit the script and the data. Order #W9538924 is 'processed', so the Bluetooth Speaker return must be denied, and no write call is made for it. Order #W4646940 is delivered, and the customer's final decision is to return only the Desk Lamp (6805564527). The refund goes to gift_card_5402003, which is the order's original payment method and also an existing gift card. The gift card is the user's only payment method, so the payment argument is unique. The Desk Lamp is uniquely identified within the order. The policy allows returns to be requested once per order, and the agent reads back the return without the Water Bottle before the user approves. The gold return item list is therefore the unique correct outcome.",
+  "failure_cause": "No task issue is visible. The failure most likely came from an agent mistake, such as including the Water Bottle in the return, processing the return before the final confirmation, or wrongly handling the processed order. A simulated-customer slip is also possible.",
+  "verdict": "valid"
+ },
+ "v4_0182": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Checked the gold calls against the script, the data and the policy. User lookup by name and zip is correct (noah_martin_5764). Order #W7594624 is pending. Laptop 2216662955 (15-inch, i5, 32GB, 256GB SSD, space grey) matches the script's current item. The target 15-inch, i9, 32GB, 512GB SSD, black is uniquely item 2913673670, and it is available. The user has only one payment method, paypal_7383471, which matches the PayPal instruction. The address change in #W7594624 uses the exact address given, with address2 'Unit 112', and the profile address stays unchanged, which is consistent. The item modification is called once and the address modification is called first, as the script requires. Order #W1971958 is delivered and has a single Skateboard, item 3877188862. The refund goes to PayPal, which is the original payment method. Every write argument is determined by the script, data and policy. The only residual ambiguity is the order of the address change and item change calls, but both leave the same final state. The failure cause is not shown, since no conversation transcript is included. It was likely an agent mistake, such as failing to update the address before the item modification, or the simulated customer mishandling the staged approval. Nothing points to a task defect.",
+  "failure_cause": "Not visible from the task alone; likely an agent or simulated-customer conversation error (e.g., address or approval sequencing), not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0183": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The user is authenticated by name and zip (Daiki Kovacs, 43196). Order #W2259015 is delivered, so an exchange is allowed. The final intent is to keep the Grill and exchange only the Bookshelf from wood/brown/5ft (2244749153) to glass/black/5ft (4900661478). That variant exists, is available, and is the same product. The only payment method is PayPal (paypal_9103096), which the user specified. Gold calls match: item_ids [2244749153], new_item_ids [4900661478], PayPal. The price difference is 463.04 - 473.82, a refund, so PayPal is fine. The script is explicit and unique, with no ambiguity in the variant choice. The initial Grill request is dropped by design, and the original Grill match (charcoal, medium, side burner, 7848293342) is irrelevant to the final state. The only risk is an agent that executes the Grill exchange before the user retracts it, which would be an agent error rather than a task flaw.",
+  "failure_cause": "Likely agent mistake, such as exchanging the Grill too or making the call without proper read-back and confirmation. The task itself is sound.",
+  "verdict": "valid"
+ },
+ "v4_0185": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script's final intent. The user is authenticated by name and zip, the profile address is updated to the stated address, and the existing orders are left alone. The camera in delivered order #W1874267 (item 2284404181, 20MP/5x/SD) is exchanged for item 1804581713 (30MP/3x/SD card, available, $2875.61). That is the unique matching variant, and the price difference is a refund to the only payment method, credit_card_8008637 (Mastercard 6377). The order is delivered, so an exchange is allowed. The initial 20MP/3x/SD request is overridden by the final decision, so it does not affect the gold. The only remaining wrinkle is that modify_user_address changes only the profile and not the orders, which matches the script. The gold is uniquely determined and consistent with the policy.",
+  "failure_cause": "Not determinable from the provided information; there is no conversation transcript. No task issue is apparent, so any failure was most likely an agent mistake (for example, handling the mid-confirmation change of mind or the address update) or a simulated-customer deviation.",
+  "verdict": "valid"
+ },
+ "v4_0191": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. Order #W6392164 is delivered and its Cycling Helmet is item 8573379326 (M, red, high, $196.73). The final target is S, black, medium, which is the only matching variant (5537798301, available, $204.47). The price difference is $7.74, well within the gift card balance of $64, and the gift card is the only payment method. Order #W8042635 is delivered and its only Fleece Jacket is item 7528037711 ($157.86). The refund goes to gift_card_8931217, which is also the original payment method. The two requests touch different orders, so their order does not change the final state. The script's mind-change behavior is deterministic and does not leave the outcome open.",
+  "failure_cause": "Unknown; the task itself is sound. Any failure would most likely come from an agent mistake (for example, approving the first variant or mishandling the mind-change) or from the simulated customer not following the confirmation rules.",
+  "verdict": "valid"
+ },
+ "v4_0192": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls follow from the script and data. Ivan authenticates by name and zip, and the user id ivan_santos_6635 matches. Order #W3913498 is pending and contains the black/metal/LCD Smart Watch, item 1706622510. The final variant is silver/leather/LCD, which is the single item 9811090008 and is available. The price difference is charged to PayPal, and paypal_6151711 is the user's only payment method. Order #W8770097 is pending and is cancelled with the reason 'ordered by mistake'. The two orders are independent, so the order of the calls does not change the final state. The script says the first variant is gold/leather/LCD (9408160950) and the final choice is silver, so the gold uses the final one. The only ambiguity risk is the simulated customer's changed-mind behavior, but the script defines it clearly. The modify call is made once with the final item. The task is unique and consistent.",
+  "failure_cause": "Unclear from the provided information. No conversation transcript is shown, so the failure was probably an agent or simulated-customer mistake, such as the agent calling modify too early or the customer approving at the wrong moment. The task itself looks sound.",
+  "verdict": "valid"
+ },
+ "v4_0195": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. The order #W3929227 is delivered. The blue over-ear wireless headphones (4202497723) have exactly one black over-ear wireless variant, 7493556126, which is available. The 8-inch Wi-Fi 8GB E-Reader (9494281769) has exactly one 7-inch Wi-Fi + Cellular 32GB variant, 4273929280, which is available. The final payment method is the Mastercard ending in 9536, which is credit_card_7862034. The price difference is small: headphones +4.16 and e-reader -7.11, so net -2.95. The gift card would have been enough anyway, but the customer's final choice is the credit card, so the gold is uniquely determined. The user's instructions to first name the gift card and then switch are deterministic behaviour rules, not open choices. Both items are in one exchange call, as the policy requires. No other state-changing ambiguity exists.",
+  "failure_cause": "No clear failure is visible in the task itself. Any failure would most likely come from an agent mistake, such as accepting the gift card without the customer's change, exchanging only one item, or using the wrong payment method. The simulated customer's two-step payment switching could also contribute.",
+  "verdict": "valid"
+ },
+ "v4_0201": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold call is determined by the script and data. Omar authenticates by name and zip. Pending order #W9121070 has the robotic, bagged, pet hair removal vacuum (6259501109). The target is robotic, bagless, cordless, which maps uniquely to 4806644905 (available, 658.89). The price difference is +6.28, and the gift card balance of 75 covers it. The final payment method is the gift card (gift_card_3895897). The script is explicit that the customer's final choice is the gift card, and no other items are changed. The gold arguments match this, and the single-call constraint is respected. The customer's initial mention of the Mastercard is a deliberate behavioral twist that resolves to the gift card. Nothing in the gold violates policy or contradicts the data.",
+  "failure_cause": "Not determinable from the task alone. The task itself is sound, so any failure would most likely come from an agent mistake (for example, not following the payment-method switch) or from the simulated customer's handling of the approval rules, not from a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0203": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script's final intent. Order #W4398027 is delivered, and returning the Jigsaw Puzzle (5546244844) and Perfume (1725100896) to the only payment method, Visa credit_card_5721095, is policy-compliant. Order #W3155037 is also delivered, and the final decision is to return only the Laptop (4241599783) to the same card, which also matches. The script clearly specifies each order, item and refund method, and the user has only one payment method, so there is no choice left open. The Smartphone reversal is scripted deterministically. The order of the two return calls does not affect the final state. Each order is returned only once, so the one-call-per-order restriction is respected.",
+  "failure_cause": "No task issue is evident from the task definition. The failure was likely an agent mistake, such as returning the Smartphone anyway, confirming details incorrectly, or mishandling the order of confirmations. It could also be a simulated-customer deviation.",
+  "verdict": "valid"
+ },
+ "v4_0204": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and the data. The final laptop is 15-inch, i7, 32GB, 1TB SSD, space grey, which is item 6017636844. It is the only variant with those options and it is available. The original laptop 1657832319 is in pending order #W1547606. The price difference is 2292.37 - 2729.32 = -436.95, which is a refund to gift card 4544711. That card is the only payment method on the account and it is the one the customer names, so no balance issue arises. The address change for pending order #W3417600 uses the exact address the customer gave. The default profile address stays untouched, so no modify_user_address call is needed. The two requests touch different orders, so their order does not affect the final state. Every write argument follows from the script, data and policy, and the outcome is unique.",
+  "failure_cause": "Not determinable from the task itself; likely an agent error, such as mishandling the customer's mid-conversation change of variant or acting without a full read-back confirmation. The task is well specified.",
+  "verdict": "valid"
+ },
+ "v4_0205": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and the data. The user is authenticated by name and zip, and the profile address is changed to the requested one. Existing orders keep their addresses, since modify_user_address only updates the profile. The return covers only the Action Camera (item 4859937227) from delivered order #W5202795, refunded to credit_card_7971769, which is the Mastercard ending in 6034 and the user's only payment method. The Gaming Mouse is dropped as the script's final decision. Only one Action Camera is in the order, so the item is unambiguous. The refund goes to the original payment method, which policy allows. One small ambiguity is whether the agent might ask about the other pending orders' addresses. The script says they keep their addresses, so that does not change the final state. The result is uniquely determined.",
+  "failure_cause": "Cannot be determined from the information given, since no failed conversation is shown. The task design looks sound. A failure would most likely be an agent mistake, such as returning the Gaming Mouse too, reading the return back incorrectly, or not getting the right confirmation. It could also be a simulated-customer mistake.",
+  "verdict": "valid"
+ },
+ "v4_0207": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. User Mason Li, zip 98131, is authenticated by name and zip. Order #W8998368 is delivered, and the final decision is to return only the Hiking Boots (item 8277474082). The refund goes to gift_card_6486968, which is the original payment method and the only payment method on file, so the choice is unique. Order #W2392556 is pending and is cancelled with the reason 'no longer needed', which is an allowed reason. The Jigsaw Puzzle is dropped, as the script specifies. The gift card balance is irrelevant for a refund. The order of the two actions does not affect the final state. The script's confirmation rules are clear, so the final state is uniquely determined.",
+  "failure_cause": "Cannot be determined from the task alone, since no failed conversation is shown. The task itself looks sound. Any failure would most likely come from an agent mistake (e.g. returning the Jigsaw Puzzle too, or acting without proper confirmation) or from the simulated customer's staged approval behavior, not from a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0213": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The order #W3883329 is pending and belongs to the user. The black S medium-ventilation helmet (5537798301) is in the order. The only helmet matching size L, white, medium ventilation is 6697922351, which is available at 194.47, so the target item is unique. The price difference is a refund of 10.00. The script's final payment choice is the Mastercard ending in 7517, which is credit_card_1016162 and exists in the profile. The gold call uses that method. The PayPal-first-then-switch behavior is scripted so the final state is deterministic. Authentication by email is covered by the gold calls. The gold is consistent with the policy and data.",
+  "failure_cause": "No clear task issue; the failure was most likely an agent or simulated-customer mistake, such as the agent not reading back the details with the Mastercard, or the user approving at the wrong moment. Nothing in the task data points to a defect in the gold.",
+  "verdict": "valid"
+ },
+ "v4_0218": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls are consistent with the script, data and policy. The user authenticates by email (omar_anderson_3203). Order #W6067464 is delivered and contains the Electric Kettle 9624127908 (1.5L, plastic, silver). The final target is 1L, glass, white, which is item 5268233322. It is available, priced at 155.99, and belongs to the same product. The price difference is +1.09. The Mastercard ending 4300 is credit_card_4190576, which is the payment method used. Only one exchange is needed, so the once-per-order limit is not an issue. The initial 1L stainless steel black request (7602931732) is superseded by the change of mind before approval. The only risk is the agent's behavior, such as confirming too early or not re-reading the details, and that does not make the final state ambiguous.",
+  "failure_cause": "Not determinable from the provided information; the task itself is sound. A failure would come from agent behavior, such as exchanging the wrong variant, not re-confirming after the change of mind, or using the wrong payment method.",
+  "verdict": "valid"
+ },
+ "v4_0227": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Kettle exchange 5428723833 -> 7602931732 costs 153.25-145.48 = 7.77. Skateboard 9594745976 (184.13) -> bamboo/31 inch/graphic 5312063289 (195.15) costs 11.02. Combined 18.79 > 10, so the customer keeps the skateboard and exchanges only the kettle, as the gold does. PayPal is the only payment method, so paypal_6045911 is determined. The tablet return in #W7824724 is correctly refused because the order is processed. The address change on #W8844578 (pending) matches the script, and the default profile address is left unchanged. The new kettle is unique (1L, stainless steel, black) and available. The skateboard target is unique and the condition is decisive. The gold calls are uniquely determined. One minor point: the gold includes no refusal or transfer, which is fine because no tool is needed for the refusal.",
+  "failure_cause": "Unclear from the transcript; the task itself looks sound. A failure would likely come from an agent mistake (e.g., exchanging the skateboard too, or modifying the default address) or from the simulated customer approving too early.",
+  "verdict": "valid"
+ },
+ "v4_0230": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Gold calls match script and data. The user is found by email (anya_taylor_1082). The address change targets only the default profile address via modify_user_address, which leaves existing orders unchanged. The Pet Bed exchange goes from 7381052709 (large, memory foam, brown) to 8056198669 (small, polyester, brown, available, $208.32), a unique match. The Bookshelf exchange goes from 8649999816 (glass, brown, 4 ft) to 7154215719 (wood, brown, 6 ft, available, $505.62), also a unique match. Price difference is (208.32-193.22) + (505.62-540.49) = 15.10 - 34.87 = -19.77, a refund of $19.77 to the gift card. Since the gift card is owed money rather than charged, its balance of 23.0 is not a constraint. The gift card is the user's only payment method and matches the script. Both items are collected into a single exchange call, as policy requires. The only ordering issue is that the address change and exchange are independent, so order does not affect the final state. The gold is uniquely determined.",
+  "failure_cause": "Unknown; the conversation failed without an evident task issue. Likely agent mistake (e.g. exchanging only the Pet Bed before the Bookshelf was raised, or confirming without both items) or a simulated-customer deviation. The task is not flawed.",
+  "verdict": "valid"
+ },
+ "v4_0244": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The user authenticates as Emma Kim (zip 46214), which maps to emma_kim_1076. Order #W3698202 is pending and contains the E-Reader item 4273929280 (7-inch, Wi-Fi + Cellular, 32GB). The final request is item 5418781403 (7-inch, Wi-Fi + Cellular, 8GB), which exists, is available, and costs 267.58. The price difference is 22.63, and the only payment method is gift card 5402003 with balance 91, which covers it. The gold call modifies the single E-Reader item to 5418781403 with that gift card, and every argument follows from the script and data. The user's first request (8-inch Wi-Fi 32GB) is superseded by the change of mind. There is only one gift card, so the payment method is unambiguous. The grill is untouched, which matches the script. The gold is uniquely determined.",
+  "failure_cause": "Not determinable from the information given; the conversation likely failed because of an agent or simulated-customer mistake (for example, the agent not reading back the final variant with payment details, or the user approving too early). The task itself is sound.",
+  "verdict": "valid"
+ },
+ "v4_0249": {
+  "solve_rate": "not rolled out yet",
+  "reason": "Gold exchanges only the Patio Umbrella: 2001307871 (6 ft blue sunbrella auto tilt) -> 7068351115 (7 ft black polyester auto tilt, available, unique match), paid with credit_card_8296913 (Mastercard 6193). Order is delivered, so exchange is allowed. The script's final decision is to keep the Headphones, so excluding them is consistent. Payment method is unambiguous (customer states the Mastercard; the gift card is not chosen). The gold lookups (find user by name+zip) match the policy's authentication. The price difference is a refund of 2.39, which the credit card can receive. The only wrinkle is the staged script behavior (agent must read back the full exchange including Headphones before the customer changes mind), but the final state is uniquely determined.",
+  "failure_cause": "Likely agent or simulated-customer conversational issue (for example the agent not reading back the full exchange, or the customer approving early or mishandling the staged flow), not a flaw in the gold calls.",
+  "verdict": "valid"
+ },
+ "v4_0250": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The user and order data fit the gold. Sofia is authenticated by name and zip. The default address change matches the script and leaves existing orders alone, since the policy has no tool to change order addresses. The exchange is for the Hiking Boots only: 4127323219 (size 10, synthetic, not waterproof) goes to 3613716226 (size 8, synthetic, not waterproof, available, unique match), and the only payment method, paypal_8955373, is used. The Digital Camera is dropped per the script. The price difference is +1.72, which is fine for PayPal. The order has duplicate T-shirt lines, but they are not involved in the exchange. The gold is uniquely determined.",
+  "failure_cause": "Unclear from the data provided; no conversation transcript is given. Likely an agent mistake, or a simulated-customer mistake in handling the mid-conversation change of mind. The task itself looks sound.",
+  "verdict": "valid"
+ },
+ "v4_0252": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The user is authenticated by name and zip, which gives aarav_moore_6923. Order #W8496475 is delivered and contains the Tea Kettle (7274158061) and the Water Bottle (3229676465). The script says the user first asks to return both, then keeps the Water Bottle once the agent reads the return back with the refund method. The final state is a return of only the Tea Kettle, refunded to PayPal (paypal_4751854). PayPal is the user's only payment method and is also the original payment method, so the refund destination is permitted and there is no alternative. The item id and payment method id in the gold call match the data. The script says to approve only once the readback excludes the Water Bottle, so the final return is determined. The gold's extra get_user_details call is a read and does not change the database state.",
+  "failure_cause": "No evident task issue. The failure was probably an agent mistake, such as submitting the return with both items, not handling the Water Bottle change, or giving incomplete details, or a simulated-customer deviation.",
+  "verdict": "valid"
+ },
+ "v4_0253": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold call is correct and uniquely determined. User Aarav Santos (zip 85070) is authenticated, and order #W8309293 is delivered. The keyboard 8484921793 (linear, RGB, 80%) exchanges to 7867398203 (linear, RGB, 60%), which is the only variant matching the description and is available. The refund method credit_card_3816099 is the Visa ending in 1747, and it is the user's only payment method. The price difference is +2.55. The user explicitly gives up the smartphone exchange, so only the keyboard is included. The script is deterministic about the change of mind, and the agent must read the full exchange back before the user switches. The final state is unique: one exchange call with the keyboard only. The gold calls include read calls (get_user_details, get_order_details), which do not alter the database, so they are fine.",
+  "failure_cause": "No failure cause can be pinned on the task itself. The gold is valid. Any failure likely came from the agent, for example making the exchange call with both items, not reading back the full exchange with the payment method so the user could drop the smartphone, or from the simulated user approving prematurely. It is not a task issue.",
+  "verdict": "valid"
+ },
+ "v4_0260": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The user has one gift card with balance 5.0. The current skateboard (bamboo, 31 inch, plain) costs 200.80. The final choice (bamboo, 31 inch, custom, item 6313971174) costs 193.97. The difference is -6.83, so the user receives a refund, and a refund to a gift card needs no balance check. The gold call modifies item 4293355847 to 6313971174 with the gift card, which matches the final variant. The variant is unique, since only one bamboo/31/custom skateboard exists, and it is available. The order is pending, the user is authenticated by email, and the payment method is unambiguous because the user has only one. The initial request for plastic is only a transient step; the final state is determined. The first variant, plastic/31/custom at 189.65, would have required a refund of 11.15, which also needs no balance. So there is no balance trap. Gold is uniquely correct. Failure cause: not determinable from the data given, since no transcript is provided. Likely an agent mistake, such as modifying to the first variant before the customer changed their mind, or a simulated-customer issue with the change of mind. The task itself looks sound.",
+  "failure_cause": "Not a task issue; likely an agent or simulated-customer error, such as the agent executing the first variant or the customer approving at the wrong time.",
+  "verdict": "valid"
+ },
+ "v4_0262": {
+  "solve_rate": "not rolled out yet",
+  "reason": "The gold calls match the script and data. The user authenticates by name and zip, which maps to mei_ahmed_5058. Order #W2631563 is pending and contains the Garden Hose 5753502325 (25ft rubber green). The customer's final choice is 50ft vinyl black, which is item 5206946487, available at 95.08. It is the same product, so the swap is allowed. PayPal paypal_7160322 is the only payment method and matches the script. The address change to 228 Meadowlark Drive, Apt 250, Columbus, OH 43132, USA is explicit, and the script says existing orders keep their addresses. The tool modify_user_address only changes the profile, so that holds. The initial request for 25ft latex green (3230708338) is only an interim step. The customer changes their mind when the agent reads back the change, so the final state is unique. The remaining risks are the agent's order of operations and the simulated user's behavior, not ambiguity in the gold. Item modification is done once with the final variant. Nothing else in the data leaves the outcome open.",
+  "failure_cause": "No clear failure is visible. A failure would most likely come from the agent calling modify_pending_order_items before the customer's change of mind, or from the simulated customer approving too early. This is not a task issue.",
+  "verdict": "valid"
+ }
+}
