@@ -30,9 +30,11 @@ TAU2_RETAIL = common.REPO / "third_party/tau2-bench/data/tau2/domains/retail"
 
 
 class Review(BaseModel):
-    verdict: Literal["valid", "ambiguous", "invalid"]
+    # reason FIRST: with the verdict first, the reviewer committed to "invalid" and then argued itself to "valid" in
+    # the reason (8 of 10 "invalid" verdicts on the first v4 batch, Dec 4)
     reason: str
     failure_cause: str  # what went wrong in the failed conversation (agent error / user-sim error / task issue)
+    verdict: Literal["valid", "ambiguous", "invalid"]
 
 
 SYSTEM = """You audit evaluation tasks for a retail customer-service agent benchmark. The grader compares the final

@@ -331,9 +331,17 @@ def main():
     ap.add_argument("--scenarios", nargs="+", choices=list(SCENARIOS), help="restrict scenario types")
     ap.add_argument("--append", action="store_true", help="add --n new tasks to an existing --out file")
     ap.add_argument("--id-prefix", default="syn", help="task id prefix (keep ids unique across task files)")
-    ap.add_argument("--profile", choices=["basic", "hard"], default="basic",
-                    help="hard = 2-3 stacked complications per task, ~60%% with >=2 writes (benchmark-like difficulty)")
+    ap.add_argument("--profile", choices=["basic", "hard", "v4"], default="basic",
+                    help="hard = 2-3 stacked complications per task, ~60%% with >=2 writes (benchmark-like difficulty); "
+                         "v4 = code-built plans + gold aimed at Gemma's measured weaknesses (tau2kit/taskgen_v4.py)")
     a = ap.parse_args()
+    if a.profile == "v4":  # gold computed by code; the LLM only words the customer script
+        from tau2kit import taskgen_v4
+
+        db = json.loads((TAU2_RETAIL / "db.json").read_text())
+        bench = _benchmark_tasks()
+        return taskgen_v4.run(a, db, _excluded_users(db, bench),
+                              [t["user_scenario"]["instructions"]["reason_for_call"] for t in bench])
 
     from tau2.domains.retail.environment import get_environment
 

@@ -1,0 +1,36 @@
+{
+ "profile": "v4",
+ "n_accepted": 24,
+ "n_total": 264,
+ "n_rejected": 3,
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "traps": {
+  "late_item": 5,
+  "threshold": 3,
+  "variant_switch": 3,
+  "drop_item": 6,
+  "late_address": 5,
+  "gc_cover": 1,
+  "pay_switch": 1
+ },
+ "with_refusal": 0,
+ "writes": {
+  "1": 15,
+  "2": 8,
+  "3": 1
+ },
+ "reject_reasons": {
+  "narrative: fact missing from the script: 4 cups": 2,
+  "narrative: fact missing from the script: not resistant": 1
+ },
+ "usage_tokens": {
+  "in": 9857,
+  "out": 8331,
+  "cache_r": 16704,
+  "cache_w": 5568
+ },
+ "est_cost_usd": 0.1186144,
+ "excluded_users": 52,
+ "minutes": 0.3007406989733378
+}
