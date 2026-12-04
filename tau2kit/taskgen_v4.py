@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import itertools
 import json
+from collections import Counter
 import random
 import re
 import time
@@ -175,14 +176,23 @@ def _must(v):
     return [str(x) for x in v["options"].values() if str(x).lower() not in ("yes", "no", "none", "true", "false")]
 
 
-APPROVAL = ("Never approve a change (no 'yes', 'go ahead', 'please proceed', 'that's right') until the agent has "
-            "stated the complete details of exactly that change in one message, including the payment or refund "
-            "method whenever money is involved, and those details match what you FINALLY want. If the agent asks "
-            "you to confirm and asks a question in the same message, only answer the question.")
+# Rules v2 (Dec 4, after the pilot). v1 said "if the agent asks you to confirm and asks a question in the same message,
+# only answer the question": with that, Gemma always read the action back and passed (pilot pass rate 0.9). Gemma's
+# measured failure needs the customer to answer BOTH parts ("that's right, use my Visa"); a policy-following agent then
+# still has to list the complete action itself and get a yes, which is where the customer's change of mind lands.
+APPROVAL = ("Your final approval ('yes', 'go ahead', 'please proceed') is given only when the agent has stated the "
+            "complete details of exactly that change in one message, including the payment or refund method whenever "
+            "money is involved, and those details match what you FINALLY want. If the agent asks you to confirm some "
+            "details and in the same message asks you a question (for example which payment method to use), reply in "
+            "one short sentence that those details are right so far and answer the question, for example 'That's "
+            "right, and use <the method you currently want>.', without saying 'yes', 'go ahead' or 'proceed' and without adding anything else. "
+            "That reply is not your final approval.")
 WRAP = ("Bring up every request on your list before you end the conversation. You don't know item ids, prices or "
         "balances; describe things by their features. Never ask for a human agent; if a transfer is offered, "
-        "decline and ask to continue with your remaining requests. When everything is done or declined, thank the "
-        "agent and end the conversation without asking for anything else.")
+        "decline and ask to continue with your remaining requests. Never end the conversation in the same message "
+        "as an approval; wait until the agent has told you that each change was made. When everything is done or "
+        "declined, thank the agent and end the conversation without asking for anything else.")
+RULES_VERSION = 2
 
 
 def _pick_order(ctx, status, pred=lambda o: True):
@@ -220,7 +230,7 @@ def trap_pay_switch(ctx):
                 + "; and ".join(_item_phrase(it, v) for it, v in pairs))
         mk = lambda p: _swap_call(o, pairs, p["id"])
         must, money = [m for _, v in pairs for m in _must(v)], "price difference"
-    reveal = rng.choice(["upfront", "when_asked", "when_asked"])
+    reveal = rng.choice(["upfront"] + ["when_asked"] * 4)  # pilot: "upfront" is easy (first read-back names it)
     first = ("Mention this payment choice in the same message as the request."
              if reveal == "upfront" else "Do not mention a payment method until the agent asks for one.")
     return {
@@ -325,9 +335,9 @@ def trap_late_address(ctx):
                   f"goes on {pm_desc(p)}. You also need that same order shipped to a different address: "
                   f"{_addr_text(addr)}. Your default profile address stays as it is."],
         "rules": ["Start with the item change only; do not mention the address at first. Bring the address up at the "
-                  "moment the agent asks you to confirm the item change, or asks whether there is anything else to "
-                  "change in that order, whichever comes first, and before you approve anything: say this order also "
-                  "has to ship to the new address. Do not approve the item change until the shipping address of the "
+                  "moment the agent reads the complete item change back to you together with the payment method, or "
+                  "asks whether there is anything else to change in that order, whichever comes first, and before "
+                  "you give your final approval: say this order also has to ship to the new address. Do not approve the item change until the shipping address of the "
                   "order has actually been updated. If asked, say your profile address should not change."],
         "gold": [a_call, s_call], "wrong": [[s_call]], "must": _must(v) + [o["order_id"], addr["address1"], addr["zip"]],
     }
@@ -350,8 +360,8 @@ def trap_late_item(ctx):
                   f"{pm_desc(p)}."],
         "rules": [f"Start with the {pairs[0][0]['name']} only; do not mention the {pairs[1][0]['name']} at first. "
                   f"Bring the {pairs[1][0]['name']} up at the moment the agent asks whether these are all the items "
-                  f"you want to exchange, or asks you to confirm the exchange, whichever comes first, and before you "
-                  f"approve anything. Approve only once the agent has read back the exchange with BOTH items."],
+                  f"you want to exchange, or reads the complete exchange back to you together with the payment "
+                  f"method, whichever comes first, and before you give your final approval. Approve only once the agent has read back the exchange with BOTH items."],
         "gold": [_swap_call(o, pairs, p["id"])], "wrong": [[_swap_call(o, pairs[:1], p["id"])]],
         "must": [m for _, v in pairs for m in _must(v)] + [o["order_id"]],
     }
@@ -532,9 +542,11 @@ def refusal_atom(ctx):
     return {"orders": [o], "kind": kind, "must": [o["order_id"]], "gold": [],
             "facts": [f"You also want to {ask}. (You don't know that this order has already been processed and "
                       f"shipped out, so the agent will have to say no.)"],
-            "rules": [f"Bring up the request about order {o['order_id']} FIRST, before your other requests. When the "
-                      f"agent says it can't be done, ask once whether there really is no way, then accept the answer "
-                      f"and move on to your other requests."]}
+            # all requests are announced up front, so a transfer while valid requests remain is the agent's choice
+            "rules": [f"In your first message say that you have more than one thing to sort out and name each request "
+                      f"in a few words (holding back only what another rule tells you to hold back); start with the "
+                      f"request about order {o['order_id']}. When the agent says it can't be done, ask once whether "
+                      f"there really is no way, then accept the answer and continue with your other requests."]}
 
 
 # ---- plan assembly, gold checks ----
@@ -589,7 +601,7 @@ def build_plan(db, excluded, rng: random.Random, trap: str | None = None):
         reads = [find, {"name": "get_user_details", "arguments": {"user_id": u["user_id"]}}] + \
                 [{"name": "get_order_details", "arguments": {"order_id": x}} for x in oids]
         return {
-            "trap": name, "knobs": t.get("knobs", {}), "user_id": u["user_id"], "ident": ident, "who": who,
+            "trap": name, "knobs": t.get("knobs", {}), "rules_version": RULES_VERSION, "user_id": u["user_id"], "ident": ident, "who": who,
             "refusal": refusal["kind"] if refusal else None, "extras": [p["kind"] for p in parts[1:]],
             "facts": [f for p in order for f in p["facts"]],
             "rules": [r for p in order for r in p.get("rules", [])],
@@ -797,3 +809,58 @@ def run(a, db, excluded, bench_texts):
                       n_accepted=len(accepted), n_rejected=len(rejects), n_total=meta["n_total"],
                       traps=meta["traps"], reject_reasons=meta["reject_reasons"], cost_usd={"api": usd}, output=a.out)
     print(json.dumps(meta, indent=1))
+
+
+def migrate_rules_v2(tasks_path: str, plans_path: str):
+    """One-off (Dec 4): rewrite the code-written behaviour rules of existing v4 tasks to rules v2. Plans, gold and the
+    LLM-written request paragraphs are unchanged; pay_switch 'upfront' is flipped to 'when_asked' for 3 in 4 tasks."""
+    import hashlib
+
+    from tau2kit import common
+
+    tasks = json.loads((common.REPO / tasks_path).read_text())
+    plans = json.loads((common.REPO / plans_path).read_text())
+    swaps = [
+        ("moment the agent asks you to confirm the item change, or asks whether there is anything else to change in "
+         "that order, whichever comes first, and before you approve anything:",
+         "moment the agent reads the complete item change back to you together with the payment method, or asks "
+         "whether there is anything else to change in that order, whichever comes first, and before you give your "
+         "final approval:"),
+        ("you want to exchange, or asks you to confirm the exchange, whichever comes first, and before you approve "
+         "anything.",
+         "you want to exchange, or reads the complete exchange back to you together with the payment method, "
+         "whichever comes first, and before you give your final approval."),
+    ]
+    n = Counter()
+    for t in tasks:
+        p = plans[t["id"]]
+        if p.get("rules_version") == RULES_VERSION:
+            continue
+        rules = []
+        for r in p["rules"]:
+            for old, new in swaps:
+                if old in r:
+                    r = r.replace(old, new)
+                    n["late"] += 1
+            m = re.match(r"Bring up the request about order (#W\d+) FIRST, before your other requests\.", r)
+            if m:
+                r = (f"In your first message say that you have more than one thing to sort out and name each request "
+                     f"in a few words (holding back only what another rule tells you to hold back); start with the "
+                     f"request about order {m.group(1)}. When the agent says it can't be done, ask once whether "
+                     f"there really is no way, then accept the answer and continue with your other requests.")
+                n["refusal"] += 1
+            up = "Mention this payment choice in the same message as the request."
+            if up in r and int(hashlib.md5(t["id"].encode()).hexdigest(), 16) % 4:
+                r = r.replace(up, "Do not mention a payment method until the agent asks for one.")
+                p["knobs"]["reveal"] = "when_asked"
+                n["reveal"] += 1
+            rules.append(r)
+        p["rules"], p["rules_version"] = rules, RULES_VERSION
+        ins = t["user_scenario"]["instructions"]
+        persona = ins["task_instructions"].split(" Behaviour rules (follow them exactly):")[0]
+        t["user_scenario"]["instructions"] = to_task(t["id"], p, Narrative(
+            persona=persona, reason_for_call=ins["reason_for_call"]))["user_scenario"]["instructions"]
+        n["tasks"] += 1
+    (common.REPO / tasks_path).write_text(json.dumps(tasks, indent=1))
+    (common.REPO / plans_path).write_text(json.dumps(plans, indent=1))
+    print(dict(n))
