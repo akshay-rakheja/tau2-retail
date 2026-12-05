@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRPO Live View</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#fbfbfa;--fg:#1b1b1a;--mut:#6b6b66;--line:#e3e2dd;--card:#ffffff;--pass:#1f8a4c;--fail:#c4402f;--acc:#2f5fd0;--acc2:#8a5cd0;--warn:#b7791f;--code:#f4f3ef}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121211;--fg:#ecebe6;--mut:#9a9992;--line:#2b2b29;--card:#1a1a19;--pass:#4cc27a;--fail:#ee6b58;--acc:#7aa2ff;--acc2:#b896f2;--warn:#e0a84a;--code:#20201e}}
+:root[data-theme="dark"]{--bg:#121211;--fg:#ecebe6;--mut:#9a9992;--line:#2b2b29;--card:#1a1a19;--pass:#4cc27a;--fail:#ee6b58;--acc:#7aa2ff;--acc2:#b896f2;--warn:#e0a84a;--code:#20201e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:40px 0 6px}
+h3{font-size:14px;margin:0 0 6px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+p{margin:6px 0 10px;max-width:78ch}
+.mut{color:var(--mut)} .pass{color:var(--pass)} .fail{color:var(--fail)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pass);box-shadow:0 0 0 0 var(--pass);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,138,76,.5)}70%{box-shadow:0 0 0 8px rgba(31,138,76,0)}100%{box-shadow:0 0 0 0 rgba(31,138,76,0)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.card span{font-size:12px;color:var(--mut)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.fbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;position:relative}
+.fbox .n{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.fbox b{display:block;font-size:14px;margin:2px 0}
+.fbox .v{font-size:13px;color:var(--acc);font-variant-numeric:tabular-nums}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.g.deg{opacity:.65}
+.att{display:flex;gap:4px;align-items:flex-end;height:96px;margin:8px 0 2px;position:relative}
+.att .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer}
+.att .bar{width:70%;border-radius:3px 3px 0 0;min-height:2px}
+.att .neg{position:absolute}
+.att .col:hover .bar{outline:2px solid var(--acc)}
+.chips{display:flex;gap:4px}
+.chip{flex:1;text-align:center;font-size:11px;border-radius:4px;padding:1px 0;color:#fff;cursor:pointer}
+.formula{font-size:12.5px;color:var(--mut);margin-top:6px}
+input[type=range]{width:100%}
+.tr{max-height:520px;overflow:auto;font-size:13px}
+.msg{border-left:3px solid var(--line);padding:4px 10px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.msg.user{border-color:var(--acc2)} .msg.assistant{border-color:var(--acc)} .msg.tool{border-color:var(--mut);color:var(--mut);font-size:12px}
+.call{background:var(--code);border-radius:4px;padding:1px 4px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.call.write{background:rgba(196,64,47,.15);color:var(--fail);font-weight:600}
+.call.xfer{background:rgba(183,121,31,.18);color:var(--warn);font-weight:600}
+details.reason{color:var(--mut);font-size:12px}
+.heat{display:grid;gap:2px;font-size:10px}
+.heat div{height:14px;border-radius:2px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:500}
+.pill{display:inline-block;min-width:22px;text-align:center;border-radius:9px;padding:0 6px;font-size:11px;color:#fff;margin-right:2px}
+canvas{max-width:100%}
+.legend{font-size:12px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
+.err{color:var(--fail);font-size:12px}
+@media (max-width:600px){h1{font-size:20px}.att{height:80px}}
+</style>
+</head>
+<body>
+<main>
+<h1>GRPO, live: how reward turns into a different model</h1>
+<div class="live"><span class="dot"></span><span id="status">connecting…</span></div>
+<p class="mut">Run <code id="run"></code>: Gemma 4 26B-A4B + LoRA adapter, trained with GRPO on 103 synthetic retail tasks, GPT-5.5 as the customer. This page re-reads the training log, every scored attempt and every saved adapter about once a minute.</p>
+
+<div class="cards" id="cards"></div>
+
+<h2>1 · One training step, with this step's real numbers</h2>
+<p>Every step runs the same loop. The numbers below come from the most recent finished step.</p>
+<div class="flow" id="flow"></div>
+
+<h2>2 · What "average reward" means</h2>
+<p>Each attempt is one full customer conversation that ends with a database check: if the store database matches the answer key, the attempt scores <b class="pass">1</b>; otherwise <b class="fail">0</b>. There is no partial credit. A step's <b>average reward</b> is simply the share of its 32 attempts that passed, e.g. 0.69 = 22 of 32.</p>
+<p>The average reward itself is <b>not</b> what trains the model. GRPO compares the 8 attempts <i>within each task</i>: attempts that did better than their siblings get a positive <b>advantage</b> (make those choices more likely), worse ones get a negative advantage (less likely). A task where all 8 pass or all 8 fail has no comparison, so it teaches nothing and is dropped.</p>
+<div class="panel">
+  <h3>Step explorer</h3>
+  <input type="range" id="stepSlider" min="1" max="1" value="1">
+  <div id="stepHead" style="margin:6px 0 10px"></div>
+  <div class="groups" id="groups"></div>
+  <p class="legend">Bars are each attempt's advantage (above the line = reinforced, below = discouraged). Chips underneath: green = passed, red = failed. Click any attempt to read the conversation.</p>
+</div>
+<div class="panel" id="trPanel" style="display:none">
+  <h3 id="trHead">Conversation</h3>
+  <div class="tr" id="tr"></div>
+</div>
+
+<h2>3 · How the reward moves over training</h2>
+<div class="grid2">
+  <div class="panel"><h3>Reward per step</h3><canvas id="cReward" height="220"></canvas><p class="legend">Bars: each step's average reward (4 different tasks every step, so it's noisy). Line: 5-step rolling average, which is the trend to watch.</p></div>
+  <div class="panel"><h3>Learning signal</h3><canvas id="cSignal" height="220"></canvas><p class="legend">Share of task groups with a mix of passes and fails (they carry the signal), and the learning rate (right axis).</p></div>
+  <div class="panel"><h3>Gradient size (grad_norm, log scale)</h3><canvas id="cGrad" height="220"></canvas><p class="legend">How hard the step wanted to push the adapter. Spikes come from batches with very uneven outcomes; the trainer clips the update to a maximum size, so one spike can't wreck the adapter.</p></div>
+  <div class="panel"><h3>Behaviour per step</h3><canvas id="cBehav" height="220"></canvas><p class="legend">Read from the transcripts: share of attempts that transferred to a human, average write actions per attempt, and average agent turns.</p></div>
+</div>
+
+<h2>4 · How the adapter changes</h2>
+<p>Gemma's 25.9 billion base weights are frozen. Training changes only a small add-on, the <b>LoRA adapter</b>: for each attention projection (q, k, v, o in every layer) two thin matrices <code>A</code> (64 × in) and <code>B</code> (out × 64). The layer the model actually uses is</p>
+<p class="mono" style="font-size:15px">W<sub>effective</sub> = W<sub>base</sub> + (α / r) · B · A = W<sub>base</sub> + <span id="scale">2</span> · B · A</p>
+<p><code>B</code> starts at exactly zero, so before training the adapter changes nothing. Each step, the advantages above become a loss; backpropagation sends a gradient into every <code>A</code> and <code>B</code> (never into the frozen base); the optimizer nudges them; and the new weights are pushed to the vLLM server that generates the next attempts. Below, ‖ΔW‖ is the size of the change <code>(α/r)·B·A</code>, computed exactly from the saved checkpoints.</p>
+<div class="grid2">
+  <div class="panel"><h3>Total adapter change per checkpoint</h3><canvas id="cAdapter" height="220"></canvas><p class="legend">Solid: how far the adapter has moved the model from the base (total ‖ΔW‖ across all 115 modules). Dashed: how much it moved since the previous checkpoint. Shrinking increments mean the updates are settling.</p></div>
+  <div class="panel"><h3>Where the change is (latest checkpoint)</h3><div id="heat"></div><p class="legend">Rows = layers (0 = closest to the input), columns = projection. Darker = larger ‖ΔW‖.</p></div>
+  <div class="panel"><h3>By projection type</h3><canvas id="cProj" height="220"></canvas><p class="legend">Total change for each kind of attention projection at each checkpoint. q = what a token looks for, k = what it offers, v = what it passes on, o = how heads are mixed back.</p></div>
+  <div class="panel"><h3>Shape of the most-changed module</h3><canvas id="cSV" height="220"></canvas><p class="legend" id="svLegend">Singular values of ΔW for the module that changed most. One dominant value means the update is concentrated in a single direction: a focused behaviour change rather than diffuse noise.</p></div>
+</div>
+
+<h2>5 · The resulting model</h2>
+<div class="panel" id="result"></div>
+
+<h2>6 · Every task so far</h2>
+<div class="panel"><div style="overflow-x:auto"><table id="tasks"></table></div></div>
+
+<h2>7 · The other numbers in the log, explained</h2>
+<div class="panel"><div class="kv" id="gloss"></div></div>
+<p class="mut" id="cfg"></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let D = null, charts = {}, chosen = null, followLatest = true;
+const fmt = (x, d=2) => (x===null||x===undefined||isNaN(x)) ? "—" : Number(x).toFixed(d);
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+function chart(id, cfg){ if(charts[id]) { charts[id].data = cfg.data; charts[id].options = cfg.options; charts[id].update('none'); return; }
+  charts[id] = new Chart($(id), cfg); }
+function baseOpts(extra={}){ const g = css('--line'), t = css('--mut');
+  return Object.assign({responsive:true, animation:false, plugins:{legend:{labels:{color:t, boxWidth:12}}},
+    scales:{x:{ticks:{color:t}, grid:{color:g}}, y:{ticks:{color:t}, grid:{color:g}}}}, extra); }
+
+async function load(){
+  try{
+    const r = await fetch('/grpo/data'); D = await r.json(); render();
+  }catch(e){ $('status').textContent = 'cannot reach dashboard: ' + e; }
+}
+
+function render(){
+  const M = D.metrics, last = M[M.length-1] || {}, A = D.adapters, lastA = A[A.length-1];
+  $('run').textContent = D.run;
+  const ago = D.last_sync ? Math.round((D.now - D.last_sync)) + ' s ago' : 'pending';
+  $('status').innerHTML = `step ${M.length} of 28 · last sync ${ago}` + (D.sync_error ? ` <span class=err>sync error: ${esc(D.sync_error)}</span>` : '');
+  const roll = M.slice(-5).reduce((s,m)=>s+m.reward,0)/Math.max(1,M.slice(-5).length);
+  const first5 = M.slice(0,5).reduce((s,m)=>s+m.reward,0)/Math.max(1,M.slice(0,5).length);
+  const nAtt = D.attempts.length, nPass = D.attempts.filter(a=>a.reward>0).length;
+  $('cards').innerHTML = [
+    [M.length + ' / 28', 'steps done'],
+    [fmt(last.reward), 'last step reward ('+Math.round((last.reward||0)*32)+'/32 passed)'],
+    [fmt(roll), 'rolling 5-step reward (first 5: '+fmt(first5)+')'],
+    [nPass + ' / ' + nAtt, 'attempts passed so far'],
+    [lastA ? fmt(lastA.total_norm,4) : '—', 'adapter ‖ΔW‖ at step ' + (lastA ? lastA.checkpoint : '—')],
+    [fmt((1-(last['sampling/degenerate_group_frac']||0))*100,0)+'%', 'groups with signal (last step)'],
+    [last.learning_rate ? Number(last.learning_rate).toExponential(1) : '—', 'learning rate'],
+  ].map(([b,s])=>`<div class=card><b>${b}</b><span>${s}</span></div>`).join('');
+  renderFlow(last); renderSlider(); renderCharts(); renderAdapters(); renderResult(); renderTasks(); renderGloss(last);
+  $('cfg').textContent = 'Config: ' + Object.entries(D.config).map(([k,v])=>k+'='+v).join(' · ');
+}
+
+function renderFlow(m){
+  const s = D.metrics.length, gs = D.groups.filter(g=>g.step===s);
+  const atts = D.attempts.filter(a=>a.step===s);
+  const turns = atts.length ? atts.reduce((x,a)=>x+a.turns,0)/atts.length : 0;
+  const boxes = [
+    ['1 · Pick tasks', '4 tasks from the pool', gs.map(g=>g.task).join(', ') || '…'],
+    ['2 · Attempt', '8 attempts per task = 32 conversations', 'avg '+fmt(turns,1)+' agent turns, '+fmt(m['episode/tool_calls'],1)+' tool calls'],
+    ['3 · Customer', 'GPT-5.5 plays the customer', 'temperature 1.0 sampling, so the 8 attempts differ'],
+    ['4 · Grade', 'database vs answer key → 1 or 0', 'reward '+fmt(m.reward)+' = '+Math.round((m.reward||0)*32)+'/32'],
+    ['5 · Advantage', 'reward − task mean, ÷ batch spread', 'spread '+fmt(m.reward_std,3)+'; '+Math.round((1-(m['sampling/degenerate_group_frac']||0))*4)+'/4 groups usable'],
+    ['6 · Update', 'gradient → LoRA A, B only', 'grad_norm '+fmt(m.grad_norm,3)+', lr '+(m.learning_rate?Number(m.learning_rate).toExponential(1):'—')],
+    ['7 · Sync', 'new adapter → vLLM over NCCL', 'step took '+fmt((m.step_time||0)/60,1)+' min'],
+  ];
+  $('flow').innerHTML = boxes.map(([n,b,v])=>`<div class=fbox><div class=n>${n}</div><b>${b}</b><div class=v>${esc(v)}</div></div>`).join('');
+}
+
+function renderSlider(){
+  const n = D.metrics.length || 1, sl = $('stepSlider');
+  sl.max = n; if(followLatest) sl.value = n;
+  sl.oninput = () => { followLatest = (+sl.value === n); renderGroups(+sl.value); };
+  renderGroups(+sl.value);
+}
+
+function renderGroups(step){
+  const gs = D.groups.filter(g=>g.step===step), m = D.metrics[step-1] || {};
+  const passed = gs.reduce((s,g)=>s+g.rewards.filter(r=>r>0).length,0), total = gs.reduce((s,g)=>s+g.rewards.length,0);
+  const scale = m['advantage/token_mass_scale'];
+  $('stepHead').innerHTML = `<b>Step ${step}</b>: ${passed} of ${total} attempts passed → average reward <b>${fmt(total?passed/total:0)}</b>. ` +
+    `Batch spread (std) = <b>${fmt(gs[0]?gs[0].batch_std:0,3)}</b>` + (scale ? `; failures' advantages then scaled ×${fmt(scale,3)} so passes and failures carry equal total weight.` : '.');
+  const maxAbs = Math.max(0.5, ...gs.flatMap(g=>g.advs.map(Math.abs)));
+  $('groups').innerHTML = gs.map(g => {
+    const np = g.rewards.filter(r=>r>0).length;
+    const pos = g.advs.find((a,i)=>g.rewards[i]>0), neg = g.advs.find((a,i)=>g.rewards[i]===0);
+    const cols = g.advs.map((a,i)=>{
+      const h = Math.abs(a)/maxAbs*44, col = a>=0 ? css('--pass') : css('--fail');
+      const style = a>=0 ? `height:${h}px;background:${col};margin-bottom:48px` : `height:${h}px;background:${col};margin-bottom:${48-h}px;opacity:.85`;
+      return `<div class=col title="attempt ${i+1}: reward ${g.rewards[i]}, advantage ${fmt(a,3)}" onclick="openTr(${g.step},${g.idx[i]})"><div class=bar style="${style}"></div></div>`; }).join('');
+    const chips = g.rewards.map((r,i)=>`<div class=chip style="background:${r>0?css('--pass'):css('--fail')}" onclick="openTr(${g.step},${g.idx[i]})">${r>0?'✓':'✗'}</div>`).join('');
+    const math = g.degenerate ? `All ${g.rewards.length} ${np? 'passed':'failed'}: nothing to compare, advantage 0, group dropped from the update.` :
+      `Group mean = ${np}/8 = ${fmt(g.mean,3)}. Pass: (1 − ${fmt(g.mean,3)}) ÷ ${fmt(g.batch_std,3)} = <b class=pass>${fmt(pos,3)}</b>. Fail: (0 − ${fmt(g.mean,3)}) ÷ ${fmt(g.batch_std,3)}${scale?` × ${fmt(scale,2)}`:''} = <b class=fail>${fmt(neg,3)}</b>.`;
+    return `<div class="g ${g.degenerate?'deg':''}"><b class=mono>${g.task}</b> <span class=mut>${np}/8 passed</span>
+      <div class=att><div style="position:absolute;left:0;right:0;bottom:48px;border-top:1px solid var(--mut);opacity:.5"></div>${cols}</div><div class=chips>${chips}</div><div class=formula>${math}</div></div>`; }).join('') || '<p class=mut>No attempts downloaded for this step yet.</p>';
+}
+
+async function openTr(step, i){
+  const r = await fetch(`/grpo/t?step=${step}&i=${i}`); const t = await r.json();
+  $('trPanel').style.display = 'block';
+  $('trHead').innerHTML = `Step ${step} · ${t.task} · attempt ${i} · reward <b class="${t.reward>0?'pass':'fail'}">${t.reward}</b> · advantage <b>${fmt(t.adv,3)}</b>`;
+  const parts = t.completion.split(/\n(?=\[(?:user|assistant|tool)\])/);
+  const writes = /^(cancel_pending_order|exchange_delivered_order_items|return_delivered_order_items|modify_pending_order_items|modify_pending_order_address|modify_pending_order_payment|modify_user_address)$/;
+  $('tr').innerHTML = parts.map(p => {
+    const m = p.match(/^\[(user|assistant|tool)\]\s?([\s\S]*)$/); if(!m) return `<div class=msg>${esc(p)}</div>`;
+    let body = esc(m[2]);
+    body = body.replace(/&lt;reasoning&gt;([\s\S]*?)(&lt;\/reasoning&gt;|$)/g, (_, r) => `<details class=reason><summary>reasoning</summary>${r}</details>`);
+    body = body.replace(/&lt;tool_call (\w+)&gt;/g, (_, n) => `<span class="call ${writes.test(n)?'write':(n==='transfer_to_human_agents'?'xfer':'')}">${n}</span>`);
+    return `<div class="msg ${m[1]}"><b>${m[1]}</b>\n${body}</div>`; }).join('');
+  $('trPanel').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderCharts(){
+  const M = D.metrics, L = M.map(m=>m.step), P = css('--pass'), F = css('--fail'), A1 = css('--acc'), A2 = css('--acc2'), W = css('--warn');
+  const roll = M.map((m,i)=>{ const w = M.slice(Math.max(0,i-4), i+1); return w.reduce((s,x)=>s+x.reward,0)/w.length; });
+  chart('cReward', {type:'bar', data:{labels:L, datasets:[
+    {type:'line', label:'5-step average', data:roll, borderColor:A1, backgroundColor:A1, tension:.3, pointRadius:0, borderWidth:2.5},
+    {label:'step reward', data:M.map(m=>m.reward), backgroundColor:L.map((_, i)=>M[i].reward>=roll[i]?P+'99':F+'99')}]},
+    options:baseOpts({scales:{x:{ticks:{color:css('--mut')},grid:{display:false}}, y:{min:0,max:1,ticks:{color:css('--mut')},grid:{color:css('--line')}}}})});
+  chart('cSignal', {type:'line', data:{labels:L, datasets:[
+    {label:'groups with signal', data:M.map(m=>1-(m['sampling/degenerate_group_frac']||0)), borderColor:P, backgroundColor:P, stepped:true, yAxisID:'y'},
+    {label:'learning rate', data:M.map(m=>m.learning_rate), borderColor:A2, backgroundColor:A2, borderDash:[4,3], pointRadius:0, yAxisID:'y1'}]},
+    options:baseOpts({scales:{x:{ticks:{color:css('--mut')},grid:{display:false}}, y:{min:0,max:1,ticks:{color:css('--mut')}}, y1:{position:'right',ticks:{color:css('--mut'),callback:v=>Number(v).toExponential(0)},grid:{display:false}}}})});
+  chart('cGrad', {type:'line', data:{labels:L, datasets:[{label:'grad_norm', data:M.map(m=>m.grad_norm), borderColor:W, backgroundColor:W, pointRadius:3}]},
+    options:baseOpts({scales:{x:{ticks:{color:css('--mut')},grid:{display:false}}, y:{type:'logarithmic',ticks:{color:css('--mut')},grid:{color:css('--line')}}}})});
+  const by = {}; D.attempts.forEach(a=>{ (by[a.step] ||= []).push(a); });
+  const avg = (s,f) => by[s] ? by[s].reduce((x,a)=>x+f(a),0)/by[s].length : null;
+  chart('cBehav', {type:'line', data:{labels:L, datasets:[
+    {label:'transfer to human (share)', data:L.map(s=>avg(s,a=>a.transfer?1:0)), borderColor:W, backgroundColor:W, yAxisID:'y'},
+    {label:'write actions / attempt', data:L.map(s=>avg(s,a=>a.writes)), borderColor:F, backgroundColor:F, yAxisID:'y1'},
+    {label:'agent turns / attempt', data:L.map(s=>avg(s,a=>a.turns)), borderColor:A1, backgroundColor:A1, borderDash:[4,3], yAxisID:'y1'}]},
+    options:baseOpts({scales:{x:{ticks:{color:css('--mut')},grid:{display:false}}, y:{min:0,max:1,ticks:{color:css('--mut')}}, y1:{position:'right',min:0,ticks:{color:css('--mut')},grid:{display:false}}}})});
+}
+
+function renderAdapters(){
+  const A = D.adapters; if(!A.length){ $('heat').innerHTML = '<p class=mut>First checkpoint not downloaded yet.</p>'; return; }
+  $('scale').textContent = fmt(A[0].scale,0);
+  const L = A.map(a=>'step '+a.checkpoint);
+  chart('cAdapter', {type:'line', data:{labels:L, datasets:[
+    {label:'total ‖ΔW‖ vs base', data:A.map(a=>a.total_norm), borderColor:css('--acc'), backgroundColor:css('--acc'), borderWidth:2.5},
+    {label:'change since previous checkpoint', data:A.map(a=>a.total_delta), borderColor:css('--acc2'), backgroundColor:css('--acc2'), borderDash:[5,4]}]},
+    options:baseOpts()});
+  const projs = ['q_proj','k_proj','v_proj','o_proj'], cols = [css('--acc'), css('--acc2'), css('--pass'), css('--warn')];
+  chart('cProj', {type:'bar', data:{labels:L, datasets:projs.map((p,j)=>({label:p, backgroundColor:cols[j],
+    data:A.map(a=>Math.sqrt(a.modules.filter(m=>m.proj===p).reduce((s,m)=>s+m.norm*m.norm,0)))}))}, options:baseOpts()});
+  const last = A[A.length-1], layers = Math.max(...last.modules.map(m=>m.layer))+1, mx = Math.max(...last.modules.map(m=>m.norm));
+  let h = `<div class=heat style="grid-template-columns:36px repeat(4,1fr)"><div></div>${projs.map(p=>`<div class=mut style="height:auto">${p.slice(0,1)}</div>`).join('')}`;
+  for(let l=0;l<layers;l++){ h += `<div class=mut style="height:auto">L${l}</div>`;
+    projs.forEach(p=>{ const m = last.modules.find(x=>x.layer===l&&x.proj===p);
+      h += m ? `<div title="layer ${l} ${p}: ‖ΔW‖ ${m.norm.toExponential(2)}" style="background:${css('--acc')};opacity:${0.08+0.92*m.norm/mx}"></div>` : `<div style="background:var(--line)"></div>`; }); }
+  $('heat').innerHTML = h + '</div>';
+  chart('cSV', {type:'bar', data:{labels:last.top_sv.map((_,i)=>'σ'+(i+1)), datasets:[{label:last.top_module, data:last.top_sv, backgroundColor:css('--acc2')}]}, options:baseOpts()});
+  $('svLegend').textContent = `Singular values of ΔW for ${last.top_module} (the module that changed most) at step ${last.checkpoint}. σ1 = ${last.top_sv[0].toExponential(2)}, ${fmt(last.top_sv[0]/(last.top_sv[1]||1),1)}× the next one: the update is concentrated in a few directions, a focused change rather than diffuse noise.`;
+}
+
+function renderResult(){
+  const A = D.adapters, M = D.metrics, last = A[A.length-1];
+  const ck = A.map(a=>a.checkpoint).join(', ') || 'none yet';
+  const early = M.slice(0,5), late = M.slice(-5);
+  const avg = xs => xs.reduce((s,m)=>s+m.reward,0)/Math.max(1,xs.length);
+  $('result').innerHTML = `
+  <p>The model being trained is always <b>Gemma 4 26B-A4B + the current adapter</b>. The base never changes; vLLM serves base + adapter, and after every step the trainer pushes the updated adapter weights to it, so each step's attempts come from the newest version.</p>
+  <p><b>Checkpoints saved:</b> ${ck} (every 4 steps, plus the final one at step 28). Each is a ~92 MB adapter file that can be loaded on top of the unchanged base model.</p>
+  <p><b>Training signal so far:</b> average reward ${fmt(avg(early))} over the first 5 steps vs ${fmt(avg(late))} over the latest 5. Each step sees only 4 of the 103 tasks, so this is a noisy, in-training measure on training tasks: it shows the adapter is learning <i>these</i> tasks, not that the model got better at the benchmark.</p>
+  <p><b>The real test comes after training:</b> load the best checkpoint into vLLM and run the standard eval, 40 τ²-bench test tasks × 4 attempts with the GPT-5.5 customer. The bar to beat is the base model's <b>pass^1 0.825 / pass^4 0.650</b>. The adapter is kept only if pass^4 rises by ≥ 5 points without pass^1 dropping more than 2.</p>
+  ${last ? `<p class=mut>Size of the change: the adapter has moved the model by a total ‖ΔW‖ of ${last.total_norm.toExponential(2)} across 115 modules (largest single module: ${last.top_module}). These are small, targeted edits to the attention layers, on purpose: GRPO with a low learning rate and clipped updates nudges behaviour without overwriting what the base model already does well.</p>` : ''}`;
+}
+
+function renderTasks(){
+  const by = {};
+  D.groups.forEach(g => { (by[g.task] ||= []).push(g); });
+  const rows = Object.entries(by).sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0]));
+  $('tasks').innerHTML = '<tr><th>task</th><th>visits</th><th>passes out of 8, by visit (step)</th></tr>' + rows.map(([t,gs]) =>
+    `<tr><td class=mono>${t}</td><td>${gs.length}</td><td>${gs.map(g=>{ const n = g.rewards.filter(r=>r>0).length;
+      const c = n===8?css('--pass'):n===0?css('--fail'):css('--warn');
+      return `<span class=pill style="background:${c}" title="step ${g.step}">${n}</span><span class=mut style="font-size:11px">@${g.step}</span> `; }).join('')}</td></tr>`).join('');
+}
+
+function renderGloss(m){
+  const items = [
+    ['reward_std', m.reward_std, 'Spread of the 32 rewards this step; the advantage divisor (floored at 0.2 so a near-uniform batch cannot blow advantages up).'],
+    ['advantage/token_mass_scale', m['advantage/token_mass_scale'], 'Factor applied to negative advantages so the total push up equals the total push down (balance_token_mass).'],
+    ['entropy', m.entropy, 'How spread out the model\'s next-token choices are. A steady fall means the policy is getting more decisive; a collapse would be a warning sign.'],
+    ['sampling/is_ratio_mean', m['sampling/is_ratio_mean'], 'Importance-sampling ratio between the trainer\'s and vLLM\'s probabilities for the same tokens. ≈1 means the two copies agree.'],
+    ['sampling/is_ratio_max', m['sampling/is_ratio_max'], 'Largest such ratio; tokens outside the 0.95–1.05 band are masked rather than trusted (the trust region).'],
+    ['sampling/is_masked_frac', m['sampling/is_masked_frac'], 'Share of tokens masked by those checks.'],
+    ['clip_ratio/region_mean', m['clip_ratio/region_mean'], 'Share of tokens whose update was clipped (ε = 0.2), which caps how far one step can move any token\'s probability.'],
+    ['logps/advantage_cov', m['logps/advantage_cov'], 'Covariance between token log-probs and advantages, a sign the update is aligned with the reward.'],
+    ['episode/generation_tokens', m['episode/generation_tokens'], 'Tokens the agent generated per attempt (reasoning + replies + tool calls).'],
+    ['episode/natural_termination_rate', m['episode/natural_termination_rate'], 'Share of conversations that ended normally (customer said goodbye) rather than hitting a limit.'],
+    ['async/mean_rollout_latency', m['async/mean_rollout_latency'], 'Seconds per conversation, mostly the GPT-5.5 customer\'s replies.'],
+    ['loss', m.loss, 'The GRPO loss. Near zero by construction (advantages are centred), so its value says little; the gradient matters.'],
+  ];
+  $('gloss').innerHTML = items.map(([k,v,d])=>`<div class=mono>${k}<br><b>${typeof v==='number'?fmt(v,4):'—'}</b></div><div>${d}</div>`).join('');
+}
+
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>

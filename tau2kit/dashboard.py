@@ -177,7 +177,7 @@ def page_index():
     gpu_running = [g for g in gpus if g["running"]]
     procs = _procs()
     ooms = _tail(RUNS / "mlx_server.log", 100000).count("Insufficient Memory")
-    h = [f"<h1>tau2-retail · live</h1><div class=mut>auto-refresh 10s · {E(str(REPO))}</div>",
+    h = [f"<h1>tau2-retail · live</h1><div class=mut>auto-refresh 10s · {E(str(REPO))} · <a href=/grpo><b>live GRPO view →</b></a></div>",
          "<div class=cards style='margin-top:12px'>",
          f"<div class=card>API spend (runs)<b>${run_cost:.3f}</b></div>",
          f"<div class=card>API spend (task gen)<b>${gen_cost:.3f}</b></div>",
@@ -295,6 +295,8 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        if u.path.startswith("/grpo"):
+            return self._grpo(u.path, q)
         try:
             if u.path == "/run":
                 body, refresh = page_run(q["name"]), 15
@@ -319,11 +321,40 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
 
+    def _send(self, body: bytes, ctype: str, code: int = 200):
+        self.send_response(code)
+        self.send_header("content-type", ctype)
+        self.send_header("content-length", str(len(body)))
+        self.send_header("cache-control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _grpo(self, path: str, q: dict):
+        """Live GRPO view (tau2kit/grpo_viz.py): page, JSON data, one transcript."""
+        from tau2kit import grpo_viz
+
+        try:
+            if path in ("/grpo", "/grpo/"):
+                return self._send((Path(__file__).parent / "grpo_viz.html").read_bytes(), "text/html; charset=utf-8")
+            if path == "/grpo/data":
+                return self._send(json.dumps(grpo_viz.data()).encode(), "application/json")
+            if path == "/grpo/t":
+                return self._send(json.dumps(grpo_viz.transcript(int(q["step"]), int(q["i"]))).encode(), "application/json")
+        except Exception as e:  # noqa: BLE001
+            return self._send(json.dumps({"error": repr(e)}).encode(), "application/json", 500)
+        return self._send(b"not found", "text/plain", 404)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--no-grpo-sync", action="store_true", help="don't pull GRPO steps/checkpoints from Modal")
     a = ap.parse_args()
-    print(f"dashboard: http://127.0.0.1:{a.port}")
+    if not a.no_grpo_sync:
+        from tau2kit import grpo_viz
+
+        grpo_viz.start_sync()
+    print(f"dashboard: http://127.0.0.1:{a.port}  (live GRPO view: /grpo)")
     ThreadingHTTPServer(("127.0.0.1", a.port), H).serve_forever()
 
 
